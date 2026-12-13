@@ -10,7 +10,6 @@
 .page code { font-size: .86em; background: var(--sunken); border-radius: 4px; padding: 1px 5px; color: var(--brand); }
 .page a { color: var(--brand); text-decoration: none; }
 .page a:hover { text-decoration: underline; }
-.page p { max-width: 80ch; }
 .page h1, .page h2, .page h3, .page h4 { margin: 0; color: var(--navy); font-weight: 900; letter-spacing: -0.01em; }
 .eyebrow { font-size: 11.5px; font-weight: 900; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); }
 .none { color: var(--text-faint); }
@@ -74,7 +73,7 @@
 .lede { font-size: 16px; line-height: 1.6; color: var(--text-muted); margin: 14px 0 0; }
 .branchNote {
   margin-top: 18px; font-family: Menlo, Consolas, monospace; font-size: 12.5px; line-height: 1.6; color: var(--text-faint);
-  border-left: 3px solid var(--stage1); padding-left: 12px; max-width: 80ch;
+  border-left: 3px solid var(--stage1); padding-left: 12px;
 }
 .branchNote b { color: var(--text-muted); }
 .statGrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 26px; }
@@ -153,7 +152,7 @@
 .jobTitleRow { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
 .jobTitleRow h4 { font-size: 15.5px; }
 .jobFile { font-family: Menlo, Consolas, monospace; font-size: 11.5px; color: var(--text-faint); }
-.jobPurpose { font-size: 13.5px; line-height: 1.55; color: var(--text-muted); margin-top: 5px; max-width: 90ch; }
+.jobPurpose { font-size: 13.5px; line-height: 1.55; color: var(--text-muted); margin-top: 5px; }
 .quickstats { display: flex; gap: 14px; margin-top: 9px; flex-wrap: wrap; }
 .qs { font-family: Menlo, Consolas, monospace; font-size: 11.5px; color: var(--text-faint); display: flex; gap: 5px; align-items: center; }
 .qs b { color: var(--navy); }
@@ -226,7 +225,7 @@
 .anSection h3 { font-size: 17px; display: flex; align-items: baseline; gap: 10px; }
 .anNum { font-family: Menlo, Consolas, monospace; font-size: 12px; font-weight: 700; color: var(--accent); }
 .anSection p, .anSection li { font-size: 14px; line-height: 1.6; color: var(--text-muted); }
-.anSection ul, .anSection ol { padding-left: 20px; margin: 10px 0 0; max-width: 80ch; }
+.anSection ul, .anSection ol { padding-left: 20px; margin: 10px 0 0; }
 .anSection li { margin-bottom: 5px; }
 .anSection li b, .anSection p b { color: var(--navy); }
 .anSection .tableWrap { margin-top: 12px; }

@@ -1,0 +1,24 @@
+.page { padding: 22px 40px 40px; }
+.page > * { max-width: 1100px; }
+.h1 { font-size: 28px; font-weight: 900; letter-spacing: -0.03em; color: var(--navy); margin: 0 0 6px; }
+.lead { color: var(--text-muted); font-size: 14.5px; line-height: 1.6; margin: 0 0 18px; max-width: 880px; }
+.controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-bottom: 14px; }
+.filter { display: flex; align-items: center; gap: 8px; border: 1px solid var(--border); border-radius: 10px; padding: 7px 11px; background: var(--surface); color: var(--text-faint); min-width: 240px; }
+.filter:focus-within { border-color: var(--brand); }
+.filter input { border: 0; outline: 0; background: transparent; font: inherit; font-size: 13.5px; color: var(--text); flex: 1; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { border: 1px solid var(--border); background: var(--surface); border-radius: 999px; padding: 5px 12px; font: inherit; font-size: 12.5px; font-weight: 700; color: var(--text-muted); cursor: pointer; }
+.chip.on { background: #E8EEF9; border-color: #B9C9E8; color: var(--brand); }
+.count { margin-left: auto; font-size: 12.5px; color: var(--text-faint); font-weight: 700; }
+.list { list-style: none; margin: 0; padding: 0; border: 1px solid #00000010; border-radius: 14px; background: var(--surface); box-shadow: var(--shadow-sm); overflow: hidden; }
+.list li + li { border-top: 1px solid var(--border); }
+.row { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 14px; padding: 12px 16px; text-decoration: none; color: inherit; }
+.row:hover { background: var(--surface-muted); }
+.txt { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.txt b { color: var(--text); font-size: 14.5px; }
+.txt span { color: var(--text-faint); font-size: 12.5px; line-height: 1.45; }
+.where { font-size: 11.5px; font-weight: 700; color: var(--brand); background: #E8EEF9; border-radius: 6px; padding: 3px 8px; white-space: nowrap; }
+.docs { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; color: var(--text-faint); font-weight: 700; }
+.none { padding: 16px; color: var(--text-faint); font-size: 13.5px; }
+@media (max-width: 700px) { .row { grid-template-columns: 1fr; gap: 6px; } .where { justify-self: start; } }
+@media (max-width: 760px) { .page { padding: 16px; } }

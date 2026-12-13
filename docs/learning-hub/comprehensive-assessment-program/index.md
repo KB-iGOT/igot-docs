@@ -134,69 +134,7 @@ The table below details all 19 target Jira issues investigated, plus the key lin
 8. **Q13 APAR and CA 2026-27 BRD/PRD** (`Page ID: 1031307285`, Author: Prakash Kumar Srivastava, Revised: July 21, 2026). Comprehensive business requirements for the 2026–27 cycle, including State PCS, reusable User Groups, and APAR v2 API contracts.
 9. **Tech Design for Best Score in Comprehensive Assessment** (`Page ID: 1355612176`, Author: Mahesh Vakkund, Revised: October 27, 2026). Architecture review decision rejecting dedicated tables and adopting `user_content_consumption_v2.progressDetails` storage.
 
-## Section 4 — Feature Evolution: Q8 to Q13 & 2026–27 Cycle
-
-### 4.1 Chronological Evolution Narrative
-
-The architecture of Comprehensive Assessment evolved from a simple course-aggregation wrapper into a mission-critical, cadre-aware evaluation and appraisal engine.
-
-```mermaid
-flowchart LR
-    subgraph EP["EVOLUTION PATH"]
-        Q8["Q8 (July 2025)<br/>Baseline L2 CAP<br/>Course locking<br/>Window enforcement"] --> Q9["Q9 (August 2025)<br/>APAR Integration<br/>CCA & Deputation<br/>SPARROW v1 report"] --> Q10["Q10 (November 2025)<br/>Plan & Flag Tuning<br/>Selective CA flag<br/>Course overrides"]
-        Q11["Q11 (March 2026)<br/>Ad-Hoc Hardening<br/>50% pass threshold<br/>Cert recall & UI<br/>BigQuery pipeline"] --> Q13["Q13 (October 2026)<br/>V4 Architecture<br/>Reusable Groups<br/>State PCS Cadres<br/>APAR v2 APIs"] --> Q14["Q14 / 2026-27 Cycle<br/>Best Score Storage<br/>progressDetails<br/>TOC Score Display<br/>Org History Views"]
-        Q10 --> Q11
-    end
-```
-
-#### Q8: Baseline Program-Level Assessment (July 2025)
-
-- **Context:** Curated programs on iGOT consisted solely of aggregated courses. Learners took isolated course tests without an overarching evaluation of cumulative competency.
-- **Capabilities Introduced:** Created the Comprehensive Assessment Program (CAP) content type in the Content Portal (`KB-8065`). Introduced "Assessment Locking" to hold final evaluations locked until comprising courses were finished. Added strict time-bound window enforcement (`KB-8066`, SRS `426311744`).
-
-#### Q9: APAR Linkage & Administrative Cadre Hierarchy (July–August 2025)
-
-- **Context:** The central government mandated that online learning formally contribute to annual performance appraisals, necessitating a bridge between iGOT learning records and the SPARROW appraisal platform.
-- **Capabilities Introduced:** Initiated the APAR Integration program (`KB-10686`). Enriched learner profiles with mandatory Cadre, Central Deputation, and eHRMS identifiers. Created Cadre Controlling Authority (CCA) privileges, enabling authorities like DoPT to issue mandatory training plans across ministry boundaries. Implemented the first automated reporting export (`/report/org/enrolment/{orgId}`) containing `is_apar` and CA pass/fail status (`KB-10681`, `KB-10684`).
-
-#### Q10: Plan Customization & Multi-Plan Course Mapping (September–November 2025)
-
-- **Context:** Officers assigned to multiple training plans experienced course duplication in their "My iGOT" views, and administrators lacked granular control to mark which specific courses carried CA requirements.
-- **Capabilities Introduced:** Added the APAR Assignment toggle in Step 2 of training plan curation, allowing creators to map selective courses to CAs (`KB-11524`). Implemented course deduplication and last-date override rules in the learner dashboard. Established role boundaries allowing MDO Admins and Leaders to edit plans while restricting plan deletion exclusively to MDO Leaders.
-
-#### Q11: Evaluation Governance, Retake Bounding & Data Observability (January–March 2026)
-
-- **Context:** Operational pilots revealed critical vulnerabilities: certificates were generated upon assessment submission regardless of score; question-authoring CSV uploads failed on untrimmed spaces; and failing learners lacked clear remediation paths.
-- **Capabilities Introduced:** Deployed server-side pass-threshold validation (50%), strictly withholding certificate generation for failed submissions (`KB-12764`). Deployed post-assessment review screens indicating item-level correct/incorrect marks without leaking correct options (`KB-13093`, `KB-13449`). Bounded assessment retakes between 9 and 19 attempts (`KB-12934`). Launched persistent retake pop-ups for failing officers (`KB-13402`). Automated BigQuery ingestion pipelines for real-time compliance monitoring (`KB-12923`, `KB-13111`).
-
-#### Q12: Operational Stabilization & Content Maturation (Q1–Q2 2026)
-
-- **Context:** Platform scaled to handle thousands of concurrent departmental assessments during fiscal year closing.
-- **Capabilities Introduced:** Content pipeline stabilization, optimization of assessment submission queues, and refinement of caching layers ahead of the 2026–27 architecture overhaul.
-
-#### Q13: Decoupled Reusable Targeting, State Cadres & V4 APIs (May–October 2026)
-
-- **Context:** V3 training plans stored criteria inline inside Cassandra records. Re-targeting required recreating complex rules across multiple plans. Furthermore, State Civil Services were omitted from standard cadre targeting schemas.
-- **Capabilities Introduced:** Complete workflow revamp (`KB-13866`, BRD/PRD `1031307285`). Extracted targeting into an independent User Group microservice (`/usergroup/v1/*`) and migrated plans to `/cbplan/v4/*`. User groups evaluate rules using an **AND-of-OR** structure (AND within criteria, OR across groups). Added State Civil Services, including Bihar Administrative Service (BAS) and Bihar Secretariat Service (BSS). Integrated the AI Assessment Tool to ingest `Sector` and `Target Audiences` metadata (`KB-15357`). Defined APAR v2 REST specifications (`/api/apar/v2/status`, `/api/apar/v2/bulk-status`) and standardized system diagnostic codes (`OK`, `NO_APAR_PLAN`, `PROFILE_INCOMPLETE`, `CA_WINDOW_CLOSED`, `IDENTIFIER_MISMATCH`).
-
-#### Q14 / 2026–27 Cycle: Persistent Best Score & Holistic Profile History (October 2026 onwards)
-
-- **Context:** If a learner passed a CA with 60% and subsequently retook it scoring 40%, the system risked recording a lower or failed state. Concurrently, learners who transferred between departments lost visibility into prior organizational training plans.
-- **Capabilities Introduced:** Approved technical design for Best Score tracking (`Tech Design 1355612176`, `KB-15848`). Rejected a separate Cassandra table to avoid cross-table write failures; integrated `current` and `best` scores directly into `user_content_consumption_v2.progressDetails`. Established never-decrease score merge semantics in `sunbird-course-service`. Planned front-end UI updates to surface the historical best score on the TOC page and provide historical organization selectors.
-
-### 4.2 Feature Evolution Matrix (Q8 to Q13 & 2026–27)
-
-| Quarter / Release | Baseline State | New Capabilities Introduced | Changed Business Rules | Learner Experience Changes | API & Architecture Changes | Related Jira Tickets | Evidence Source | Confidence |
-|---|---|---|---|---|---|---|---|---|
-| **Q8** *(Jul 2025)* | Course-only curated programs; L1 assessments. | Comprehensive Assessment Program (CAP) content type; scheduled windows. | Assessments locked until course completion is satisfied. | Scheduled Assessment section on home page; assessment countdown timers. | Content Portal authoring extensions; initial assessment window validation. | `KB-8065`, `KB-8066` | SRS `426311744`, Page `426311735` | Confirmed |
-| **Q9** *(Aug 2025)* | Academic assessment without formal civil service appraisal integration. | APAR Training Plan curation; CCA role; Central Deputation tracking; SPARROW report integration. | Cadre field mandatory; profile completeness gates plan assignment; 50% course completion rule. | "My iGOT" APAR tab; distinct routing for officers on Central Deputation vs Cadre posting. | Reporting API `/report/org/enrolment/{orgId}` with `is_apar` and CA status columns. | `KB-10686`, `KB-10684`, `KB-10681` | BRD `430964819`, FRS `432963599` | Confirmed |
-| **Q10** *(Sep–Nov 2025)* | Uniform APAR course assignment without granular CA mapping. | Selective CA flagging on APAR courses; course deduplication; MDO Leader/Admin permissions. | Duplicate courses across plans merged with latest deadline; only MDO Leaders can delete plans. | APAR course tiles display individual CA mapping tags; consolidated dashboard targets. | Training plan schema updated with selective course tagging and last-date overrides. | `KB-11524` | Jira `KB-11524` | Confirmed |
-| **Q11** *(Jan–Mar 2026)* | Certificates generated on submission; retakes unconstrained; manual issue diagnosis. | Server-side pass threshold (50%); retake limits (9–19); BigQuery export; failure pop-up. | Certificates blocked/revoked on failure (<50%); live CAs lock start dates; CSV auto-trimmed. | Post-assessment review screen (correct/incorrect marks); mandatory retake pop-up modals. | Server-side certificate control gates; BigQuery daily export jobs; mobile Flutter result screens. | `KB-12764`, `KB-13076`, `KB-13077`, `KB-13086`, `KB-13093`, `KB-13111`, `KB-13194`, `KB-13402`, `KB-13449` | Process Flow `838664193`, Jira issues | Confirmed |
-| **Q12** *(Q1–Q2 2026)* | High-volume operational pain points during annual appraisals. | Consumption pipeline hardening; performance stabilization; Bharat KALP cross-alignment. | Strict cutoff enforcement for fiscal year reporting. | Improved page load times during peak traffic. | Optimization of Cassandra write queues and Elasticsearch indexing pipelines. | Bharat KALP cross-tickets | Confluence context | Confirmed |
-| **Q13** *(May–Oct 2026)* | Inline plan criteria (`v3`); AIS/Central services only; raw reporting APIs. | Reusable User Groups (`/usergroup/v1/*`); `/cbplan/v4/*`; State PCS inclusion; AI Assessment metadata; APAR v2 APIs. | User Group criteria evaluated as AND within group, OR across groups; State cadres supported; diagnostic codes assigned. | Dashboard displays current reporting year by default with historical year selector; State cadre profiles. | Microservice `/usergroup/v1/*`; `/cbplan/v4/*` referencing `user_group_info`; `/api/apar/v2/*` push/pull endpoints. | `KB-13866`, `KB-15357` | BRD/PRD `1031307285`, API Specs `1350139929`, `1350467607` | Confirmed |
-| **Q14 / 2026–27** *(Oct 2026+)* | Latest attempt overwrites state; potential score downgrade; no cross-org history. | Persistent Best Score logic; TOC score display; cross-organization historical plan view. | Best score never decreases; failed attempts record scores; completed course TOC read-path fix. | Table of Contents shows best passing percentage; pills to toggle previous organization plans. | Score storage inside `user_content_consumption_v2.progressDetails`; `sunbird-course-service` merge logic. | `KB-15848`, Tech Design | Tech Design `1355612176` | Confirmed (Design approved) |
-
-## Section 5 — Comprehensive Assessment Business Rules
+## Section 4 — Comprehensive Assessment Business Rules
 
 The rules governing the Comprehensive Assessment lifecycle are structured into a formal business-rule register.
 
@@ -222,7 +160,7 @@ flowchart TD
     S -->|"Yes"| RB["[Record Best Score]<br/>Status: Passed<br/>Issue Certificate<br/>Update APAR 11B/12B"]
 ```
 
-### 5.1 Business-Rule Register
+### 4.1 Business-Rule Register
 
 | Rule ID | Domain | Business Rule Statement | Trigger / Condition | Expected System Behavior | Source Authority | Implementation Status |
 |---|---|---|---|---|---|---|
@@ -242,7 +180,7 @@ flowchart TD
 | **BR-APAR-02** | Downstream Sync | External Field Immutability | External APAR form rendering | Training and assessment fields in SPARROW/e-HRMS (Tables 11A/12A, 11B/12B) are strictly read-only and cannot be manually modified by the officer. | BRD `1031307285` (FR-11) | Implemented in SPARROW Integration |
 | **BR-APAR-03** | Diagnostics | System Diagnostic Code Generation | Snapshot compilation | Every officer APAR record must carry exactly one diagnostic code (`OK`, `NO_APAR_PLAN`, `PROFILE_INCOMPLETE`, `CA_WINDOW_CLOSED`, `IDENTIFIER_MISMATCH`). | BRD `1031307285` (FR-8) | Implemented in APAR Service V2 |
 
-## Section 6 — End-to-End Consumption Overview
+## Section 5 — End-to-End Consumption Overview
 
 The end-to-end Comprehensive Assessment lifecycle spans administrative preparation, runtime targeting, learner consumption, evaluation, and downstream performance appraisal synchronization.
 
@@ -256,7 +194,7 @@ flowchart LR
     end
 ```
 
-### 6.1 Stage-by-Stage Interaction Table
+### 5.1 Stage-by-Stage Interaction Table
 
 | Stage | Primary Actor | Action Performed | Frontend Component | API / Backend Service | Business Rule Applied | Data Read / Written | End State / Result | Failure Scenario & Handling |
 |---|---|---|---|---|---|---|---|---|
@@ -270,9 +208,9 @@ flowchart LR
 | **Stage 8: Result Feedback** | Learner | Reviews post-assessment outcome, item-level correctness, and remaining attempts. | Assessment Result Screen (`KB-13093`, `KB-13449`) | Assessment Result Read Controller | **BR-SCOR-01** | Reads attempt summary from `user_content_consumption_v2`. | Displays pass/fail banner, percentage, question summary (correct/incorrect options), and retake CTA. | Incomplete attempts or processing delays display asynchronous status loader. |
 | **Stage 9: APAR Downstream Sync** | System Integrator / SPARROW | Consolidates officer training records and exposes them to external appraisal systems. | SPARROW / e-HRMS Training Section | Nightly Consolidation Job -> `/api/apar/v2/status` | **BR-APAR-01**, **BR-APAR-02**, **BR-APAR-03** | Aggregates daily transactional tables into APAR snapshot table. | External APAR forms auto-populate Tables 11A/12A and 11B/12B; status verified. | Identifier mismatch flags `IDENTIFIER_MISMATCH`; external form displays fallback message. |
 
-## Section 7 — My iGOT Learner Experience Evolution
+## Section 6 — My iGOT Learner Experience Evolution
 
-### 7.1 Historical UI Progression
+### 6.1 Historical UI Progression
 
 The learner-facing interface transitioned from an unassisted course directory to a personalized, compliant capacity-building cockpit.
 
@@ -285,7 +223,7 @@ The learner-facing interface transitioned from an unassisted course directory to
 | **Retake & Best-Score Display** | Later failed attempts overwrote previous completions; scores not surfaced on TOC. | TOC page prominently displays **Individual's Best Score** and remaining attempt counter. | Officers feared retaking assessments would overwrite an earlier passing grade with a lower score. | Encourages continuous learning and score improvement without fear of penalization. | `KB-15848`, `Tech Design 1355612176` |
 | **Historical Reporting Cycles** | Dashboard only displayed current operational state; past year data was inaccessible. | Current year displayed by default; explicit selector pills allow viewing past APAR cycles and orgs. | Transferred or promoted officers lost visibility into previously completed training plans. | Complete, multi-year transparency into professional development history across postings. | BRD/PRD `1031307285`, `KB-15848` |
 
-### 7.2 Learner-Facing States and Failure Scenarios
+### 6.2 Learner-Facing States and Failure Scenarios
 
 - **State 1: Profile Incomplete:** When mandatory profile attributes (e.g., Cadre or eHRMS ID) are absent, the My iGOT tab displays a warning banner: *"Profile Details Incomplete for APAR"*, linking directly to profile settings.
 - **State 2: Prerequisite Locked:** When course prerequisites remain unfulfilled, the CA card appears with a lock icon: *"Complete prescribed courses to unlock assessment (X of Y remaining)"*.
@@ -293,9 +231,9 @@ The learner-facing interface transitioned from an unassisted course directory to
 - **State 4: Retake Required (Failed):** The learner portal triggers the `KB-13402` modal popup upon navigation, indicating the previous score fell below 50% and presenting the count of remaining attempts.
 - **State 5: Compliant (Passed):** The CA card displays a green checkmark, the verified **Best Score**, and a *"View Certificate"* button.
 
-## Section 8 — Technical Architecture and Integration
+## Section 7 — Technical Architecture and Integration
 
-### 8.1 Logical Architecture & System Boundaries
+### 7.1 Logical Architecture & System Boundaries
 
 The Comprehensive Assessment and APAR ecosystem spans frontend presentation layers, API gateway routing, microservice-based domain logic, and heterogeneous storage engines.
 
@@ -329,7 +267,7 @@ flowchart TD
     NAS --> DA
 ```
 
-### 8.2 Component Responsibility Matrix
+### 7.2 Component Responsibility Matrix
 
 | Component Name | Type | Key Architectural Responsibilities | Upstream Callers | Downstream Dependencies | Evidence Source |
 |---|---|---|---|---|---|
@@ -341,9 +279,9 @@ flowchart TD
 | **APAR Consolidation Engine** | Scheduled Worker / Job | Executes nightly batch compilation of course progress and CA results, generating consolidated officer snapshots by 10:00 AM IST. | System Cron / Orchestrator | Cassandra, BigQuery, External APAR REST Dispatcher | BRD `1031307285` |
 | **External APAR Gateway** | REST Interface | Serves read-only single-officer and bulk training compliance data to SPARROW, e-HRMS, and State e-PAR platforms. | SPARROW, State APAR Systems | APAR Snapshot Database | BRD `1031307285`, `KB-10681` |
 
-## Section 9 — API Lifecycle and V3 versus V4 Comparison
+## Section 8 — API Lifecycle and V3 versus V4 Comparison
 
-### 9.1 API Inventory Register
+### 8.1 API Inventory Register
 
 | Endpoint Path | Version | HTTP Method | Consumer | Provider Service | Request Inputs | Response Payload Key Fields | Validation & Authorization Gates |
 |---|---|---|---|---|---|---|---|
@@ -363,7 +301,7 @@ flowchart TD
 | `/api/apar/v2/status` | V2 | GET | SPARROW | APAR Sync Service | `eHRMS ID` or `Parichay ID` | `planDetails`, `coursesList`, `caStatus`, `diagnosticCode` | Authorized external system; sub-second SLA (<1s). |
 | `/api/apar/v2/bulk-status` | V2 | POST | SPARROW | APAR Sync Service | `orgId`, `cadre`, `dateRange` | Array of officer training snapshots | Batch export; supports pagination and chunking. |
 
-### 9.2 V3 versus V4 Detailed Comparison
+### 8.2 V3 versus V4 Detailed Comparison
 
 | Capability / Dimension | V3 Architecture & API Contract | V4 Architecture & API Contract | Architectural Reason for Change | Operational & Migration Impact |
 |---|---|---|---|---|
@@ -376,9 +314,9 @@ flowchart TD
 | **Transactional Safety** | Create indexing was non-transactional; ES failure left orphaned Cassandra records. | Transactional pre-commit: ES index occurs as a pre-commit with explicit Cassandra/ES rollback. | Prevented silent divergence between Elasticsearch search queries and Cassandra reads. | Guarantees search index consistency across all administrative create/publish operations. |
 | **Admin Bypass Security** | `aicbp/publish` bypassed role checks with internal `isAdmin=true` without validating token roles. | Explicitly validates caller holds `AICBP_ADMIN` role in token before allowing target org bypass. | Closed privilege escalation vulnerability in AI CBP automated provisioning pipelines. | Automated AI CBP publishing service must obtain explicit `AICBP_ADMIN` credentials. |
 
-## Section 10 — Assessment Results and Best-Score Logic
+## Section 9 — Assessment Results and Best-Score Logic
 
-### 10.1 Technical Design Analysis
+### 9.1 Technical Design Analysis
 
 The technical design for Best Score in Comprehensive Assessment (`Tech Design 1355612176`, revised October 27, 2026, linked to `KB-15848`) underwent an architecture review that overturned earlier design drafts.
 
@@ -405,7 +343,7 @@ flowchart TD
     D --> E["Write back merged JSON to Cassandra:<br/>{ #quot;current#quot;: 45, #quot;best#quot;: 60 }"]
 ```
 
-### 10.2 Write-Path and Merge-Path Fixes
+### 9.2 Write-Path and Merge-Path Fixes
 
 To implement this model, four specific service-level modifications were finalized:
 
@@ -414,7 +352,7 @@ To implement this model, four specific service-level modifications were finalize
 3. **Pre-Enrollment Assessment Parity:** Pre-enrollment assessment flows omitted score information entirely; they must now transmit scores identically to regular assessment submissions.
 4. **Merge Logic in Course Service:** `sunbird-course-service` must unpack `progressDetails`, apply the never-decrease rule to `best`, overwrite `current`, and persist the updated JSON.
 
-### 10.3 Best-Score Decision Matrix
+### 9.3 Best-Score Decision Matrix
 
 | Scenario # | Prior Stored State | Incoming Attempt Event | New Stored State (`current`, `best`) | Overall CA Status | Certificate Status | Downstream APAR Reflection | Traceability Source |
 |---|---|---|---|---|---|---|---|
@@ -426,7 +364,7 @@ To implement this model, four specific service-level modifications were finalize
 | **6** | `current: 45, best: 45` | Attempt 2: Scores 40% (Fail) | `current: 40, best: 45` | Not Passed | Withheld | CA Applicable: Yes; Result: Not Passed | `Tech Design 1355612176` |
 | **7** | `current: 75, best: 75` | Attempt 3: Network Drop / Fail | `current: 75, best: 75` (Unchanged) | Passed | Preserved (Best 75%) | CA Applicable: Yes; Result: Passed | SRS `426311744` |
 
-### 10.4 The Completed-Course TOC Read Gap (Critical Open Architectural Item)
+### 9.4 The Completed-Course TOC Read Gap (Critical Open Architectural Item)
 
 The Phase 3 Architecture Review revealed a critical read-path limitation:
 
@@ -434,7 +372,7 @@ The Phase 3 Architecture Review revealed a critical read-path limitation:
 - **The Impact:** If a learner who has already passed retakes the CA to improve their score, or if the UI needs to display the historical Best Score post-completion, the TOC page cannot display the updated value because the backing data is never retrieved.
 - **Status:** Open. Requires modifying the course-enrollment actor’s read pipeline or introducing a dedicated caching projection.
 
-## Section 11 — Requirements and Implementation Traceability
+## Section 10 — Requirements and Implementation Traceability
 
 This matrix maps foundational business requirements to Jira implementation tickets, technical components, code evidence from the `cbrelease-4.8.41` baseline, and verification statuses.
 
@@ -458,9 +396,9 @@ This matrix maps foundational business requirements to Jira implementation ticke
 | **REQ-16** | Expose standardized diagnostic codes for missing APAR data. | BRD/PRD `1031307285` | `KB-13866` | APAR v2 API Service | Enum: `OK`, `NO_APAR_PLAN`, `PROFILE_INCOMPLETE`, `CA_WINDOW_CLOSED`, etc. | Designed / In Dev | External APAR systems must be updated to consume and display diagnostics. |
 | **REQ-17** | Persist and surface individual Best Score without dedicated tables. | `Tech Design 1355612176` | `KB-15848` | `sunbird-course-service`, TOC Page | Merge logic updating `progressDetails.best` in `user_content_consumption_v2`. | Tech Design Approved | **Critical Gap:** Completed-course TOC read path skips fetching consumption data. |
 
-## Section 12 — Risks, Dependencies, and Open Questions
+## Section 11 — Risks, Dependencies, and Open Questions
 
-### 12.1 Prioritized Risk Register
+### 11.1 Prioritized Risk Register
 
 | Risk ID | Risk Description | Risk Category | Business & Technical Impact | Severity | Recommended Mitigation Action |
 |---|---|---|---|---|---|
@@ -471,14 +409,14 @@ This matrix maps foundational business requirements to Jira implementation ticke
 | **RSK-05** | **User Group Deletion Deadlock** | Operational Governance | Administrators attempting to clean up legacy User Groups receive unexpected HTTP 409 Conflict errors because archived or draft plans still reference the UUID. | **Medium** | Implement a dependency explorer in the MDO Portal showing exact plan titles referencing a User Group before deletion is attempted. |
 | **RSK-06** | **Modal Retake Alert Fatigue** | Learner Experience | Persistent failed-assessment popups (`KB-13402`) appearing across non-learning pages may frustrate officers who choose not to re-attempt the assessment immediately. | **Medium** | Implement local-storage and backend dismissal throttling (e.g., maximum once per 48 hours unless appraisal deadline is < 7 days). |
 
-### 12.2 Integration Dependencies
+### 11.2 Integration Dependencies
 
 1. **SPARROW / NIC Integration:** SPARROW must maintain stable OAuth2 / API-key connectivity and implement graceful error handling when iGOT returns `IDENTIFIER_MISMATCH` or `NO_APAR_PLAN`.
 2. **Parichay SSO & e-HRMS:** Relies on consistent transmission of government employee unique identifiers to guarantee deterministic plan targeting.
 3. **Kafka Infrastructure** (`cbplan.ca.link`): Event-driven CA decoupling depends on reliable message delivery; consumer lag could temporarily delay CA linking.
 4. **Elasticsearch Cluster Health:** Plan creation, updating, and User Group checking rely on Elasticsearch pre-commit transactions; ES degradation blocks administrative plan publishing.
 
-### 12.3 Open-Question Register
+### 11.3 Open-Question Register
 
 | Question ID | Unresolved Question / Inconsistency | Why It Matters | Conflicting Sources | Recommended Action / Owner | Priority |
 |---|---|---|---|---|---|
@@ -487,9 +425,9 @@ This matrix maps foundational business requirements to Jira implementation ticke
 | **OQ-03** | **Mobile Result Screen Parity** (`KB-13449`) | Web learners see detailed item-level results, while mobile users may receive legacy screens if the Flutter task remains unmerged. | `KB-13093` (Web) vs `KB-13449` (Mobile status: "To Do"). | **Owner:** Mobile Engineering Lead. Align Flutter release `32.x` with backend result screen DTOs. | **P1 (High)** |
 | **OQ-04** | **Legacy Certificate Reconciliation** | Confirm whether all certificates erroneously issued for failed attempts prior to the Q11 threshold enforcement (`KB-12764`) were formally revoked in the database. | `KB-13093` notes "certificates to be reverted back"; no audit script execution logged in tickets. | **Owner:** Platform QA / Database Operations. Run audit query on `user_enrolment` and `assessment_aggregator` for scores < 50% with issued certs. | **P2 (Medium)** |
 
-## Section 13 — Consolidated Conclusion
+## Section 12 — Consolidated Conclusion
 
-### 13.1 Synthesis of Evolution and Architecture
+### 12.1 Synthesis of Evolution and Architecture
 
 The Comprehensive Assessment (CA) ecosystem on iGOT Karmayogi has matured from an experimental course-grouping feature in Q8 into an enterprise-grade evaluation engine by Q13 and the 2026–27 cycle. The platform successfully bridges instructional delivery with statutory civil service governance by tying learning directly to the Annual Performance Appraisal Report (APAR).
 
@@ -499,20 +437,20 @@ Architecturally, the evolution reflects a deliberate transition from monolithic,
 - **Evaluation & Best Score:** Evolved from unconstrained submissions to strict 50% pass-threshold validations and an elegant, zero-new-table Best Score storage strategy inside `user_content_consumption_v2.progressDetails`.
 - **Interoperability:** Advanced from manual data extracts to sub-second REST endpoints (`/api/apar/v2/*`) backed by automated diagnostic error codes.
 
-### 13.2 Verified versus Unverified Capabilities
+### 12.2 Verified versus Unverified Capabilities
 
 - **Verified Implemented Capabilities:** User Group V1 CRUD; CB Plan V4 lifecycle; transactional Elasticsearch pre-commits; selective CA course tagging; server-side 50% certificate blocking; daily BigQuery data exports; bounding of retakes (9–19); and the Best Score technical design specification.
 - **Unverified / In-Development Capabilities:** Resolution of the completed-course TOC read gap; mobile sectional result screen delivery (`KB-13449`); Part-APAR multi-plan allocation rules; and automated client-side remediation popups (`KB-13402`).
 
-### 13.3 Recommended Next Steps
+### 12.3 Recommended Next Steps
 
 1. **Remediate Completed-Course TOC Read Path:** Implement the recommended architectural patch in `sunbird-course-service` to ensure `progressDetails` is retrieved for completed CAs, allowing the Best Score to display reliably.
 2. **Deploy APAR v2 Push/Pull Endpoints:** Finalize development of `/api/apar/v2/status` and execute end-to-end integration testing with NIC SPARROW staging environments.
 3. **Execute Pre-Appraisal Data Cleansing:** Run automated identifier-reconciliation scripts across all MDOs to eliminate `IDENTIFIER_MISMATCH` errors prior to the peak 2026–27 appraisal window.
 
-## Section 14 — Appendix
+## Section 13 — Appendix
 
-### 14.1 Jira Reference Index
+### 13.1 Jira Reference Index
 
 | Jira Key | Issue Summary | Issue Type | Final Status |
 |---|---|---|---|
@@ -537,7 +475,7 @@ Architecturally, the evolution reflects a deliberate transition from monolithic,
 | **KB-15357** | Q13 \| AI Assessment Tool \| Comprehensive Assessment \| Need to add two fields "Sector" & "Target Audiences" | Story | Open |
 | **KB-15848** | Q14 \| APAR and CA Workflow Revamp Phase III \| Learner | Story | Open |
 
-### 14.2 Confluence Reference Index
+### 13.2 Confluence Reference Index
 
 | Page ID | Document Title | Space | Key Contribution |
 |---|---|---|---|
@@ -551,7 +489,7 @@ Architecturally, the evolution reflects a deliberate transition from monolithic,
 | **1350467607** | Lifecycle of the CA/APAR V4 APIs | TES | Source-verified technical specifications for `/cbplan/v4/*` and `/usergroup/v1/*`. |
 | **1355612176** | Tech Design for Best Score in Comprehensive Assessment | TES | Architectural design for Best Score tracking in `user_content_consumption_v2`. |
 
-### 14.3 Technical Glossary
+### 13.3 Technical Glossary
 
 - **AIS:** All India Services (encompassing Indian Administrative Service - IAS, Indian Police Service - IPS, and Indian Forest Service - IFS).
 - **APAR:** Annual Performance Appraisal Report (mandatory annual performance evaluation for Indian civil servants).
@@ -569,7 +507,7 @@ Architecturally, the evolution reflects a deliberate transition from monolithic,
 - **SPARROW:** Smart Performance Appraisal Report Recording Online Window (central government electronic APAR software operated by NIC).
 - **TOC:** Table of Contents (the course or program syllabus and curriculum navigation page on the learner portal).
 
-### 14.4 Evidence and Confidence Definitions
+### 13.4 Evidence and Confidence Definitions
 
 - **Confirmed (High Confidence):** Directly substantiated by production code, verified API schemas in `cbrelease-4.8.41`, approved architecture review records, or deployed Jira statuses.
 - **Partially Confirmed (Medium Confidence):** Stated as a mandatory requirement in approved BRD/FRS/SRS documents with active development tickets, but lacking explicit production deployment logs or code references.
@@ -917,3 +855,72 @@ graph LR
     Profile --> APARSnapshot
     APARSnapshot --> SPARROW
 ```
+
+## Release history
+
+<details>
+<summary>Quarter-by-quarter evolution of this feature (for reference; Q-numbers are Karmayogi Bharat delivery quarters)</summary>
+
+### Feature Evolution: Q8 to Q13 & 2026–27 Cycle
+
+#### Chronological Evolution Narrative
+
+The architecture of Comprehensive Assessment evolved from a simple course-aggregation wrapper into a mission-critical, cadre-aware evaluation and appraisal engine.
+
+```mermaid
+flowchart LR
+    subgraph EP["EVOLUTION PATH"]
+        Q8["Q8 (July 2025)<br/>Baseline L2 CAP<br/>Course locking<br/>Window enforcement"] --> Q9["Q9 (August 2025)<br/>APAR Integration<br/>CCA & Deputation<br/>SPARROW v1 report"] --> Q10["Q10 (November 2025)<br/>Plan & Flag Tuning<br/>Selective CA flag<br/>Course overrides"]
+        Q11["Q11 (March 2026)<br/>Ad-Hoc Hardening<br/>50% pass threshold<br/>Cert recall & UI<br/>BigQuery pipeline"] --> Q13["Q13 (October 2026)<br/>V4 Architecture<br/>Reusable Groups<br/>State PCS Cadres<br/>APAR v2 APIs"] --> Q14["Q14 / 2026-27 Cycle<br/>Best Score Storage<br/>progressDetails<br/>TOC Score Display<br/>Org History Views"]
+        Q10 --> Q11
+    end
+```
+
+##### Q8: Baseline Program-Level Assessment (July 2025)
+
+- **Context:** Curated programs on iGOT consisted solely of aggregated courses. Learners took isolated course tests without an overarching evaluation of cumulative competency.
+- **Capabilities Introduced:** Created the Comprehensive Assessment Program (CAP) content type in the Content Portal (`KB-8065`). Introduced "Assessment Locking" to hold final evaluations locked until comprising courses were finished. Added strict time-bound window enforcement (`KB-8066`, SRS `426311744`).
+
+##### Q9: APAR Linkage & Administrative Cadre Hierarchy (July–August 2025)
+
+- **Context:** The central government mandated that online learning formally contribute to annual performance appraisals, necessitating a bridge between iGOT learning records and the SPARROW appraisal platform.
+- **Capabilities Introduced:** Initiated the APAR Integration program (`KB-10686`). Enriched learner profiles with mandatory Cadre, Central Deputation, and eHRMS identifiers. Created Cadre Controlling Authority (CCA) privileges, enabling authorities like DoPT to issue mandatory training plans across ministry boundaries. Implemented the first automated reporting export (`/report/org/enrolment/{orgId}`) containing `is_apar` and CA pass/fail status (`KB-10681`, `KB-10684`).
+
+##### Q10: Plan Customization & Multi-Plan Course Mapping (September–November 2025)
+
+- **Context:** Officers assigned to multiple training plans experienced course duplication in their "My iGOT" views, and administrators lacked granular control to mark which specific courses carried CA requirements.
+- **Capabilities Introduced:** Added the APAR Assignment toggle in Step 2 of training plan curation, allowing creators to map selective courses to CAs (`KB-11524`). Implemented course deduplication and last-date override rules in the learner dashboard. Established role boundaries allowing MDO Admins and Leaders to edit plans while restricting plan deletion exclusively to MDO Leaders.
+
+##### Q11: Evaluation Governance, Retake Bounding & Data Observability (January–March 2026)
+
+- **Context:** Operational pilots revealed critical vulnerabilities: certificates were generated upon assessment submission regardless of score; question-authoring CSV uploads failed on untrimmed spaces; and failing learners lacked clear remediation paths.
+- **Capabilities Introduced:** Deployed server-side pass-threshold validation (50%), strictly withholding certificate generation for failed submissions (`KB-12764`). Deployed post-assessment review screens indicating item-level correct/incorrect marks without leaking correct options (`KB-13093`, `KB-13449`). Bounded assessment retakes between 9 and 19 attempts (`KB-12934`). Launched persistent retake pop-ups for failing officers (`KB-13402`). Automated BigQuery ingestion pipelines for real-time compliance monitoring (`KB-12923`, `KB-13111`).
+
+##### Q12: Operational Stabilization & Content Maturation (Q1–Q2 2026)
+
+- **Context:** Platform scaled to handle thousands of concurrent departmental assessments during fiscal year closing.
+- **Capabilities Introduced:** Content pipeline stabilization, optimization of assessment submission queues, and refinement of caching layers ahead of the 2026–27 architecture overhaul.
+
+##### Q13: Decoupled Reusable Targeting, State Cadres & V4 APIs (May–October 2026)
+
+- **Context:** V3 training plans stored criteria inline inside Cassandra records. Re-targeting required recreating complex rules across multiple plans. Furthermore, State Civil Services were omitted from standard cadre targeting schemas.
+- **Capabilities Introduced:** Complete workflow revamp (`KB-13866`, BRD/PRD `1031307285`). Extracted targeting into an independent User Group microservice (`/usergroup/v1/*`) and migrated plans to `/cbplan/v4/*`. User groups evaluate rules using an **AND-of-OR** structure (AND within criteria, OR across groups). Added State Civil Services, including Bihar Administrative Service (BAS) and Bihar Secretariat Service (BSS). Integrated the AI Assessment Tool to ingest `Sector` and `Target Audiences` metadata (`KB-15357`). Defined APAR v2 REST specifications (`/api/apar/v2/status`, `/api/apar/v2/bulk-status`) and standardized system diagnostic codes (`OK`, `NO_APAR_PLAN`, `PROFILE_INCOMPLETE`, `CA_WINDOW_CLOSED`, `IDENTIFIER_MISMATCH`).
+
+##### Q14 / 2026–27 Cycle: Persistent Best Score & Holistic Profile History (October 2026 onwards)
+
+- **Context:** If a learner passed a CA with 60% and subsequently retook it scoring 40%, the system risked recording a lower or failed state. Concurrently, learners who transferred between departments lost visibility into prior organizational training plans.
+- **Capabilities Introduced:** Approved technical design for Best Score tracking (`Tech Design 1355612176`, `KB-15848`). Rejected a separate Cassandra table to avoid cross-table write failures; integrated `current` and `best` scores directly into `user_content_consumption_v2.progressDetails`. Established never-decrease score merge semantics in `sunbird-course-service`. Planned front-end UI updates to surface the historical best score on the TOC page and provide historical organization selectors.
+
+#### Feature Evolution Matrix (Q8 to Q13 & 2026–27)
+
+| Quarter / Release | Baseline State | New Capabilities Introduced | Changed Business Rules | Learner Experience Changes | API & Architecture Changes | Related Jira Tickets | Evidence Source | Confidence |
+|---|---|---|---|---|---|---|---|---|
+| **Q8** *(Jul 2025)* | Course-only curated programs; L1 assessments. | Comprehensive Assessment Program (CAP) content type; scheduled windows. | Assessments locked until course completion is satisfied. | Scheduled Assessment section on home page; assessment countdown timers. | Content Portal authoring extensions; initial assessment window validation. | `KB-8065`, `KB-8066` | SRS `426311744`, Page `426311735` | Confirmed |
+| **Q9** *(Aug 2025)* | Academic assessment without formal civil service appraisal integration. | APAR Training Plan curation; CCA role; Central Deputation tracking; SPARROW report integration. | Cadre field mandatory; profile completeness gates plan assignment; 50% course completion rule. | "My iGOT" APAR tab; distinct routing for officers on Central Deputation vs Cadre posting. | Reporting API `/report/org/enrolment/{orgId}` with `is_apar` and CA status columns. | `KB-10686`, `KB-10684`, `KB-10681` | BRD `430964819`, FRS `432963599` | Confirmed |
+| **Q10** *(Sep–Nov 2025)* | Uniform APAR course assignment without granular CA mapping. | Selective CA flagging on APAR courses; course deduplication; MDO Leader/Admin permissions. | Duplicate courses across plans merged with latest deadline; only MDO Leaders can delete plans. | APAR course tiles display individual CA mapping tags; consolidated dashboard targets. | Training plan schema updated with selective course tagging and last-date overrides. | `KB-11524` | Jira `KB-11524` | Confirmed |
+| **Q11** *(Jan–Mar 2026)* | Certificates generated on submission; retakes unconstrained; manual issue diagnosis. | Server-side pass threshold (50%); retake limits (9–19); BigQuery export; failure pop-up. | Certificates blocked/revoked on failure (<50%); live CAs lock start dates; CSV auto-trimmed. | Post-assessment review screen (correct/incorrect marks); mandatory retake pop-up modals. | Server-side certificate control gates; BigQuery daily export jobs; mobile Flutter result screens. | `KB-12764`, `KB-13076`, `KB-13077`, `KB-13086`, `KB-13093`, `KB-13111`, `KB-13194`, `KB-13402`, `KB-13449` | Process Flow `838664193`, Jira issues | Confirmed |
+| **Q12** *(Q1–Q2 2026)* | High-volume operational pain points during annual appraisals. | Consumption pipeline hardening; performance stabilization; Bharat KALP cross-alignment. | Strict cutoff enforcement for fiscal year reporting. | Improved page load times during peak traffic. | Optimization of Cassandra write queues and Elasticsearch indexing pipelines. | Bharat KALP cross-tickets | Confluence context | Confirmed |
+| **Q13** *(May–Oct 2026)* | Inline plan criteria (`v3`); AIS/Central services only; raw reporting APIs. | Reusable User Groups (`/usergroup/v1/*`); `/cbplan/v4/*`; State PCS inclusion; AI Assessment metadata; APAR v2 APIs. | User Group criteria evaluated as AND within group, OR across groups; State cadres supported; diagnostic codes assigned. | Dashboard displays current reporting year by default with historical year selector; State cadre profiles. | Microservice `/usergroup/v1/*`; `/cbplan/v4/*` referencing `user_group_info`; `/api/apar/v2/*` push/pull endpoints. | `KB-13866`, `KB-15357` | BRD/PRD `1031307285`, API Specs `1350139929`, `1350467607` | Confirmed |
+| **Q14 / 2026–27** *(Oct 2026+)* | Latest attempt overwrites state; potential score downgrade; no cross-org history. | Persistent Best Score logic; TOC score display; cross-organization historical plan view. | Best score never decreases; failed attempts record scores; completed course TOC read-path fix. | Table of Contents shows best passing percentage; pills to toggle previous organization plans. | Score storage inside `user_content_consumption_v2.progressDetails`; `sunbird-course-service` merge logic. | `KB-15848`, Tech Design | Tech Design `1355612176` | Confirmed (Design approved) |
+
+</details>

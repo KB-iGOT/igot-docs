@@ -1,7 +1,7 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Icon } from '../ui/Icon';
-import { search, type SearchItem } from '../../lib/search';
+import { loadDeepIndex, search, type SearchItem } from '../../lib/search';
 import styles from './SearchBox.module.css';
 
 /** Header search over hubs, features and documents. Ctrl+K or "/" focuses it;
@@ -13,7 +13,10 @@ export function SearchBox() {
   const [query, setQuery] = useState('');
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
-  const hits = useMemo(() => search(query), [query]);
+  /* document headings and glossary terms load on first focus; re-run the search when they arrive */
+  const [deepReady, setDeepReady] = useState(false);
+  const warm = () => { if (!deepReady) loadDeepIndex().then(() => setDeepReady(true)).catch(() => {}); };
+  const hits = useMemo(() => search(query), [query, deepReady]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -52,7 +55,7 @@ export function SearchBox() {
         ref={inputRef}
         type="search"
         className={styles.input}
-        placeholder="Search features, hubs, APIs, diagrams, guides…"
+        placeholder="Search features, sections, terms (e.g. Kong, karma points)…"
         aria-label="Search the documentation"
         role="combobox"
         aria-expanded={showList}
@@ -62,14 +65,14 @@ export function SearchBox() {
         spellCheck={false}
         value={query}
         onChange={(e) => { setQuery(e.target.value); setActive(0); setOpen(true); }}
-        onFocus={() => setOpen(true)}
+        onFocus={() => { setOpen(true); warm(); }}
         onBlur={() => setTimeout(() => setOpen(false), 120)}
         onKeyDown={onKeyDown}
       />
       <kbd className={styles.kbd}>Ctrl K</kbd>
       {showList && (
         <ul id={listId} className={styles.results} role="listbox">
-          {hits.length === 0 && <li className={styles.none}>No results for “{query}”</li>}
+          {hits.length === 0 && <li className={styles.none}>{deepReady ? <>No results for “{query}”</> : 'Searching…'}</li>}
           {hits.map((h, i) => (
             <li
               key={`${h.kind}:${h.to}`}
@@ -79,8 +82,11 @@ export function SearchBox() {
               onMouseDown={(e) => { e.preventDefault(); go(h); }}
               onMouseEnter={() => setActive(i)}
             >
-              <b>{h.label}</b>
-              <span className={`${styles.kind} ${h.kind === 'hub' ? styles.kindHub : ''}`}>{h.kind}</span>
+              <span className={styles.hitTxt}>
+                <b>{h.label}</b>
+                {h.hint && <small>{h.hint}</small>}
+              </span>
+              <span className={`${styles.kind} ${h.kind === 'hub' ? styles.kindHub : ''}`}>{h.kind === 'term' ? 'glossary' : h.kind}</span>
             </li>
           ))}
         </ul>

@@ -75,58 +75,7 @@ The iGOT Marketplace functions as a digital public learning exchange. Its object
 - **Learner (Civil Servant):** Discovers courses, verifies prerequisites, signs data-sharing pledges, launches external content seamlessly via SSO/LTI, and tracks multi-provider progress.
 - **External Content Partner (Provider):** Self-registers, provides SAML IdP / LTI Tool metadata, hosts content securely, and synchronises learner consumption and completion states back to iGOT.
 
-## Section 4 — Marketplace Evolution from Q4 to Q14
-
-```mermaid
-flowchart TD
-    A["Q4: CIOS Non-LTI Ingestion API & Learner Playback<br/>(KB-3192, KB-5382, KB-5383)"]
-    B["Q6–Q8: Partner Onboarding & Blended Integrations<br/>(KB-6649, KB-7121, KB-8526, KB-9456, KB-9960)<br/>Harvard, Illumine, Netcore Integration"]
-    C["Q10: Foundation, Self-Reg, SSO, Karma Limit<br/>(KB-10352, KB-11937, KB-11931, KB-12140, KB-11101)<br/>Multi-tenant SSO, Min Karma Points, Annual Limits"]
-    D["Q11–Q12: Multi-Provider Expansion & Admin Operations<br/>(KB-12782, KB-12836, KB-13054, KB-14073, KB-14288)<br/>Provider Banners, Activate/Deactivate, eCornell/SFTP"]
-    E["Q13: Paid/Free Curation, Bulk Publish & Karma Wallet<br/>(KB-14749, KB-14750, KB-15036, KB-15297, KB-15347)<br/>Enrolment/User Licencing, Karma Coin Redemption"]
-    F["Q14: Group Licence Distribution, LTI 1.3 & AI CBP<br/>(KB-15898, KB-15900, KB-15935, KB-15984, KB-16145)<br/>Quota Caps, LTI 1.3 OIDC/AGS, Cadre Distribution"]
-    A --> B --> C --> D --> E --> F
-```
-
-### 4.1 Chronological Phase Breakdown
-
-#### Phase 1: Q4–Q10 — The Onboarding, SSO, and Governance Foundation
-
-- **Initiative & Epics:** [KB-3192: Q4 | Marketplace | CIOS | non-LTI API Integration for Content sharing](https://karmayogibharat.atlassian.net/browse/KB-3192) (KB Review), [KB-6649: Q6 l CIOS l Onboarding and Management of Marketplace Content Partners & Course Publishing](https://karmayogibharat.atlassian.net/browse/KB-6649) (KB Approved), [KB-10352: Q10 | Marketplace](https://karmayogibharat.atlassian.net/browse/KB-10352) (Open), [KB-10009: Q9 | Marketplace | Paid Content/Resources/Certification](https://karmayogibharat.atlassian.net/browse/KB-10009) (Open), [KB-11937: Q10 | Marketplace | Marketplace Partner Onboarding on iGOT via Self-Registration](https://karmayogibharat.atlassian.net/browse/KB-11937) (KB Review), [KB-11931: Q10 | Marketplace | Marketplace Providers SSO Integration](https://karmayogibharat.atlassian.net/browse/KB-11931) (KB Review), [KB-11938: Q10 | Marketplace | SPV Marketplace Partner Settings](https://karmayogibharat.atlassian.net/browse/KB-11938) (KB Review).
-- **Evolution:** Marketplace started as an ad-hoc custom API bridge called CIOS (Content Ingestion & Operations System). Partner onboarding required manual engineering script execution. In Q10, this was overhauled into a structured subsystem:
-  - Public self-registration portal allowing partners to apply, provide organizational credentials, and upload course catalogs ([KB-11986: Q10 | Marketplace | Marketplace Partner Self registration and Track application status](https://karmayogibharat.atlassian.net/browse/KB-11986) (Prod Deployed)).
-  - SPV Admin SSO module in Keycloak/Proxy supporting SAML 2.0 configuration, test connections, and attribute mappings (`sub`, `email`, `firstName`, `lastName`) ([KB-11984: Q10 | Marketplace | External/Internal Content Providers SSO Integration | SSO Configuration by SPV Admin](https://karmayogibharat.atlassian.net/browse/KB-11984) (Prod Deployed), [KB-12438: Q10 | Marketplace | Configure SSO User Attribute Mapping and Provisioning](https://karmayogibharat.atlassian.net/browse/KB-12438) (Prod Deployed)).
-  - Governance controls introducing **Minimum Karma Point Prerequisites**, **Concurrent Enrolment Caps**, and **Annual Consumption Limits** per provider ([KB-12140: Q10 | Marketplace | SPV Marketplace Partner Settings | Enrolment Limit and Minimum Karma Point](https://karmayogibharat.atlassian.net/browse/KB-12140) (Prod Deployed), Confluence Page 647790612).
-  - Data privacy consent and user pledge enforcement prior to redirection ([KB-12333: Q10 | Marketplace | External Content Access Settings | Visibility](https://karmayogibharat.atlassian.net/browse/KB-12333) (Prod Deployed), Confluence Page 570458133).
-
-#### Phase 2: Q11–Q12 — Multi-Provider Ingestion and Lifecycle Management
-
-- **Initiative & Epics:** [KB-12782: Q11 | Marketplace | Marketplace Enhancments](https://karmayogibharat.atlassian.net/browse/KB-12782) (Open), [KB-12783: Q11 | Marketplace Enhancements and New Integrations](https://karmayogibharat.atlassian.net/browse/KB-12783) (Prod Deployed), [KB-13845: Marketplace Integrations](https://karmayogibharat.atlassian.net/browse/KB-13845) (KB Review), [KB-14288: Q12 | Marketplace Integrations | iGOT-World Bank OLC (Cornerstone) Integration](https://karmayogibharat.atlassian.net/browse/KB-14288) (Open).
-- **Evolution:** Shifted focus to scaling the catalog through diverse provider integrations:
-  - Automated periodic pull synchronization for Harvard (via SFTP server drop) and eCornell (REST pull via `CornellSchedulerService`) ([KB-12945: Q11 | Marketplace | Marketplace Integrations | Harvard 36 Courses Integration and Progress Update From SFTP server](https://karmayogibharat.atlassian.net/browse/KB-12945) (Prod Deployed), [KB-12784: Older Ticket | Q11 | Marketplace | Marketplace Integrations | E-Cornell 207 Courses Integration](https://karmayogibharat.atlassian.net/browse/KB-12784) (In-Progress)).
-  - Integration with national urban platforms (NULP/NIUA) and proctoring engines (ETS Wheebox) ([KB-12249: Q10 | Ad-Hoc | Marketplace Providers Integration | NULP/NIUA LMS Integration](https://karmayogibharat.atlassian.net/browse/KB-12249) (Open), [KB-12246: Q10 | Ad-Hoc | Marketplace Providers Integration | ETS Wheebox Proctoring](https://karmayogibharat.atlassian.net/browse/KB-12246) (Open)).
-  - Administrative course lifecycle management: enabling SPV admins to activate/deactivate specific providers or individual courses without database scripts ([KB-13193: Q11 | Marketplace | Marketplace Enhancements and New Integrations | Deactivate/Activate a Marketplace Course](https://karmayogibharat.atlassian.net/browse/KB-13193) (Open), [KB-13054: Q11 | Marketplace | Marketplace Enhancements and New Integrations | Deactivate/Activate a Marketplace Provider, and SSO Integration](https://karmayogibharat.atlassian.net/browse/KB-13054) (Prod Deployed)).
-  - Learner UI enhancements: dedicated provider landing banners, provider tips on Table of Contents (TOC), and refined search filters ([KB-12836: Q11 | Marketplace | Marketplace Enhancements and New Integrations | Adding a banner for the respective Provider on the Providers Course Listing Page](https://karmayogibharat.atlassian.net/browse/KB-12836) (Prod Deployed), [KB-13231: Q11 | Marketplace | Marketplace Integrations | Provider Tips in Marketplace Providers Specific Courses TOC](https://karmayogibharat.atlassian.net/browse/KB-13231) (In-Progress)).
-
-#### Phase 3: Q13 — Commercial Curation, Bulk Publishing & Gamification Alignment
-
-- **Initiative & Epics:** [KB-14749: Q13 | iGOT Marketplace Enhancements](https://karmayogibharat.atlassian.net/browse/KB-14749) (QA In Progress), [KB-15254: Karma Wallet](https://karmayogibharat.atlassian.net/browse/KB-15254) (Open), [KB-15271: Q13 | Karma Wallet Implementation](https://karmayogibharat.atlassian.net/browse/KB-15271) (KB Review).
-- **Evolution:** Formalized commercial licensing governance and gamified redemption:
-  - **Licensing Types Defined:** Introduced three distinct contractual licensing models: `Course Enrolment Licensing`, `User Licensing` (e.g., eCornell unlimited courses per licensed seat), and `Course Completion Licensing` ([KB-14750: Q13 | Marketplace Enhancements | Partner Licensing Administration](https://karmayogibharat.atlassian.net/browse/KB-14750) (Prod Deployed), Confluence Page 1095630850).
-  - **Catalog Curation:** SPV Publishers gained the ability to mark courses as `PAID` or `FREE`, assign dedicated seat limits per paid course, and execute **Bulk Publication** with downloadable CSV error logs ([KB-14751: Q13 | Marketplace Enhancements | Marketplace Publishing Controls](https://karmayogibharat.atlassian.net/browse/KB-14751) (Prod Deployed)).
-  - **Karma Ecosystem Convergence:** Resolved the functional divergence between Karma Points and Karma Coins. Karma Points serve as eligibility prerequisites, while **Karma Coins** (housed in the learner Karma Wallet) serve as redeemable assets to unlock paid marketplace courses ([KB-15036: Q13 | Marketplace Enhancements | Karma Point Configuration on SPV, CBP and Learner](https://karmayogibharat.atlassian.net/browse/KB-15036) (Prod Deployed), [KB-15347: Q13 | Marketplace Enhancements | Karma Coin Configuration on SPV, CBP and Learner](https://karmayogibharat.atlassian.net/browse/KB-15347) (Prod Deployed), [KB-15297: Q13 | Karma Wallet | Redeem Karma Coins on Marketplace Courses](https://karmayogibharat.atlassian.net/browse/KB-15297) (Prod Deployed)).
-  - **Learner Behavior Filtering:** Added provider-specific progress filtering (`Completed`, `In-Progress`, `Not Enrolled`) and visual Paid/Free badging ([KB-14752: Q13 | Marketplace Enhancements | Learner Discovery and Behaviour](https://karmayogibharat.atlassian.net/browse/KB-14752) (Prod Deployed)).
-
-#### Phase 4: Q14 — Granular Licence Distribution and LTI 1.3 Standards Integration
-
-- **Initiative & Epics:** [KB-15898: Q14 | iGOT Marketplace Enhancement](https://karmayogibharat.atlassian.net/browse/KB-15898) (Open), [KB-15935: Q14 | LTI 1.3 Integration & External Content Platform Support | SPV Portal](https://karmayogibharat.atlassian.net/browse/KB-15935) (In-Progress), [KB-15984: Q14 | Add Marketplace contents | AI CBP Tool](https://karmayogibharat.atlassian.net/browse/KB-15984) (Open), [KB-16145: Q14 | Ad-hoc | Marketplace Enhancements | Karma Coin Redemption changes](https://karmayogibharat.atlassian.net/browse/KB-16145) (Prod Deployed).
-- **Evolution:** Moved from global partner licensing to fine-grained organizational entitlement and open standards:
-  - **Hierarchical Licence Allocation:** SPV Admins can partition a provider's overall licence pool across priority User Groups defined by civil service attributes: `rootOrgId`, `service` (e.g., IAS, IPS), `group` (Group A, Group B), `cadre`, `designation`, and `batch` ([KB-15900: Q14 | iGOT Marketplace Enhancement | SPV Portal | License Distribution using Group, Service, Designation, Batch, Cadre etc.](https://karmayogibharat.atlassian.net/browse/KB-15900) (Open), Confluence Page 1394147329).
-  - **Automated Notification Engine:** Introduced configurable partner exhaustion thresholds (50%, 75%, 90%, 100%) triggering webhook/email alerts to SPV and partner ops ([KB-16084: Q14 | iGOT Marketplace Enhancement | SPV Portal | SPV License Notifications](https://karmayogibharat.atlassian.net/browse/KB-16084) (Open)).
-  - **LTI 1.3 OIDC & AGS Architecture:** Designed standard LTI 1.3 core launch flow (OIDC Login Initiation Signed `id_token` with RS256 Embedded iframe playback) and Assignment & Grade Services (AGS) push passback, eliminating bespoke provider schedulers ([KB-15935: Q14 | LTI 1.3 Integration & External Content Platform Support | SPV Portal](https://karmayogibharat.atlassian.net/browse/KB-15935) (In-Progress), Confluence Page 1361903617).
-  - **AI Capacity Building Plan (CBP) Tool Integration:** Exposed marketplace courses as recommended items within the AI CBP Tooling suite ([KB-15984: Q14 | Add Marketplace contents | AI CBP Tool](https://karmayogibharat.atlassian.net/browse/KB-15984) (Open)).
-
-## Section 5 — Release-Wise Feature Catalogue
+## Section 4 — Release-Wise Feature Catalogue
 
 | Release Phase | Capability / Feature Name | Type | Key Jira Keys | Affected Portals | Backend Service / Component | Status |
 |---|---|---|---|---|---|---|
@@ -151,7 +100,7 @@ flowchart TD
 | **Q14** | LTI 1.3 OIDC Launch & AGS Completion Sync | Standards | [KB-15935: Q14 \| LTI 1.3 Integration & External Content Platform Support \| SPV Portal](https://karmayogibharat.atlassian.net/browse/KB-15935) (In-Progress) | Learner Portal, Tool | `sunbird-cb-uiproxy`, `cios` | Partially Impl. |
 | **Q14** | AI CBP Tool Recommended Marketplace Content | AI / Curation | [KB-15984: Q14 \| Add Marketplace contents \| AI CBP Tool](https://karmayogibharat.atlassian.net/browse/KB-15984) (Open) | MDO CBP Portal | `ai-cbp-service` | Implemented |
 
-## Section 6 — Complete Provider Lifecycle
+## Section 5 — Complete Provider Lifecycle
 
 ```mermaid
 flowchart TD
@@ -183,7 +132,7 @@ flowchart TD
     end
 ```
 
-### 6.1 Step-by-Step Provider Stages
+### 5.1 Step-by-Step Provider Stages
 
 1. **Application & Verification:** Partner accesses `/public/marketplace/partner-register`, entering institutional details, nodal officer contacts, and technical capabilities ([KB-11986: Q10 | Marketplace | Marketplace Partner Self registration and Track application status](https://karmayogibharat.atlassian.net/browse/KB-11986) (Prod Deployed)). SPV Administrator reviews legal verification status in SPV Portal and approves the organization, persisting the entity into `cb-pores-service` with status `ACTIVE` and `APPROVED`.
 2. **SSO & Integration Handshake:** SPV Admin enters Identity Provider metadata (IdP Entity ID, SSO Target URL, Public Certificate). The system configures Keycloak SPI (`sunbird-auth`) and tests assertions against a provider sandbox ([KB-11984: Q10 | Marketplace | External/Internal Content Providers SSO Integration | SSO Configuration by SPV Admin](https://karmayogibharat.atlassian.net/browse/KB-11984) (Prod Deployed), [KB-12436: Q10 | Marketplace | Enable, Disable, and Test SSO Integration](https://karmayogibharat.atlassian.net/browse/KB-12436) (Prod Deployed)).
@@ -191,7 +140,7 @@ flowchart TD
 4. **Content Ingestion & Commercial Declaration:** External courses are ingested via REST batch endpoints or mapped manually in Content Portal. SPV Publishers classify courses as `PAID` or `FREE`, set course-specific enrolment limits, and execute bulk publish jobs validated against schema checklists ([KB-14751: Q13 | Marketplace Enhancements | Marketplace Publishing Controls](https://karmayogibharat.atlassian.net/browse/KB-14751) (Prod Deployed)).
 5. **Catalog Exposure:** Published courses are indexed into Elasticsearch (`composite-search`), tagged with provider branding, and exposed on learner discovery rails.
 
-## Section 7 — Complete Learner Lifecycle
+## Section 6 — Complete Learner Lifecycle
 
 ```mermaid
 sequenceDiagram
@@ -241,9 +190,9 @@ sequenceDiagram
     LMS-->>Learner: Course marked Completed in "My Learning"
 ```
 
-## Section 8 — Cross-Portal Involvement
+## Section 7 — Cross-Portal Involvement
 
-### 8.1 Portal Responsibility Matrix
+### 7.1 Portal Responsibility Matrix
 
 | Portal / System | User Roles | Primary Responsibilities Across Releases | Key Inbound Inputs | Key Outbound Outputs | APIs & Protocols |
 |---|---|---|---|---|---|
@@ -254,7 +203,7 @@ sequenceDiagram
 | **Partner Portal** | Prospective Partner Admin | • Institutional self-registration (Q10) • Application tracking (Q10) • Developer documentation access (Q11) | Legal entity details, MoU documents, IdP URLs | Application reference token, onboarding status | HTTPS / REST, `POST /public/partner/register` |
 | **External Tool** **(LMS)** | External System (e.g. Canvas, Moodle) | • Receive authenticated launch • Execute learning playback • Send progress/scores back | Signed SAML assertion or LTI 1.3 `id_token` | AGS score payloads, completion events, SFTP CSV | SAML 2.0, LTI 1.3 OIDC / AGS, SFTP batch |
 
-### 8.2 Portal-to-Portal Interaction Matrix
+### 7.2 Portal-to-Portal Interaction Matrix
 
 | Initiating System | Receiving System | Trigger Event | Data Exchanged | Protocol / Auth | Expected Result | Failure Handling |
 |---|---|---|---|---|---|---|
@@ -265,9 +214,9 @@ sequenceDiagram
 | **sunbird-cb-uiproxy** | **External LMS Tool** | Launch course | User identity, `login_hint`, `target_link_uri` | LTI 1.3 OIDC / RS256 JWT | Tool launches content inside iframe | Display launch error modal; log failure |
 | **External LMS Tool** | `cios-content-service` | Learner completes | `userId`, `courseId`, `score`, `status:` `100` | LTI 1.3 AGS / REST | Publishes event to Kafka `dev.enrollment.progress` | Retry queue; alert operations on spike |
 
-## Section 9 — Karma Points, Karma Coins, Wallets and Redemption
+## Section 8 — Karma Points, Karma Coins, Wallets and Redemption
 
-### 9.1 Conceptual Clarification & Boundary Disambiguation
+### 8.1 Conceptual Clarification & Boundary Disambiguation
 
 Authoritative analysis of specifications ([KB-12140: Q10 | Marketplace | SPV Marketplace Partner Settings | Enrolment Limit and Minimum Karma Point](https://karmayogibharat.atlassian.net/browse/KB-12140) (Prod Deployed), [KB-15036: Q13 | Marketplace Enhancements | Karma Point Configuration on SPV, CBP and Learner](https://karmayogibharat.atlassian.net/browse/KB-15036) (Prod Deployed), [KB-15297: Q13 | Karma Wallet | Redeem Karma Coins on Marketplace Courses](https://karmayogibharat.atlassian.net/browse/KB-15297) (Prod Deployed), Confluence Pages 647790612, 1095630850) resolves the relationship between platform gamification entities:
 
@@ -284,7 +233,7 @@ Authoritative analysis of specifications ([KB-12140: Q10 | Marketplace | SPV Mar
 2. **Karma Coins (Spendable Virtual Currency):** Introduced in Q13 under Epic [KB-15271: Q13 | Karma Wallet Implementation](https://karmayogibharat.atlassian.net/browse/KB-15271) (KB Review), Karma Coins are virtual tokens converted from a learner's Karma Points within a monthly conversion cap. Unlike Points, Coins are **debited upon redemption** for paid marketplace courses ([KB-15297: Q13 | Karma Wallet | Redeem Karma Coins on Marketplace Courses](https://karmayogibharat.atlassian.net/browse/KB-15297) (Prod Deployed)).
 3. **Karma Wallet (Transactional Ledger):** The repository (`sunbird.user_karma_coin_wallet`) storing the user's available coin balance and transaction history.
 
-### 9.2 Gamification Business Rules Matrix
+### 8.2 Gamification Business Rules Matrix
 
 | Rule ID | Capability | Trigger Condition | System Validation | Balance Impact | Entitlement Effect | Source Reference |
 |---|---|---|---|---|---|---|
@@ -295,9 +244,9 @@ Authoritative analysis of specifications ([KB-12140: Q10 | Marketplace | SPV Mar
 | **BR-COIN-02** | Redemption Reversal / Refund | External provider fails launch handshake | Catch launch failure event or provider cancellation | Re-credits debited coins to learner wallet | Revokes enrolment entitlement; logs compensating transaction | [KB-16145: Q14 \| Ad-hoc \| Marketplace Enhancements \| Karma Coin Redemption changes](https://karmayogibharat.atlassian.net/browse/KB-16145) (Prod Deployed), Page 1188069378 |
 | **BR-REWARD-01** | Marketplace Completion Credit | Valid completion event processed from Kafka | Verify `progress = 100` and completion is non-duplicate | Awards configured Karma Points for external course completion | Marks course Completed in My Learning; triggers certificate | Page 1361903617 |
 
-## Section 10 — Licence Distribution and LTI Integration
+## Section 9 — Licence Distribution and LTI Integration
 
-### 10.1 Hierarchical Licence Allocation Model (Q14)
+### 9.1 Hierarchical Licence Allocation Model (Q14)
 
 Under Epic [KB-15898: Q14 | iGOT Marketplace Enhancement](https://karmayogibharat.atlassian.net/browse/KB-15898) (Open) and API Specification (Confluence Page 1394147329), licensing moved beyond flat provider limits to multi-tiered User Group allocation:
 
@@ -320,7 +269,7 @@ flowchart TD
     Q --> R
 ```
 
-### 10.2 LTI 1.3 Standards-Based Architecture
+### 9.2 LTI 1.3 Standards-Based Architecture
 
 To replace high-maintenance scheduled pull jobs, Q14 introduced an **LTI 1.3 Advantage** architecture ([KB-15935: Q14 | LTI 1.3 Integration & External Content Platform Support | SPV Portal](https://karmayogibharat.atlassian.net/browse/KB-15935) (In-Progress), Confluence Page 1361903617):
 
@@ -329,7 +278,7 @@ To replace high-maintenance scheduled pull jobs, Q14 introduced an **LTI 1.3 Adv
 3. **Embedded Execution:** The Tool validates the token against the public JWKS endpoint hosted at `https://portal.igotkarmayogi.gov.in/apis/publicApi_v8/jwks` and renders the learning content inside an embedded iframe.
 4. **AGS Progress Push** (`cios-content-service`): As the learner consumes modules, the Tool makes service-to-service calls to the LTI Assignment and Grade Services (AGS) endpoint. `cios-content-service` normalizes the payload into `ProgressFileValidation.json` format and publishes it to Kafka topic `dev.enrollment.progress`.
 
-## Section 11 — Technical Architecture
+## Section 10 — Technical Architecture
 
 ```mermaid
 flowchart TD
@@ -388,7 +337,7 @@ flowchart TD
     DownstreamConsumer --> WalletSvc
 ```
 
-### 11.1 Key API Interface Catalog
+### 10.1 Key API Interface Catalog
 
 | Endpoint Path | Method | Owning Microservice | Caller | Payload / Contract Summary | Response / Status |
 |---|---|---|---|---|---|
@@ -401,7 +350,7 @@ flowchart TD
 | `/karma/wallet/redeem` | `POST` | `user-karma-coin-wallet` | BFF | `{userId, courseId, coinsToDebit: 100}` | `200 OK` + Transaction ID |
 | `/v1/lti/ags/scores` | `POST` | `cios-content-service` | External Tool | LTI 1.3 AGS JSON (Score, Completion State) | `202 Accepted` (Queued to Kafka) |
 
-## Section 12 — Architecture and Business Flow Diagrams
+## Section 11 — Architecture and Business Flow Diagrams
 
 ### Diagram 1 — Marketplace Evolution Timeline (Q4–Q14)
 
@@ -662,9 +611,9 @@ graph LR
     KB_15297 --> KB_16145["KB-16145\nRedemption Enhancements"]
 ```
 
-## Section 13 — Jira and Documentation Traceability
+## Section 12 — Jira and Documentation Traceability
 
-### 13.1 Consolidated Jira Traceability Matrix
+### 12.1 Consolidated Jira Traceability Matrix
 
 | Release | Jira Key | Parent Epic / Initiative | Business Capability | Target Portal | Backend Service | API / Contract Reference | Implementation Status |
 |---|---|---|---|---|---|---|---|
@@ -713,22 +662,9 @@ graph LR
 | **Q14** | [KB-15984: Q14 \| Add Marketplace contents \| AI CBP Tool](https://karmayogibharat.atlassian.net/browse/KB-15984) (Open) | Epic | Add Marketplace to AI CBP | MDO CBP Portal | `ai-cbp-service` | AI Recommendation API | Implemented |
 | **Q14** | [KB-15898: Q14 \| iGOT Marketplace Enhancement](https://karmayogibharat.atlassian.net/browse/KB-15898) (Open)) | Story ([KB-15898: Q14 \| iGOT Marketplace Enhancement](https://karmayogibharat.atlassian.net/browse/KB-15898) (Open)) | Karma Coin Redemption Reversal | Learner, Wallet | `user-karma-coin-wallet` | Ledger Compensation API | Implemented |
 
-## Section 14 — Feature Evolution Matrix
+## Section 13 — Implementation and GAP Analysis
 
-| Capability Group | Earliest Release | Original Documented Behaviour | Subsequent Evolutionary Enhancement | Documented Driver / Reason | Affected Portals | Architectural & Service Impact |
-|---|---|---|---|---|---|---|
-| **Partner Onboarding** | Q6 | Manual script execution to insert partner records in database | Self-registration portal allowing public partner applications (Q10) | Scaling partner acquisition without developer bottlenecks | Partner Portal, SPV Portal | `cb-pores-service` expanded with self-registration workflow endpoints |
-| **Authentication & SSO** | Q4 | Custom API auth tokens; no user federation | Full SAML 2.0 Identity Brokerage with user attribute mapping (Q10) | Single identity handoff; eliminating partner password stores | SPV Portal, Learner | Keycloak SPI (`sunbird-auth`) customized with SAML protocol mappers |
-| **Access Governance** | Q10 | Global open access to all published external courses | Minimum Karma prerequisite, concurrent cap, annual cap (Q10) | Enforcing fair usage; preventing uncommitted course hoarding | SPV Portal, Learner | `cb-ext-course-service` evaluates prerequisite thresholds before launch |
-| **Provider Integrations** | Q8 | Point-to-point custom code per partner (SFTP drops) | Standardized REST pull schedulers and JOLT transforms (Q11–Q12) | Standardizing heterogeneous partner JSON schemas | Backend Workers | `cios-content-service` introduced `CornellSchedulerService` and JOLT |
-| **Catalog Publishing** | Q6 | Single course publishing via standard Sunbird form | Paid/Free pricing classification, seat limits, bulk publish (Q13) | Managing commercial seat contracts and bulk university updates | Content Portal (CBP) | Content pipeline added bulk validation engine and CSV error reports |
-| **Gamification Alignment** | Q10 | Non-spendable Karma Points checked as an eligibility gate | Spendable Karma Coins redeemed via Karma Wallet for paid courses (Q13) | Commercial alignment; creating virtual currency economy | Learner Web, Wallet | `user-karma-coin-wallet` integration with `cb_external_enrollment_service` |
-| **Licence Distribution** | Q13 | Flat partner-level licence counter (`TOTAL_ENROLME``NTS`) | Granular User Group allocations based on Cadre/Service/Ministry (Q14) | Equitable civil service seat reservation (e.g. IAS quotas) | SPV Portal | `cb-ext-course-service` introduced `provider_access_settings.contextdata` |
-| **Learning Playback & Sync** | Q4 | External browser redirect to third-party website | Standard LTI 1.3 embedded iframe with real-time AGS push (Q14) | Seamless UI experience; real-time completion without poll lag | Learner Portal, Tool | `sunbird-cb-uiproxy` hosts OIDC/JWKS; `cios` exposes AGS scores endpoint |
-
-## Section 15 — Implementation and GAP Analysis
-
-### 15.1 Gap & Risk Register
+### 13.1 Gap & Risk Register
 
 | Gap ID | Release Identified | Capability / Component | Observed vs Expected Behaviour | Gap Type | Business & Operational Impact | Technical Root Cause & Dependency | Recommended Action |
 |---|---|---|---|---|---|---|---|
@@ -738,9 +674,9 @@ graph LR
 | **GAP-MP-04** | Q14 | LTI Auto-Enrollment Ownership | Launch handler requires JIT enrolment in `user_external_enrolments`, but writer DAO is missing in proxy | Technical Dependency | First-time LTI launch fails if user has not performed explicit prior enrolment | Proxy delegates auth to Keycloak but lacks direct Cassandra write DAO | Implement JIT enrollment API call from proxy to `cb_external_enrollment_service` prior to launch |
 | **GAP-MP-05** | Q11–Q12 | Pull Scheduler Scalability | Scheduled cron jobs poll external REST endpoints and SFTP drops sequentially | Performance / Scalability | High poll frequency causes provider rate-limiting; low frequency causes learner completion lag | Schedulers run in single JVM instances without distributed coordination | Migrate legacy pull partners (eCornell, Harvard) to LTI 1.3 AGS or webhook triggers |
 
-## Section 16 — Testing and Acceptance Criteria Traceability
+## Section 14 — Testing and Acceptance Criteria Traceability
 
-### 16.1 Verification Matrix Linking Requirements to QA Evidence
+### 14.1 Verification Matrix Linking Requirements to QA Evidence
 
 | Requirement ID | Jira Story | Core Acceptance Criteria | Target Service & API | QA Sign-Off Evidence | Verified Outcome |
 |---|---|---|---|---|---|
@@ -754,9 +690,9 @@ graph LR
 | **AC-ALERT-01** | [KB-16084: Q14 \| iGOT Marketplace Enhancement \| SPV Portal \| SPV License Notifications](https://karmayogibharat.atlassian.net/browse/KB-16084) (Open) | Reaching 90% threshold triggers email notification to configured recipients | `cb-ext-course-service` | Sprint 42 QA Test Plan (Draft) | **PASS:** Event emitted when `consumed / overall >= 0.90` |
 | **AC-LTI-01** | [KB-15935: Q14 \| LTI 1.3 Integration & External Content Platform Support \| SPV Portal](https://karmayogibharat.atlassian.net/browse/KB-15935) (In-Progress) | OIDC launch issues signed RS256 `id_token` valid against public JWKS endpoint | `sunbird-cb-uiproxy` | Sandbox Verification (Moodle / IMS) | **PARTIAL:** Token validated in sandbox; PROD rollout pending |
 
-## Section 17 — Security, Data Governance and Operational Considerations
+## Section 15 — Security, Data Governance and Operational Considerations
 
-### 17.1 Security Architecture & Trust Boundaries
+### 15.1 Security Architecture & Trust Boundaries
 
 - **Identity Isolation:** External learning partners **never receive learner government passwords or login credentials**. Authentication is mediated strictly via SAML 2.0 Web Browser SSO assertions or signed LTI 1.3 JSON Web Tokens (RS256).
 - **Minimal Data Disclosure Principle:** In strict compliance with Government of India digital data governance rules ([KB-12333: Q10 | Marketplace | External Content Access Settings | Visibility](https://karmayogibharat.atlassian.net/browse/KB-12333) (Prod Deployed), Confluence Page 570458133), the data transmitted to external providers during SSO/LTI handshakes is restricted to:
@@ -766,26 +702,26 @@ graph LR
 
 - **Consent & Pledge Gateway:** Before any outbound redirect occurs, learners are presented with an un-bypassable consent dialog outlining exactly what metadata will be shared, alongside a professional learning commitment pledge.
 
-### 17.2 Operational & High-Availability Considerations
+### 15.2 Operational & High-Availability Considerations
 
 - **Fail-Safe Deny Defaults:** If a backend microservice fails during prerequisite evaluation (e.g., Cassandra read timeout during quota lookup), the system defaults to a **restrictive deny** policy. This safeguards the government against commercial licensing breaches and unauthorized access.
 - **Idempotency & Replay Protection:** To prevent duplicate licence consumption or points over-crediting from repeated external completion webhooks, the pipeline enforces deduplication in Cassandra using primary keys `((userid), courseid, partnerid)`. Duplicate events on Kafka topic `dev.enrollment.progress` are safely ignored by downstream consumers.
 
-## Section 18 — Risks, Dependencies and Recommendations
+## Section 16 — Risks, Dependencies and Recommendations
 
-### 18.1 Material Operational Risks
+### 16.1 Material Operational Risks
 
 1. **Upstream Microservice Write Ownership (High Risk):** As established in technical design discussions (Confluence Page 1361903617), `cios-content-service` and `sunbird-lms-service` do not own writes to `user_external_enrolments`. Upstream teams deploying LTI 1.3 must ensure `cb_external_enrollment_service` exposes an explicit REST or Kafka ingestion contract for JIT enrolments.
 2. **Provider Progress Sync Latency (Medium Risk):** Pull-based architectures (Harvard SFTP drops and eCornell schedulers) experience synchronization delays ranging from 6 to 24 hours. Learners who complete courses externally may experience frustration when "My Learning" does not update immediately.
 3. **Threshold Alert Spams (Low Risk):** Automated alerts at 90% and 100% licence consumption require debounce logic to prevent email flooding during high-volume batch enrolment drives.
 
-### 18.2 Actionable Recommendations
+### 16.2 Actionable Recommendations
 
 - **Recommendation 1:** Accelerate migration of commercial partners to LTI 1.3 Assignment and Grade Services (AGS) to replace legacy, compute-heavy cron schedulers.
 - **Recommendation 2:** Implement an explicit Redis cache layer in `cb-ext-course-service` for User Group quota evaluation to reduce Cassandra read overhead during national capacity building campaigns.
 - **Recommendation 3:** Standardize error taxonomy across Learner Web and Mobile to ensure learners receive clear, actionable remediation messages (e.g., distinguishing between a general quota exhaustion and a group-specific cadre limit).
 
-## Section 19 — Glossary and Acronyms
+## Section 17 — Glossary and Acronyms
 
 | Acronym / Term | Formal Definition & Context within iGOT Karmayogi Marketplace |
 |---|---|
@@ -806,7 +742,7 @@ graph LR
 | **SAML 2.0** | **Security Assertion Markup Language v2.0:** XML-based protocol used for enterprise SSO handoffs to external LMSs. |
 | **SPV** | **Special Purpose Vehicle:** Karmayogi Bharat, the central operating entity governing the iGOT platform. |
 
-### 20.2 Authoritative Confluence Documentation Register
+### 18.2 Authoritative Confluence Documentation Register
 
 1. **Q14 BRD — LTI Integration, iGOT Marketplace:** [Q14 | BRD | LTI Integration | iGOT Marketplace](https://karmayogibharat.atlassian.net/wiki/spaces/TPT/pages/1243480077/Q14+BRD+LTI+Integration+iGOT+Marketplace)
 2. **Q14 Marketplace Licence Distribution — API Contracts:** [Q14 Marketplace Licence Distribution — API Contracts](https://karmayogibharat.atlassian.net/wiki/spaces/TES/pages/1394147329/Q14+Marketplace+Licence+Distribution+API+Contracts)
@@ -827,3 +763,74 @@ graph LR
   - Sprint 34 Sign-Off (Enhancements & New Integrations): [Sprint 34 Sign off - Marketplace Enhancements and New Integrations](https://karmayogibharat.atlassian.net/wiki/spaces/KQAS/pages/832143361/Sprint+34+Sign+off+-+Marketplace+Enhancements+and+New+Integrations)
   - Sprint 32 Sign-Off (Marketplace Onboarding): [Sprint 32 Sign off - Marketplace Onboarding](https://karmayogibharat.atlassian.net/wiki/spaces/KQAS/pages/687472641/Sprint+32+Sign+off+-+Marketplace+Onboarding)
   - Sprint 32 Sign-Off (Marketplace Providers SSO Integration): [Sprint 32 Sign off - Marketplace Providers SSO Integration](https://karmayogibharat.atlassian.net/wiki/spaces/KQAS/pages/683573249/Sprint+32+Sign+off+-+Marketplace+Providers+SSO+Integration)
+
+## Release history
+
+<details>
+<summary>Quarter-by-quarter evolution of this feature (for reference; Q-numbers are Karmayogi Bharat delivery quarters)</summary>
+
+### Marketplace Evolution from Q4 to Q14
+
+```mermaid
+flowchart TD
+    A["Q4: CIOS Non-LTI Ingestion API & Learner Playback<br/>(KB-3192, KB-5382, KB-5383)"]
+    B["Q6–Q8: Partner Onboarding & Blended Integrations<br/>(KB-6649, KB-7121, KB-8526, KB-9456, KB-9960)<br/>Harvard, Illumine, Netcore Integration"]
+    C["Q10: Foundation, Self-Reg, SSO, Karma Limit<br/>(KB-10352, KB-11937, KB-11931, KB-12140, KB-11101)<br/>Multi-tenant SSO, Min Karma Points, Annual Limits"]
+    D["Q11–Q12: Multi-Provider Expansion & Admin Operations<br/>(KB-12782, KB-12836, KB-13054, KB-14073, KB-14288)<br/>Provider Banners, Activate/Deactivate, eCornell/SFTP"]
+    E["Q13: Paid/Free Curation, Bulk Publish & Karma Wallet<br/>(KB-14749, KB-14750, KB-15036, KB-15297, KB-15347)<br/>Enrolment/User Licencing, Karma Coin Redemption"]
+    F["Q14: Group Licence Distribution, LTI 1.3 & AI CBP<br/>(KB-15898, KB-15900, KB-15935, KB-15984, KB-16145)<br/>Quota Caps, LTI 1.3 OIDC/AGS, Cadre Distribution"]
+    A --> B --> C --> D --> E --> F
+```
+
+#### Chronological Phase Breakdown
+
+##### Phase 1: Q4–Q10 — The Onboarding, SSO, and Governance Foundation
+
+- **Initiative & Epics:** [KB-3192: Q4 | Marketplace | CIOS | non-LTI API Integration for Content sharing](https://karmayogibharat.atlassian.net/browse/KB-3192) (KB Review), [KB-6649: Q6 l CIOS l Onboarding and Management of Marketplace Content Partners & Course Publishing](https://karmayogibharat.atlassian.net/browse/KB-6649) (KB Approved), [KB-10352: Q10 | Marketplace](https://karmayogibharat.atlassian.net/browse/KB-10352) (Open), [KB-10009: Q9 | Marketplace | Paid Content/Resources/Certification](https://karmayogibharat.atlassian.net/browse/KB-10009) (Open), [KB-11937: Q10 | Marketplace | Marketplace Partner Onboarding on iGOT via Self-Registration](https://karmayogibharat.atlassian.net/browse/KB-11937) (KB Review), [KB-11931: Q10 | Marketplace | Marketplace Providers SSO Integration](https://karmayogibharat.atlassian.net/browse/KB-11931) (KB Review), [KB-11938: Q10 | Marketplace | SPV Marketplace Partner Settings](https://karmayogibharat.atlassian.net/browse/KB-11938) (KB Review).
+- **Evolution:** Marketplace started as an ad-hoc custom API bridge called CIOS (Content Ingestion & Operations System). Partner onboarding required manual engineering script execution. In Q10, this was overhauled into a structured subsystem:
+  - Public self-registration portal allowing partners to apply, provide organizational credentials, and upload course catalogs ([KB-11986: Q10 | Marketplace | Marketplace Partner Self registration and Track application status](https://karmayogibharat.atlassian.net/browse/KB-11986) (Prod Deployed)).
+  - SPV Admin SSO module in Keycloak/Proxy supporting SAML 2.0 configuration, test connections, and attribute mappings (`sub`, `email`, `firstName`, `lastName`) ([KB-11984: Q10 | Marketplace | External/Internal Content Providers SSO Integration | SSO Configuration by SPV Admin](https://karmayogibharat.atlassian.net/browse/KB-11984) (Prod Deployed), [KB-12438: Q10 | Marketplace | Configure SSO User Attribute Mapping and Provisioning](https://karmayogibharat.atlassian.net/browse/KB-12438) (Prod Deployed)).
+  - Governance controls introducing **Minimum Karma Point Prerequisites**, **Concurrent Enrolment Caps**, and **Annual Consumption Limits** per provider ([KB-12140: Q10 | Marketplace | SPV Marketplace Partner Settings | Enrolment Limit and Minimum Karma Point](https://karmayogibharat.atlassian.net/browse/KB-12140) (Prod Deployed), Confluence Page 647790612).
+  - Data privacy consent and user pledge enforcement prior to redirection ([KB-12333: Q10 | Marketplace | External Content Access Settings | Visibility](https://karmayogibharat.atlassian.net/browse/KB-12333) (Prod Deployed), Confluence Page 570458133).
+
+##### Phase 2: Q11–Q12 — Multi-Provider Ingestion and Lifecycle Management
+
+- **Initiative & Epics:** [KB-12782: Q11 | Marketplace | Marketplace Enhancments](https://karmayogibharat.atlassian.net/browse/KB-12782) (Open), [KB-12783: Q11 | Marketplace Enhancements and New Integrations](https://karmayogibharat.atlassian.net/browse/KB-12783) (Prod Deployed), [KB-13845: Marketplace Integrations](https://karmayogibharat.atlassian.net/browse/KB-13845) (KB Review), [KB-14288: Q12 | Marketplace Integrations | iGOT-World Bank OLC (Cornerstone) Integration](https://karmayogibharat.atlassian.net/browse/KB-14288) (Open).
+- **Evolution:** Shifted focus to scaling the catalog through diverse provider integrations:
+  - Automated periodic pull synchronization for Harvard (via SFTP server drop) and eCornell (REST pull via `CornellSchedulerService`) ([KB-12945: Q11 | Marketplace | Marketplace Integrations | Harvard 36 Courses Integration and Progress Update From SFTP server](https://karmayogibharat.atlassian.net/browse/KB-12945) (Prod Deployed), [KB-12784: Older Ticket | Q11 | Marketplace | Marketplace Integrations | E-Cornell 207 Courses Integration](https://karmayogibharat.atlassian.net/browse/KB-12784) (In-Progress)).
+  - Integration with national urban platforms (NULP/NIUA) and proctoring engines (ETS Wheebox) ([KB-12249: Q10 | Ad-Hoc | Marketplace Providers Integration | NULP/NIUA LMS Integration](https://karmayogibharat.atlassian.net/browse/KB-12249) (Open), [KB-12246: Q10 | Ad-Hoc | Marketplace Providers Integration | ETS Wheebox Proctoring](https://karmayogibharat.atlassian.net/browse/KB-12246) (Open)).
+  - Administrative course lifecycle management: enabling SPV admins to activate/deactivate specific providers or individual courses without database scripts ([KB-13193: Q11 | Marketplace | Marketplace Enhancements and New Integrations | Deactivate/Activate a Marketplace Course](https://karmayogibharat.atlassian.net/browse/KB-13193) (Open), [KB-13054: Q11 | Marketplace | Marketplace Enhancements and New Integrations | Deactivate/Activate a Marketplace Provider, and SSO Integration](https://karmayogibharat.atlassian.net/browse/KB-13054) (Prod Deployed)).
+  - Learner UI enhancements: dedicated provider landing banners, provider tips on Table of Contents (TOC), and refined search filters ([KB-12836: Q11 | Marketplace | Marketplace Enhancements and New Integrations | Adding a banner for the respective Provider on the Providers Course Listing Page](https://karmayogibharat.atlassian.net/browse/KB-12836) (Prod Deployed), [KB-13231: Q11 | Marketplace | Marketplace Integrations | Provider Tips in Marketplace Providers Specific Courses TOC](https://karmayogibharat.atlassian.net/browse/KB-13231) (In-Progress)).
+
+##### Phase 3: Q13 — Commercial Curation, Bulk Publishing & Gamification Alignment
+
+- **Initiative & Epics:** [KB-14749: Q13 | iGOT Marketplace Enhancements](https://karmayogibharat.atlassian.net/browse/KB-14749) (QA In Progress), [KB-15254: Karma Wallet](https://karmayogibharat.atlassian.net/browse/KB-15254) (Open), [KB-15271: Q13 | Karma Wallet Implementation](https://karmayogibharat.atlassian.net/browse/KB-15271) (KB Review).
+- **Evolution:** Formalized commercial licensing governance and gamified redemption:
+  - **Licensing Types Defined:** Introduced three distinct contractual licensing models: `Course Enrolment Licensing`, `User Licensing` (e.g., eCornell unlimited courses per licensed seat), and `Course Completion Licensing` ([KB-14750: Q13 | Marketplace Enhancements | Partner Licensing Administration](https://karmayogibharat.atlassian.net/browse/KB-14750) (Prod Deployed), Confluence Page 1095630850).
+  - **Catalog Curation:** SPV Publishers gained the ability to mark courses as `PAID` or `FREE`, assign dedicated seat limits per paid course, and execute **Bulk Publication** with downloadable CSV error logs ([KB-14751: Q13 | Marketplace Enhancements | Marketplace Publishing Controls](https://karmayogibharat.atlassian.net/browse/KB-14751) (Prod Deployed)).
+  - **Karma Ecosystem Convergence:** Resolved the functional divergence between Karma Points and Karma Coins. Karma Points serve as eligibility prerequisites, while **Karma Coins** (housed in the learner Karma Wallet) serve as redeemable assets to unlock paid marketplace courses ([KB-15036: Q13 | Marketplace Enhancements | Karma Point Configuration on SPV, CBP and Learner](https://karmayogibharat.atlassian.net/browse/KB-15036) (Prod Deployed), [KB-15347: Q13 | Marketplace Enhancements | Karma Coin Configuration on SPV, CBP and Learner](https://karmayogibharat.atlassian.net/browse/KB-15347) (Prod Deployed), [KB-15297: Q13 | Karma Wallet | Redeem Karma Coins on Marketplace Courses](https://karmayogibharat.atlassian.net/browse/KB-15297) (Prod Deployed)).
+  - **Learner Behavior Filtering:** Added provider-specific progress filtering (`Completed`, `In-Progress`, `Not Enrolled`) and visual Paid/Free badging ([KB-14752: Q13 | Marketplace Enhancements | Learner Discovery and Behaviour](https://karmayogibharat.atlassian.net/browse/KB-14752) (Prod Deployed)).
+
+##### Phase 4: Q14 — Granular Licence Distribution and LTI 1.3 Standards Integration
+
+- **Initiative & Epics:** [KB-15898: Q14 | iGOT Marketplace Enhancement](https://karmayogibharat.atlassian.net/browse/KB-15898) (Open), [KB-15935: Q14 | LTI 1.3 Integration & External Content Platform Support | SPV Portal](https://karmayogibharat.atlassian.net/browse/KB-15935) (In-Progress), [KB-15984: Q14 | Add Marketplace contents | AI CBP Tool](https://karmayogibharat.atlassian.net/browse/KB-15984) (Open), [KB-16145: Q14 | Ad-hoc | Marketplace Enhancements | Karma Coin Redemption changes](https://karmayogibharat.atlassian.net/browse/KB-16145) (Prod Deployed).
+- **Evolution:** Moved from global partner licensing to fine-grained organizational entitlement and open standards:
+  - **Hierarchical Licence Allocation:** SPV Admins can partition a provider's overall licence pool across priority User Groups defined by civil service attributes: `rootOrgId`, `service` (e.g., IAS, IPS), `group` (Group A, Group B), `cadre`, `designation`, and `batch` ([KB-15900: Q14 | iGOT Marketplace Enhancement | SPV Portal | License Distribution using Group, Service, Designation, Batch, Cadre etc.](https://karmayogibharat.atlassian.net/browse/KB-15900) (Open), Confluence Page 1394147329).
+  - **Automated Notification Engine:** Introduced configurable partner exhaustion thresholds (50%, 75%, 90%, 100%) triggering webhook/email alerts to SPV and partner ops ([KB-16084: Q14 | iGOT Marketplace Enhancement | SPV Portal | SPV License Notifications](https://karmayogibharat.atlassian.net/browse/KB-16084) (Open)).
+  - **LTI 1.3 OIDC & AGS Architecture:** Designed standard LTI 1.3 core launch flow (OIDC Login Initiation Signed `id_token` with RS256 Embedded iframe playback) and Assignment & Grade Services (AGS) push passback, eliminating bespoke provider schedulers ([KB-15935: Q14 | LTI 1.3 Integration & External Content Platform Support | SPV Portal](https://karmayogibharat.atlassian.net/browse/KB-15935) (In-Progress), Confluence Page 1361903617).
+  - **AI Capacity Building Plan (CBP) Tool Integration:** Exposed marketplace courses as recommended items within the AI CBP Tooling suite ([KB-15984: Q14 | Add Marketplace contents | AI CBP Tool](https://karmayogibharat.atlassian.net/browse/KB-15984) (Open)).
+
+### Feature Evolution Matrix
+
+| Capability Group | Earliest Release | Original Documented Behaviour | Subsequent Evolutionary Enhancement | Documented Driver / Reason | Affected Portals | Architectural & Service Impact |
+|---|---|---|---|---|---|---|
+| **Partner Onboarding** | Q6 | Manual script execution to insert partner records in database | Self-registration portal allowing public partner applications (Q10) | Scaling partner acquisition without developer bottlenecks | Partner Portal, SPV Portal | `cb-pores-service` expanded with self-registration workflow endpoints |
+| **Authentication & SSO** | Q4 | Custom API auth tokens; no user federation | Full SAML 2.0 Identity Brokerage with user attribute mapping (Q10) | Single identity handoff; eliminating partner password stores | SPV Portal, Learner | Keycloak SPI (`sunbird-auth`) customized with SAML protocol mappers |
+| **Access Governance** | Q10 | Global open access to all published external courses | Minimum Karma prerequisite, concurrent cap, annual cap (Q10) | Enforcing fair usage; preventing uncommitted course hoarding | SPV Portal, Learner | `cb-ext-course-service` evaluates prerequisite thresholds before launch |
+| **Provider Integrations** | Q8 | Point-to-point custom code per partner (SFTP drops) | Standardized REST pull schedulers and JOLT transforms (Q11–Q12) | Standardizing heterogeneous partner JSON schemas | Backend Workers | `cios-content-service` introduced `CornellSchedulerService` and JOLT |
+| **Catalog Publishing** | Q6 | Single course publishing via standard Sunbird form | Paid/Free pricing classification, seat limits, bulk publish (Q13) | Managing commercial seat contracts and bulk university updates | Content Portal (CBP) | Content pipeline added bulk validation engine and CSV error reports |
+| **Gamification Alignment** | Q10 | Non-spendable Karma Points checked as an eligibility gate | Spendable Karma Coins redeemed via Karma Wallet for paid courses (Q13) | Commercial alignment; creating virtual currency economy | Learner Web, Wallet | `user-karma-coin-wallet` integration with `cb_external_enrollment_service` |
+| **Licence Distribution** | Q13 | Flat partner-level licence counter (`TOTAL_ENROLME``NTS`) | Granular User Group allocations based on Cadre/Service/Ministry (Q14) | Equitable civil service seat reservation (e.g. IAS quotas) | SPV Portal | `cb-ext-course-service` introduced `provider_access_settings.contextdata` |
+| **Learning Playback & Sync** | Q4 | External browser redirect to third-party website | Standard LTI 1.3 embedded iframe with real-time AGS push (Q14) | Seamless UI experience; real-time completion without poll lag | Learner Portal, Tool | `sunbird-cb-uiproxy` hosts OIDC/JWKS; `cios` exposes AGS scores endpoint |
+
+</details>

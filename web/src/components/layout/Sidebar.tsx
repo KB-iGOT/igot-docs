@@ -92,7 +92,7 @@ interface Props {
   onNavigate: () => void;
 }
 
-/** Platform navigation, in the home page's order: Home, Platform Overview, System Architecture,
+/** Platform navigation, in the home page's order: Home, Platform Overview, System Architecture, Glossary,
  *  the platform hubs, the Features hub, API Documentation, Data Pipeline and Monitoring. */
 export function Sidebar({ open, onNavigate }: Props) {
   const { pathname } = useLocation();
@@ -104,6 +104,7 @@ export function Sidebar({ open, onNavigate }: Props) {
       <NavLink to="/" end className={({ isActive }) => `${styles.item} ${isActive ? styles.active : ''}`}><Icon name="home" /><span>Home</span></NavLink>
       <NavLink to="/platform-overview" className={({ isActive }) => `${styles.item} ${isActive ? styles.active : ''}`}><Icon name="layers" /><span>Platform Overview</span></NavLink>
       <NavLink to="/system-architecture" className={({ isActive }) => `${styles.item} ${isActive ? styles.active : ''}`}><Icon name="tree" /><span>System Architecture</span></NavLink>
+      <NavLink to="/glossary" className={({ isActive }) => `${styles.item} ${isActive ? styles.active : ''}`}><Icon name="guide" /><span>Glossary</span></NavLink>
 
       <Group title="Platform Hubs" icon="box">
         {platformHubs.map((h) =>
@@ -123,8 +124,8 @@ export function Sidebar({ open, onNavigate }: Props) {
             <NavLink key={f.to} to={f.to} className={link}><Icon name="doc" /><span>{f.label}</span></NavLink>
           ),
         )}
-        <NavLink to="/hubs/features" end className={({ isActive }) => `${link({ isActive })} ${styles.more}`}>
-          <span>View all features</span><Icon name="chevronRight" size={14} />
+        <NavLink to="/features" end className={({ isActive }) => `${link({ isActive })} ${styles.more}`}>
+          <span>All features A–Z (every hub)</span><Icon name="chevronRight" size={14} />
         </NavLink>
       </Group>
 

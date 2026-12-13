@@ -208,13 +208,19 @@ function LayerStage() {
           <h3>{picked.label}{picked.b ? ' ◌' : ''}</h3>
           {picked.sub && <p><code>{picked.sub}</code></p>}
           <p>{picked.owns}</p>
+          {picked.details && picked.details.length > 0 && (
+            <dl className={styles.facts}>
+              {picked.details.map((d) => <Fragment key={d.k}><dt>{d.k}</dt><dd>{d.v}</dd></Fragment>)}
+            </dl>
+          )}
+          <div className={styles.relHead}>Connected to</div>
           <div className={styles.rel}>
             {GORDER.filter((k) => relGroups[k]).map((k) => (
               <div key={k}><b>{GROUPS[k].name}</b><div className={styles.relPills}>{relGroups[k]!.map((m) => <Pill key={m.id} n={m} small />)}</div></div>
             ))}
           </div>
           {picked.repo && <p className={styles.repo}><a href={`https://github.com/KB-iGOT/${picked.repo}`}>github.com/KB-iGOT/{picked.repo}</a></p>}
-          {picked.b && <div className={styles.bnote}><b>Verification boundary</b> — documented from client contracts, Kong routes or deployment config; source not traced in this doc set.</div>}
+          {picked.b && <div className={styles.bnote}><b>Verification boundary</b> — we know this component from how other services call it (API contracts, gateway routes, deployment config), but its source code has not been reviewed for this documentation. Treat its internal details as unconfirmed.</div>}
         </div>
       )}
     </div>
@@ -223,6 +229,15 @@ function LayerStage() {
 
 const RG: Record<string, string> = { Portals: styles.rgC, Gateway: styles.rgG, Knowlg: styles.rgS, Lern: styles.rgL, iGOT: styles.rgI, Data: styles.rgD };
 const Rg = ({ k }: { k: keyof typeof RG }) => <span className={`${styles.rg} ${RG[k]}`}>{k}</span>;
+
+/** sub-header rows for the component table, in table order */
+const LAYER_TITLES: Record<string, string> = {
+  Gateway: 'Gateways (proxies and identity)',
+  iGOT: 'iGOT services (built by Karmayogi Bharat)',
+  Knowlg: 'Sunbird Knowlg (content, search, taxonomy; forked and customised)',
+  Lern: 'Sunbird Lern (users, organisations, courses; forked and customised)',
+};
+const LAYER_ORDER = ['Gateway', 'iGOT', 'Knowlg', 'Lern'];
 
 const COMPONENTS: [React.ReactNode, string, React.ReactNode, string, React.ReactNode][] = [
   [<code>sunbird-cb-uiproxy</code>, 'Gateway', <>Browser session, Keycloak token exchange, allow-listed <code>/apis</code> routes, forwards to Kong</>, '—', <a href="https://github.com/KB-iGOT/sunbird-cb-uiproxy">sunbird-cb-uiproxy</a>],
@@ -244,6 +259,65 @@ const COMPONENTS: [React.ReactNode, string, React.ReactNode, string, React.React
   [<code>knowledge-platform-jobs</code>, 'Knowlg', 'Flink jobs: search indexer, publish pipeline', 'Kafka → Elasticsearch · Neo4j', <a href="https://github.com/KB-iGOT/knowledge-platform-jobs">knowledge-platform-jobs</a>],
 ];
 
+/** Static block diagram: the opening paragraphs in one picture (people → gateways → services → stores,
+ *  Kafka between services, nightly ETL into the BI warehouse), inside the Google Cloud / GKE boundary. */
+function BlockDiagram() {
+  const box = (x: number, y: number, w: number, h: number, fill: string, stroke: string, title: string, lines: string[], dash?: boolean) => (
+    <g>
+      <rect x={x} y={y} width={w} height={h} rx={10} fill={fill} stroke={stroke} strokeWidth={1.6} strokeDasharray={dash ? '5 4' : undefined} />
+      <text x={x + w / 2} y={y + 22} textAnchor="middle" fontSize={13.5} fontWeight={800} fill={stroke}>{title}</text>
+      {lines.map((l, i) => <text key={i} x={x + w / 2} y={y + 42 + i * 16} textAnchor="middle" fontSize={11.5} fill="#4E5562">{l}</text>)}
+    </g>
+  );
+  const arrow = (d: string, dash?: boolean, color = '#6B7280') => <path d={d} fill="none" stroke={color} strokeWidth={1.8} markerEnd="url(#bd-ah)" strokeDasharray={dash ? '5 4' : undefined} />;
+  return (
+    <div className={styles.blockWrap}>
+      <svg viewBox="0 0 1010 330" className={styles.block} role="img" aria-label="Block diagram: people use portals and the mobile app, which reach the gateways, then the services, which use live data stores and exchange events over Kafka; a nightly ETL fills the BI warehouse read by Looker; all inside Google Cloud on Kubernetes.">
+        <defs><marker id="bd-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6B7280" /></marker></defs>
+        {/* cloud boundary */}
+        <rect x={150} y={8} width={700} height={314} rx={14} fill="#F8FAFC" stroke="#94A3B8" strokeWidth={1.4} strokeDasharray="6 5" />
+        <text x={166} y={30} fontSize={12} fontWeight={800} fill="#475569">Google Cloud (asia-south1) · Kubernetes (GKE)</text>
+
+        {box(8, 110, 124, 100, '#FDF1E0', '#B86E0B', 'People', ['4 web portals', 'mobile app', '(learners, admins,', 'creators)'])}
+        {box(168, 110, 124, 100, '#F0F1F4', '#4E5562', 'Gateways', ['Nginx', 'UI Proxy (/apis)', 'Kong (/api)', 'Keycloak (login)'])}
+
+        <rect x={318} y={44} width={214} height={180} rx={10} fill="#FFFFFF" stroke="#2C3340" strokeWidth={1.6} />
+        <text x={425} y={66} textAnchor="middle" fontSize={13.5} fontWeight={800} fill="#2C3340">Services</text>
+        {[['iGOT services', 'registration, karma, AI …', '#1B4CA1', '#E8EEF9'], ['Sunbird Knowlg', 'content, search, taxonomy', '#0F7A5E', '#E6F4EF'], ['Sunbird Lern', 'users, courses, certificates', '#B45309', '#FDF3E7']].map(([t, sub, c, f], i) => (
+          <g key={t}>
+            <rect x={330} y={78 + i * 47} width={190} height={40} rx={7} fill={f} stroke={c} strokeWidth={1.3} />
+            <text x={425} y={95 + i * 47} textAnchor="middle" fontSize={12.5} fontWeight={800} fill={c}>{t}</text>
+            <text x={425} y={110 + i * 47} textAnchor="middle" fontSize={10.5} fill="#4E5562">{sub}</text>
+          </g>
+        ))}
+
+        {box(560, 44, 130, 180, '#EEF0F4', '#5B6472', 'Live stores', ['Cassandra', 'Elasticsearch', 'Postgres', 'Redis', 'Neo4j', 'GCS (files)'])}
+
+        <rect x={318} y={250} width={372} height={50} rx={10} fill="#F3ECF8" stroke="#7B3FA0" strokeWidth={1.6} />
+        <text x={504} y={271} textAnchor="middle" fontSize={13.5} fontWeight={800} fill="#7B3FA0">Kafka event backbone</text>
+        <text x={504} y={288} textAnchor="middle" fontSize={11} fill="#4E5562">services publish events; others react asynchronously</text>
+
+        {box(715, 44, 120, 84, '#E6F4F7', '#0E7490', 'Nightly ETL', ['cb-core-data', 'Spark / DuckDB'])}
+        {box(715, 150, 120, 74, '#E6F4F7', '#0E7490', 'BI warehouse', ['Postgres', '+ BigQuery mirror'])}
+
+        {box(872, 44, 130, 84, '#FDF6EA', '#9A6B1F', 'External', ['partner LMSs', 'Gemini / Vertex AI', 'email / SMS'], true)}
+        {box(872, 150, 130, 74, '#FDF6EA', '#9A6B1F', 'Looker', ['BI dashboards'], true)}
+
+        {arrow('M132,160 L166,160')}
+        {arrow('M292,160 L316,160')}
+        {arrow('M532,134 L558,134')}
+        {arrow('M425,224 L425,248')}
+        {arrow('M470,248 L470,226')}
+        {arrow('M690,86 L713,86')}
+        {arrow('M775,128 L775,148')}
+        {arrow('M835,187 L870,187')}
+        {arrow('M425,44 L425,18 L937,18 L937,42', true)}
+        <text x={680} y={14} textAnchor="middle" fontSize={10.5} fill="#6B7280">some services call external systems</text>
+      </svg>
+    </div>
+  );
+}
+
 /** Platform Overview: the bird's-eye high-level design of the whole platform. */
 export function PlatformOverviewPage() {
   return (
@@ -253,50 +327,57 @@ export function PlatformOverviewPage() {
       <header className={styles.hero}>
         <div className={styles.kicker}>High-level design · bird's-eye view</div>
         <h1 className={styles.title}>iGOT Karmayogi platform architecture</h1>
-        <p className={styles.lede}>Four portals and a mobile app reach, through <b>two gateway front doors</b>, a Karmayogi-specific service layer that <b>extends — never forks —</b> the open-source Sunbird building blocks (Knowlg and Lern). Everything persists in a set of purpose-built stores, talks asynchronously over Kafka, and is mined nightly into a BI warehouse — all running on Kubernetes in Google Cloud.</p>
+        <p className={styles.lede}>People use iGOT through <b>four web portals and a mobile app</b>. Every request from them enters through a <b>gateway layer with two entry points</b>: browser calls under <code>/apis</code> go to the <b>UI Proxy</b>, which holds the user's login session, and API calls under <code>/api</code> go to <b>Kong</b>, the API gateway that routes each URL to the right internal service. Behind the gateways sit <b>iGOT's own services</b> (built by Karmayogi Bharat) next to two open-source <b>Sunbird</b> building blocks, <b>Knowlg</b> (content and search) and <b>Lern</b> (users, courses, certificates). iGOT forked the Sunbird blocks and customised them where needed.</p>
+        <p className={styles.lede}>The services keep their data in several stores, each chosen for one job. They notify each other through <b>Kafka</b> events instead of calling each other directly. Every night an analytics pipeline copies the data into a <b>BI warehouse</b> for reporting. All of it runs on Kubernetes in Google Cloud. The block diagram below shows this in one picture.</p>
         <div className={styles.chips}>
-          <span className={styles.chip}>Scope: whole platform, incl. Sunbird Knowlg + Lern</span>
-          <span className={styles.chip}>No APIs · no use cases · no data models</span>
-          <span className={`${styles.chip} ${styles.ok}`}>✓ Components traced in the feature HLDs · Oct 2026</span>
-          <span className={styles.chip}>◌ = documented from contracts / config only</span>
+          <span className={styles.chip}>Scope: the whole platform, including Sunbird Knowlg and Lern</span>
+          <span className={styles.chip} title="APIs, use cases and data models are documented per feature">Structure only. APIs, use cases and data models are in each feature's tabs</span>
+          <span className={styles.chip}>◌ = known from how other services call it; source not reviewed</span>
+          <a className={styles.chip} href="#/glossary">New to the terms? Open the glossary →</a>
         </div>
       </header>
 
+      <section id="glance" className={styles.section}>
+        <h2 className={styles.h2}>The platform at a glance</h2>
+        <p className={styles.h2sub}>A simplified block view of the paragraphs above. The interactive diagram after it opens each block into its individual components.</p>
+        <BlockDiagram />
+      </section>
+
       <section id="layers" className={styles.section}>
         <h2 className={styles.h2}>The platform in four layers</h2>
-        <p className={styles.h2sub}>Read left to right the way a request travels: people → gateways → services → data. iGOT services and the two upstream Sunbird building blocks — <b>Knowlg</b> and <b>Lern</b> — sit <b>shoulder to shoulder</b> in the services layer: Kong routes to any of them directly, and iGOT calls into the Sunbird blocks sideways. <b>Click a layer</b> to focus it — unrelated layers slim down to bars and the connections to its neighbours flow across the gaps. <b>Click a component</b> to see everything it talks to, wherever it sits. Click the focused layer again (or Reset) to go back.</p>
+        <p className={styles.h2sub}>Read left to right the way a request travels: people → gateways → services → data. iGOT services and the two Sunbird building blocks, <b>Knowlg</b> and <b>Lern</b>, sit <b>side by side</b> in the services layer: Kong routes to any of them directly, and iGOT calls into the Sunbird blocks sideways. <b>Click a layer</b> to focus it — unrelated layers slim down to bars and the connections to its neighbours flow across the gaps. <b>Click a component</b> to see what it does, how traffic reaches it and everything it talks to. Click the focused layer again (or Reset) to go back.</p>
         <LayerStage />
         <div className={styles.infra}><b>Runs on</b> Kubernetes (GKE) · Google Cloud asia-south1 &nbsp;·&nbsp; <b>defined by</b> <code>sunbird-devops</code> (Ansible · Helm · Kong route map) &nbsp;·&nbsp; <b>built &amp; deployed by</b> Jenkins CI/CD ◌</div>
       </section>
 
       <section id="flows" className={styles.section}>
-        <h2 className={styles.h2}>Four flows that cross the layers</h2>
-        <p className={styles.h2sub}>Shown at ring level only — the per-feature HLD pages carry the service-by-service version.</p>
+        <h2 className={styles.h2}>Four example flows across the layers</h2>
+        <p className={styles.h2sub}>These four are <b>examples</b>, not a complete list. They were chosen because together they touch every layer: learning, publishing content, joining the platform and reporting. Every feature has its own flows, documented service by service on its <b>HLD</b> tab. The coloured tags show which layer each step happens in.</p>
         <div className={styles.flows}>
-          <div className={styles.flow}><h3>Learn <small>a Karmayogi takes a course</small></h3><ol>
-            <li><Rg k="Portals" /><Rg k="Gateway" /> portal or mobile enters via <code>/apis</code> → Kong</li>
-            <li><Rg k="Knowlg" /> search-service to discover; <Rg k="Lern" /> course-service to enrol and track progress</li>
-            <li><Rg k="Data" /> state in Cassandra; completion event on Kafka</li>
-            <li><Rg k="iGOT" /><Rg k="Lern" /> karma points, certificates react to the event</li>
-            <li><Rg k="iGOT" /><Rg k="Data" /> next nightly run refreshes leaderboards and the warehouse</li></ol></div>
-          <div className={styles.flow}><h3>Create &amp; publish <small>content reaches learners</small></h3><ol>
-            <li><Rg k="Portals" /><Rg k="Gateway" /> creation portal → gateway</li>
-            <li><Rg k="Knowlg" /> knowledge-platform: Draft → Review → Live</li>
-            <li><Rg k="Data" /> publish event on Kafka</li>
-            <li><Rg k="Knowlg" /> Flink publish &amp; indexer jobs</li>
-            <li><Rg k="Data" /> Elasticsearch / Neo4j / GCS updated; visible to learners</li></ol></div>
+          <div className={styles.flow}><h3>Learn <small>a Karmayogi (civil servant) takes a course</small></h3><ol>
+            <li><Rg k="Portals" /><Rg k="Gateway" /> The learner opens the web portal or the mobile app, and each request arrives at Nginx. Calls from the <b>web portal</b> use <code>/apis</code> and go to the UI Proxy, which checks the login session and forwards the call to Kong (a few routes go straight to iGOT services). Calls from the <b>mobile app</b> use <code>/api</code> and go directly to Kong with the user's Keycloak token. Kong looks up which internal service owns the URL and forwards the call there.</li>
+            <li><Rg k="Knowlg" /><Rg k="Lern" /> To <b>find</b> a course, Kong sends the search to Knowlg's search-service, which searches the Elasticsearch index. To <b>enrol</b> and record progress, it sends the call to Lern's course-service, which manages course batches and enrolments.</li>
+            <li><Rg k="Data" /> Enrolment and progress are saved in Cassandra. When the learner finishes, course-service publishes a "course completed" event on Kafka.</li>
+            <li><Rg k="iGOT" /><Rg k="Lern" /> Services that listen for that event react independently: karma points (iGOT's reward points) are credited and a certificate is generated. No service has to call the others directly.</li>
+            <li><Rg k="iGOT" /><Rg k="Data" /> That night the analytics pipeline (cb-core-data) picks up the completion and refreshes the leaderboards and the BI warehouse.</li></ol></div>
+          <div className={styles.flow}><h3>Create &amp; publish <small>new content reaches learners</small></h3><ol>
+            <li><Rg k="Portals" /><Rg k="Gateway" /> A content creator builds a course in the creation portal. Its calls go through the same gateway layer.</li>
+            <li><Rg k="Knowlg" /> knowledge-platform's content-service stores the draft and moves it through <b>Draft → Review → Live</b> as reviewers and publishers approve it.</li>
+            <li><Rg k="Data" /> On publish, content-service does not do the heavy work itself. It puts a publish request on Kafka.</li>
+            <li><Rg k="Knowlg" /> Flink streaming jobs (knowledge-platform-jobs) pick up the request, package the content and index it for search.</li>
+            <li><Rg k="Data" /> Elasticsearch (search index), Neo4j (content structure graph) and GCS (files) are updated, and the course becomes searchable by learners.</li></ol></div>
           <div className={styles.flow}><h3>Onboard <small>a user or a department joins</small></h3><ol>
-            <li><Rg k="Portals" /> public sign-up, admin portal or CSV upload</li>
-            <li><Rg k="Gateway" /> Keycloak identity</li>
-            <li><Rg k="iGOT" /> sunbird-cb-ext orchestrates; workflow approvals where required</li>
-            <li><Rg k="Lern" /> sunbird-lms-service creates the account</li>
-            <li><Rg k="iGOT" /><Rg k="Data" /> notification mail; user directory in Cassandra / Elasticsearch</li></ol></div>
+            <li><Rg k="Portals" /> A person signs up through a public registration link, an MDO admin (from a ministry, department or organisation) adds them in the admin portal, or many users are bulk-uploaded from a CSV file.</li>
+            <li><Rg k="Gateway" /> Keycloak, the platform's single login and identity provider, holds the user's credentials.</li>
+            <li><Rg k="iGOT" /> sunbird-cb-ext coordinates the steps. Where approval is needed (for example a new organisation or email domain), sunbird-cb-workflow holds the request until an admin approves it.</li>
+            <li><Rg k="Lern" /> Lern's sunbird-lms-service creates the user account and links it to the organisation.</li>
+            <li><Rg k="iGOT" /><Rg k="Data" /> notification-service sends the welcome email, and the user appears in the directory (stored in Cassandra and indexed in Elasticsearch).</li></ol></div>
           <div className={styles.flow}><h3>Measure <small>the platform reports on itself</small></h3><ol>
-            <li><Rg k="iGOT" /><Rg k="Data" /> cb-core-data extracts nightly from the live stores</li>
-            <li><Rg k="iGOT" /> pre-join, then ~46 independent Stage-2 jobs</li>
-            <li><Rg k="Data" /> Postgres warehouse + BigQuery → Looker (external)</li>
-            <li><Rg k="Data" /> Redis live-dashboard keys; Cassandra karma &amp; leaderboards</li>
-            <li><Rg k="Portals" /> read back by portals and admins</li></ol></div>
+            <li><Rg k="iGOT" /><Rg k="Data" /> <b>Stage 0, Extract.</b> Every night iGOT's analytics pipeline, cb-core-data, copies a snapshot of the live stores (Cassandra, Elasticsearch, Postgres and others) to files. Later stages work from that snapshot and never touch the live databases.</li>
+            <li><Rg k="iGOT" /> <b>Stage 1, Prejoin.</b> The raw tables are joined once into shared, ready-to-use tables such as user + organisation + enrolment. <b>Stage 2</b> is about 47 independent jobs. Each builds one report, warehouse table or cache from those shared tables, so they can run in parallel and one failure doesn't stop the rest. <a href="#/etl-analytics">See ETL Analytics →</a></li>
+            <li><Rg k="Data" /> Results load into the Postgres BI warehouse and are mirrored to BigQuery, which the Looker dashboards (outside the platform) read.</li>
+            <li><Rg k="Data" /> Some results go back into the live stores: dashboard counters in Redis, and karma points and leaderboards in Cassandra.</li>
+            <li><Rg k="Portals" /> The portals and admin screens read those values, so learners and admins see up-to-date figures the next morning.</li></ol></div>
         </div>
       </section>
 
@@ -306,15 +387,19 @@ export function PlatformOverviewPage() {
         <details className={styles.arch} open>
           <summary>Component responsibilities by layer</summary>
           <div className={styles.archBody}>
+            <p className={styles.tableKey}><b>How to read the names:</b> <code>monospace</code> means an actual repository or deployable service name (for example <code>sunbird-cb-uiproxy</code>); plain text means a third-party product (Kong, Keycloak) or a family of several services described together (Discussion family, AI services). The colour has no other meaning. Rows are grouped by layer.</p>
             <table className={styles.table}>
               <thead><tr><th>Component</th><th>Layer</th><th>Owns</th><th>Primary stores</th><th>Repo</th></tr></thead>
-              <tbody>
-                {COMPONENTS.map(([name, layer, owns, stores, repo], i) => (
-                  <tr key={i}><td>{name}</td><td>{layer}</td><td>{owns}</td><td>{stores}</td><td className={styles.repoCell}>{repo}</td></tr>
-                ))}
-              </tbody>
+              {LAYER_ORDER.map((L) => (
+                <tbody key={L}>
+                  <tr className={styles.layerRow}><th colSpan={5}>{LAYER_TITLES[L]}</th></tr>
+                  {COMPONENTS.filter((c) => c[1] === L).map(([name, layer, owns, stores, repo], i) => (
+                    <tr key={i}><td>{name}</td><td>{layer}</td><td>{owns}</td><td>{stores}</td><td className={styles.repoCell}>{repo}</td></tr>
+                  ))}
+                </tbody>
+              ))}
             </table>
-            <div className={styles.note}><b>Verification boundary.</b> Components marked <b>◌</b> — <code>assessment-service</code>, certificate / registry services, Druid, MongoDB's owner, Jenkins, CDN / static delivery, email / SMS providers — appear because the feature docs reach them through client contracts, Kong route entries or deployment configuration, not because their source has been traced in this doc set. Attach the missing repo and re-verify before relying on their internals; do not remove the marker when editing.</div>
+            <div className={styles.note}><b>What the ◌ marker means.</b> Most components on this page were documented by reading their source code. A few were not, because their code was not available while these docs were written: <code>assessment-service</code>, the certificate / registry services, Druid, whichever service writes to MongoDB, Jenkins, the CDN, and the email / SMS providers. We know these only from the <i>outside</i>: how other services call them (API contracts), the gateway routes that point at them, and deployment configuration. So their role here is reliable, but anything about how they work internally is unconfirmed. <b>For maintainers:</b> keep the ◌ until someone reviews that component's source code, then update its description and remove the marker.</div>
           </div>
         </details>
       </section>

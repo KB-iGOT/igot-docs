@@ -12,6 +12,7 @@ const etl = [{ label: 'Data Pipeline' }, { label: 'ETL Analytics', to: '/etl-ana
 
 export const docPages: DocPageDef[] = [
   { route: 'system-architecture', path: 'platform/system-architecture.md', title: 'System Architecture', parents: [], keywords: 'system architecture services gateway deployment security' },
+  { route: 'glossary', path: 'platform/glossary.md', title: 'Glossary', parents: [], keywords: 'glossary terms definitions acronyms meaning content taxonomy framework mdo spv frac' },
   { route: 'monitoring', path: 'platform/monitoring.md', title: 'Monitoring', parents: [], keywords: 'monitoring observability alerts dashboards slo runbooks' },
   { route: 'etl-analytics/docs/architecture', path: 'data-pipeline/etl-analytics/ARCHITECTURE.md', title: 'ETL Architecture', parents: etl, keywords: 'cb-core-data etl architecture stages warehouse' },
   { route: 'etl-analytics/docs/job-details', path: 'data-pipeline/etl-analytics/JOB_DETAILS.md', title: 'ETL Job Details', parents: etl, keywords: 'cb-core-data etl jobs reads joins writes' },

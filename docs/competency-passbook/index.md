@@ -92,75 +92,7 @@ Based on explicit source documentation across Jira tickets, Business Requirement
 | **Confluence: 722206728** | `API contract Details For Learner PassBook` | API Contract | Q11 (Feb 2026) | Last Mod: 2026-02-26 | Published | Complete curl specifications, Kong routes, payload schemas. |
 | **Confluence: 1001783322** | `Q13 \\| PRD \\| Competency Passbook` | PRD | Q13 (May 2026) | Last Mod: 2026-10-09 | Draft v1.0 | Canonical baseline for AI-CBP integration & gap analysis. |
 
-## Section 6: Historical Evolution: Q2 to Q13
-
-### Quarter-by-Quarter Investigation (Q2–Q13)
-
-```mermaid
-flowchart TD
-    Q2["Q2 (Late 2023): Initial Landing Page & Theme Cards (KB-293, KB-934, KB-940)"]
-    Q3["Q3–Q4 (Early–Mid 2024): Sharing Actions & Social Preview (KB-2928)"]
-    Q5["Q5–Q6 (Late 2024): Conceptualizing Definition of Done & External Triggers (Conf: 172261415)"]
-    Q7["Q7–Q10 (2025): Background Catalog Hardening & AI-CBP 2.0 Inception"]
-    Q11["Q11 (Jan–Mar 2026): #quot;Learner Passbook#quot; Re-architecture, Bulk Upload, Kafka/Flink (KB-12699)"]
-    Q12["Q12 (Apr–Jun 2026): Flink Integration, Sprint 36 Deployment & Mobile Parity (KB-13319)"]
-    Q13["Q13 (Mid 2026): Forward-Looking AI-CBP Gap Engine & Dual-View Redesign (Conf: 1001783322)"]
-    Q2 --> Q3 --> Q5 --> Q7 --> Q11 --> Q12 --> Q13
-```
-
-#### Detailed Chronology
-
-- **Quarter 2 (Q2 2023–24 / Oct–Dec 2023)**:
-  - *Objective*: Introduce the Capacity Building Plan (CBP) consumption framework and establish a learner-facing view of earned competencies.
-  - *Delivered Capabilities*: My CBP Plan strip and page (`KB-936`); Competency Passbook Landing Page (`KB-940`) with high-level statistics across Behavioural, Functional, and Domain competencies; Competency Card detail view (`KB-1102`); and Category-filtered Inner pages (`KB-1103`).
-  - *Evidence*: Deployed to production (`KB-293`, `KB-934`).
-
-- **Quarter 3 (Q3 2023–24 / Jan–Mar 2024)**:
-  - *Objective*: Enhance social recognition and visibility for completed competencies.
-  - *Delivered Capabilities*: Added social sharing buttons across Table of Contents (TOC) and Passbook pages (`KB-2928`), integrating with public certificate verification URLs.
-  - *Evidence*: Deployed to production (`KB-2928`).
-
-- **Quarter 4 (Q4 2023–24 / Apr–Jun 2024)**:
-  - *State*: Maintenance and UI polish. Historical evidence for major architectural modifications was not found in the supplied sources `[NOT VERIFIED]`.
-
-- **Quarter 5 & Quarter 6 (Q1–Q2 2024–25 / Jul–Dec 2024)**:
-  - *Objective*: Define multi-source competency attainment models.
-  - *Delivered Capabilities*: Drafting of `<WIP >Competency Passbook` specification (`Confluence Page ID: 172261415`, Nov 2024). Explored defining competency "Definition of Done" combining iGOT internal courses, standalone assessments, and external evaluations (PIAA, WPCAS).
-  - *Evidence*: Confluence working draft.
-
-- **Quarter 7, Quarter 8, Quarter 9, & Quarter 10 (Q3 2024–25 to Q2 2025–26 / Jan–Dec 2025)**:
-  - *State*: The platform scaled core learning infrastructure and developed the standalone AI-CBP 2.0 tool. Specific user-facing passbook changes for these quarters are not explicitly documented in the supplied tickets `[NOT VERIFIED]`.
-
-- **Quarter 11 (Q3 2025–26 / Jan–Mar 2026, Release r2025_Q4)**:
-  - *Objective*: Complete re-architecture into the **Learner Passbook** to create a verifiable, auditable lifelong learning ledger.
-  - *Delivered Capabilities*: Self-declared achievement capture (`KB-12700`); record editing and deletion (`KB-12701`); unified history display (`KB-12703`); ATI/CTI external bulk upload (`KB-12977`, `KB-13500`); hierarchical KCM competency tagging (`KB-13285`); asynchronous event streaming via Kafka (`KB-13445`) and Flink `user-competency-processor` (`KB-13316`). Prototyped AI competency mapping using Gemini 2.5 Flash/Pro (`KB-12975`, `Page ID: 760381444`).
-  - *Governance Shift*: MDO approval workflow was initially specified (`BRD 684195843`), but formally disabled in Feb 2026 per leadership directive (`KB-12699 Comment 53541`), making self-declared records instantly viewable.
-  - *Evidence*: Prod deployed (`KB-12699`, `KB-12700`).
-
-- **Quarter 12 (Q4 2025–26 / Apr–Jun 2026)**:
-  - *Objective*: Stabilization, testing, and cross-platform verification.
-  - *Delivered Capabilities*: Field validation hardening on self-declaration forms (Title length 10–70 chars, integer learning hours 1–100 per `KB-12700 Comment 64983`); Mobile Flutter integration for self-declaration (`KB-13319`); QA sign-off under Sprint 36 (`Page ID: 949944321`).
-  - *Evidence*: Deployed and verified in QA/staging.
-
-- **Quarter 13 (Q1 2026–27 / Jul–Sep 2026, PRD Draft May 2026)**:
-  - *Objective*: Transition from a retrospective ledger to an AI-guided developmental engine.
-  - *Delivered Capabilities*: Formalized in `Q13 | PRD | Competency Passbook` (`Page ID: 1001783322`). Defined integration with the AI-CBP tool to compute role-based competency gaps; designed dual-view interface (*Required for My Role* vs. *Already Have*); level-wise course pathways; and MDO/SPV KPI dashboards. Carried forward into Q14 Epic (`KB-15793`, Oct 2026).
-  - *Evidence*: Confluence PRD v1.0 and Figma Passbook 3.0 design system.
-
-### Comprehensive Q2–Q13 Evolution Matrix
-
-| Quarter / Release | Feature State at the Time | New Capabilities | Enhancements or Changes | Related Jira Tickets | Supporting Documents | Evidence of Implementation | Open Issues & Limitations |
-|---|---|---|---|---|---|---|---|
-| **Q2** *(Q2 2023–24)* | Initial Rollout | Static landing page, competency theme cards, sub-theme pills, area stamps (Behavioural, Domain, Functional). | First formal visualization of competencies derived from course completion. | `KB-293`, `KB-934`, `KB-936`, `KB-940`, `KB-1102`, `KB-1103` | BRD Capacity Building Plan (`6750611`), FRS CBP Consumption (`18841695`) | **IMPLEMENTATION VERIFIED** (Prod Deployed) | Retrospective only; no forward guidance or external training capture. |
-| **Q3** *(Q3 2023–24)* | Social Visibility | Share button on TOC, My Learners, and Passbook pages. | Generated public verification links for LinkedIn / external sharing. | `KB-2928` | Jira ticket specification | **IMPLEMENTATION VERIFIED** (Prod Deployed) | Certificate preview failures in non-prod environments (`KB-2928`). |
-| **Q4** *(Q4 2023–24)* | Maintenance | UI bug fixes and filter tuning. | Refined pill layout (desktop: 10 pills, mobile: 3 pills). | Jira UI maintenance tickets | Component test logs | **NOT VERIFIED** (Specific quarterly tickets not in evidence set) | No capability expansion. |
-| **Q5–Q6** *(Q1–Q2 2024–25)* | Conceptual Scoping | Definition of Done exploration for competency attainment. | Formulated multi-source model (iGOT courses + assessments + PIAA/WPCAS). | Platform design backlog | `<WIP >Competency Passbook` (`172261415`) | **PROPOSED** (Confluence working spec) | Lack of formal backend ingestion pipeline for external scores. |
-| **Q7–Q10** *(Q3 2024–25 to Q2 2025–26)* | Architectural Preparation | System-level designation mapping and AI-CBP 2.0 foundation. | Prepared master data models for designation-to-competency linkages. | Background platform tickets | Platform architecture records | **NOT VERIFIED** (Supplied evidence set contains no direct tickets) | Passbook remained static in production. |
-| **Q11** *(Q3 2025–26, r2025_Q4)* | Enterprise Re-Architecture | Self-declared external achievements (`KB-12700`); ATI/CTI bulk ingestion (`KB-12977`); Flink streaming (`KB-13316`). | Replaced *Learning History* with *Learner Passbook*; removed MDO approval bottleneck (`Comment 53541`). | `KB-12698`, `KB-12699`, `KB-12700`, `KB-12701`, `KB-12703`, `KB-12975`, `KB-12977`, `KB-13285`, `KB-13316`, `KB-13445`, `KB-13500` | `BRD 684195843`, `FRS 684949506`, `SRS 777682945`, `API 722206728`, `AI Doc 760381444` | **IMPLEMENTATION VERIFIED** (Prod Deployed / Sprint 36 sign-off) | EHRMS API delayed (`Comment 51772`); AI mapping kept as standalone POC. |
-| **Q12** *(Q4 2025–26)* | Hardening & Mobile Parity | Form input constraints, mobile self-declaration UI (`KB-13319`). | Standardized title length (10–70 chars), integer learning hours (1–100). | `KB-13319`, `KB-12700` | Sprint 36 Sign-off (`949944321`) | **IMPLEMENTATION VERIFIED** (KB Verified / UAT In Progress) | Mobile release lagging behind web portal deployment. |
-| **Q13** *(Q1 2026–27)* | AI-Driven Revamp | Forward-looking gap analysis; dual view (*Required* vs *Already Have*); AI-CBP integration; MDO/SPV dashboards. | Re-branded to *Competency Passbook Revamp*; shifted focus to career progression. | Planned work transitioned to Q14 (`KB-15792`, `KB-15793`) | `Q13 PRD 1001783322`, Figma 3.0 (`node-id=286-2`) | **CONFIRMED SPECIFICATION** (PRD Draft v1.0) | AI-CBP API latency/cost open questions; OCR parsing deferred. |
-
-## Section 7: Major Evolution Milestones
+## Section 6: Major Evolution Milestones
 
 1. **Milestone 1: The Retrospective Achievement Viewer (Q2 2023–24)**
   - *Shift*: Prior to Q2, learners had no visual correlation between course completions and civil service competencies.
@@ -178,7 +110,7 @@ flowchart TD
   - *Shift*: Transforming the passbook from a historical archive into an active professional development copilot.
   - *Significance*: Integrated the external AI-CBP tool to evaluate the learner's designation, calculate proficiency gaps, and dynamically curate learning pathways `[CONFIRMED: Page ID 1001783322]`.
 
-## Section 8: Business and Functional Capabilities
+## Section 7: Business and Functional Capabilities
 
 **COMPETENCY PASSBOOK CAPABILITIES**
 
@@ -196,7 +128,7 @@ flowchart TD
 5. **ATI / CTI Institutional Cohort Ingestion**: Empowers accredited training institutes to bulk-upload participant rosters, automatically issuing standardized iGOT certificates and mapping achievements to learner profiles `[CONFIRMED: KB-12977, Page ID 684949506 FR-6]`.
 6. **MDO & SPV KPI Dashboards**: Aggregates competency fulfillment percentages by cadre, designation, and ministry to guide national workforce interventions `[CONFIRMED: Page ID 1001783322 §7.2–7.3]`.
 
-## Section 9: Competency Mapping and AI Automation
+## Section 8: Competency Mapping and AI Automation
 
 ### Competency Hierarchy Structure
 
@@ -235,7 +167,7 @@ flowchart TD
   - *Gemini 2.5 Flash*: Conservative, highly deterministic, tightly bounded by literal text spans. Recommended for high-volume technical courses.
   - *Gemini 2.5 Pro*: Deep semantic interpretation; captures nuanced skills in complex leadership and behavioural certificates `[CONFIRMED: Page ID 760381444 §Observations]`.
 
-## Section 10: Certificates and External Training
+## Section 9: Certificates and External Training
 
 ### Internal iGOT Course Certificates
 
@@ -254,7 +186,7 @@ flowchart TD
 | **Governance** | Direct display (MDO approval disabled Feb 2026) | Admin-authenticated batch submission | System-level mutual TLS / token validation |
 | **Deletability** | Learner can edit/delete own record | Immutable via UI (backend deletion only) | Immutable via UI |
 
-## Section 11: Learner Journey
+## Section 10: Learner Journey
 
 ```mermaid
 flowchart TD
@@ -275,7 +207,7 @@ flowchart TD
 5. **Actionable Gap Closure**: For aspirational competencies, the learner reviews recommended learning pathways categorized by difficulty (Beginner, Intermediate, Advanced), clicking directly to enroll in gap-closing courses `[CONFIRMED: Page ID 1001783322 §7.1.3]`.
 6. **Logging External Credentials**: Learner clicks *Add Achievement* enters training parameters attaches PDF/JPG proof selects Competency Area, Theme, and Sub-theme from dropdowns submits record for instant inclusion in their personal ledger `[CONFIRMED: KB-12700, KB-13285, Page ID 722206728]`.
 
-## Section 12: Business Rules and Logical Data Model
+## Section 11: Business Rules and Logical Data Model
 
 ### Logical Entities
 
@@ -307,7 +239,7 @@ flowchart TD
 - **BR-05 (Immutability of Institutional Records)**: Records uploaded in bulk by ATI/CTI administrators cannot be edited or deleted by learners or MDO admins via the user interface; deletions require backend administrative intervention `[CONFIRMED: Page ID 684949506 FR-6, Page ID 777682945 §6.1.4]`.
 - **BR-06 (Self-Declared Modification)**: Learners retain full edit and delete permissions over their self-declared records `[CONFIRMED: Page ID 684949506 FR-2]`.
 
-## Section 13: High-Level Architecture and Integrations
+## Section 12: High-Level Architecture and Integrations
 
 ```mermaid
 flowchart TD
@@ -357,7 +289,7 @@ flowchart TD
   - **PostgreSQL**: System of record for user profiles, MDO organizational hierarchies, and designation masters `[CONFIRMED: Page ID 777682945 §8.2.2]`.
   - **S3-Compatible Object Store**: Secure repository for evidence documents and generated certificate files `[CONFIRMED: Page ID 777682945 §9.3]`.
 
-## Section 14: Diagrams
+## Section 13: Diagrams
 
 ### Diagram 1: System Context Diagram
 
@@ -531,7 +463,7 @@ timeline
 
 *Caption: Chronological evolution of the Competency Passbook from static dashboard to enterprise verified ledger and AI-guided career navigator* `[CONFIRMED: KB-293, KB-12699, Page ID 1001783322]`.
 
-## Section 15: Functional and Non-Functional Requirements
+## Section 14: Functional and Non-Functional Requirements
 
 ### Consolidated Functional Requirements
 
@@ -559,7 +491,7 @@ timeline
 - **Accessibility**: Full compliance with WCAG 2.1 Level AA standards across desktop and mobile browsers `[CONFIRMED: Page ID 1001783322 §8]`.
 - **Recovery Time Objective (RTO)**: RTO established at 8 hours for business-critical services and 48 hours for auxiliary systems `[CONFIRMED: Page ID 777682945 §9.4]`.
 
-## Section 16: API and Integration Inventory
+## Section 15: API and Integration Inventory
 
 *Extracted directly from technical contract* `Page ID: 722206728`:
 
@@ -573,7 +505,7 @@ timeline
 | **Achievement Search** | `POST` | `/api/learner/achievement/search` | `/apis/proxies/v8/learner/achievement/search` | `filterCriteriaMap`, `pageNumber`, `pageSize`, `orderBy`, `facets` | Search Proxy Cassandra / ES | Admin dashboard and filter queries. |
 | **Achievement List** | `GET` | `/api/learner/achievement/list` | `/apis/proxies/v8/learner/achievement/list` | Headers: auth token, orgId | Achievement Service Cassandra | Ingests all user achievements for passbook display. |
 
-## Section 17: Implementation Evidence
+## Section 16: Implementation Evidence
 
 | Capability / Requirement | Documented Source Reference | Code / Implementation Evidence | Test / Release Sign-Off Evidence | Verification Assessment |
 |---|---|---|---|---|
@@ -585,3 +517,78 @@ timeline
 | **AI Competency Mapping (Gemini)** | `KB-12975`, `Page ID: 760381444` | Python pipeline, Vertex AI integration | POC report completed; Jira marked *Not Required* | **PROTOTYPED / NOT PROD DEPLOYED** |
 | **AI-CBP Role Gap Engine** | `Q13 PRD 1001783322`, `KB-15793` | Figma 3.0 specs; API connector stubs | Q13 PRD published; Q14 Epic in backlog | **CONFIRMED SPECIFICATION** |
 | **Automated OCR Parsing** | `Q13 PRD 1001783322 §10.2` | None | Deferred to Phase 2 | **PROPOSED / NOT IMPLEMENTED** |
+
+## Release history
+
+<details>
+<summary>Quarter-by-quarter evolution of this feature (for reference; Q-numbers are Karmayogi Bharat delivery quarters)</summary>
+
+### Historical Evolution: Q2 to Q13
+
+#### Quarter-by-Quarter Investigation (Q2–Q13)
+
+```mermaid
+flowchart TD
+    Q2["Q2 (Late 2023): Initial Landing Page & Theme Cards (KB-293, KB-934, KB-940)"]
+    Q3["Q3–Q4 (Early–Mid 2024): Sharing Actions & Social Preview (KB-2928)"]
+    Q5["Q5–Q6 (Late 2024): Conceptualizing Definition of Done & External Triggers (Conf: 172261415)"]
+    Q7["Q7–Q10 (2025): Background Catalog Hardening & AI-CBP 2.0 Inception"]
+    Q11["Q11 (Jan–Mar 2026): #quot;Learner Passbook#quot; Re-architecture, Bulk Upload, Kafka/Flink (KB-12699)"]
+    Q12["Q12 (Apr–Jun 2026): Flink Integration, Sprint 36 Deployment & Mobile Parity (KB-13319)"]
+    Q13["Q13 (Mid 2026): Forward-Looking AI-CBP Gap Engine & Dual-View Redesign (Conf: 1001783322)"]
+    Q2 --> Q3 --> Q5 --> Q7 --> Q11 --> Q12 --> Q13
+```
+
+##### Detailed Chronology
+
+- **Quarter 2 (Q2 2023–24 / Oct–Dec 2023)**:
+  - *Objective*: Introduce the Capacity Building Plan (CBP) consumption framework and establish a learner-facing view of earned competencies.
+  - *Delivered Capabilities*: My CBP Plan strip and page (`KB-936`); Competency Passbook Landing Page (`KB-940`) with high-level statistics across Behavioural, Functional, and Domain competencies; Competency Card detail view (`KB-1102`); and Category-filtered Inner pages (`KB-1103`).
+  - *Evidence*: Deployed to production (`KB-293`, `KB-934`).
+
+- **Quarter 3 (Q3 2023–24 / Jan–Mar 2024)**:
+  - *Objective*: Enhance social recognition and visibility for completed competencies.
+  - *Delivered Capabilities*: Added social sharing buttons across Table of Contents (TOC) and Passbook pages (`KB-2928`), integrating with public certificate verification URLs.
+  - *Evidence*: Deployed to production (`KB-2928`).
+
+- **Quarter 4 (Q4 2023–24 / Apr–Jun 2024)**:
+  - *State*: Maintenance and UI polish. Historical evidence for major architectural modifications was not found in the supplied sources `[NOT VERIFIED]`.
+
+- **Quarter 5 & Quarter 6 (Q1–Q2 2024–25 / Jul–Dec 2024)**:
+  - *Objective*: Define multi-source competency attainment models.
+  - *Delivered Capabilities*: Drafting of `<WIP >Competency Passbook` specification (`Confluence Page ID: 172261415`, Nov 2024). Explored defining competency "Definition of Done" combining iGOT internal courses, standalone assessments, and external evaluations (PIAA, WPCAS).
+  - *Evidence*: Confluence working draft.
+
+- **Quarter 7, Quarter 8, Quarter 9, & Quarter 10 (Q3 2024–25 to Q2 2025–26 / Jan–Dec 2025)**:
+  - *State*: The platform scaled core learning infrastructure and developed the standalone AI-CBP 2.0 tool. Specific user-facing passbook changes for these quarters are not explicitly documented in the supplied tickets `[NOT VERIFIED]`.
+
+- **Quarter 11 (Q3 2025–26 / Jan–Mar 2026, Release r2025_Q4)**:
+  - *Objective*: Complete re-architecture into the **Learner Passbook** to create a verifiable, auditable lifelong learning ledger.
+  - *Delivered Capabilities*: Self-declared achievement capture (`KB-12700`); record editing and deletion (`KB-12701`); unified history display (`KB-12703`); ATI/CTI external bulk upload (`KB-12977`, `KB-13500`); hierarchical KCM competency tagging (`KB-13285`); asynchronous event streaming via Kafka (`KB-13445`) and Flink `user-competency-processor` (`KB-13316`). Prototyped AI competency mapping using Gemini 2.5 Flash/Pro (`KB-12975`, `Page ID: 760381444`).
+  - *Governance Shift*: MDO approval workflow was initially specified (`BRD 684195843`), but formally disabled in Feb 2026 per leadership directive (`KB-12699 Comment 53541`), making self-declared records instantly viewable.
+  - *Evidence*: Prod deployed (`KB-12699`, `KB-12700`).
+
+- **Quarter 12 (Q4 2025–26 / Apr–Jun 2026)**:
+  - *Objective*: Stabilization, testing, and cross-platform verification.
+  - *Delivered Capabilities*: Field validation hardening on self-declaration forms (Title length 10–70 chars, integer learning hours 1–100 per `KB-12700 Comment 64983`); Mobile Flutter integration for self-declaration (`KB-13319`); QA sign-off under Sprint 36 (`Page ID: 949944321`).
+  - *Evidence*: Deployed and verified in QA/staging.
+
+- **Quarter 13 (Q1 2026–27 / Jul–Sep 2026, PRD Draft May 2026)**:
+  - *Objective*: Transition from a retrospective ledger to an AI-guided developmental engine.
+  - *Delivered Capabilities*: Formalized in `Q13 | PRD | Competency Passbook` (`Page ID: 1001783322`). Defined integration with the AI-CBP tool to compute role-based competency gaps; designed dual-view interface (*Required for My Role* vs. *Already Have*); level-wise course pathways; and MDO/SPV KPI dashboards. Carried forward into Q14 Epic (`KB-15793`, Oct 2026).
+  - *Evidence*: Confluence PRD v1.0 and Figma Passbook 3.0 design system.
+
+#### Comprehensive Q2–Q13 Evolution Matrix
+
+| Quarter / Release | Feature State at the Time | New Capabilities | Enhancements or Changes | Related Jira Tickets | Supporting Documents | Evidence of Implementation | Open Issues & Limitations |
+|---|---|---|---|---|---|---|---|
+| **Q2** *(Q2 2023–24)* | Initial Rollout | Static landing page, competency theme cards, sub-theme pills, area stamps (Behavioural, Domain, Functional). | First formal visualization of competencies derived from course completion. | `KB-293`, `KB-934`, `KB-936`, `KB-940`, `KB-1102`, `KB-1103` | BRD Capacity Building Plan (`6750611`), FRS CBP Consumption (`18841695`) | **IMPLEMENTATION VERIFIED** (Prod Deployed) | Retrospective only; no forward guidance or external training capture. |
+| **Q3** *(Q3 2023–24)* | Social Visibility | Share button on TOC, My Learners, and Passbook pages. | Generated public verification links for LinkedIn / external sharing. | `KB-2928` | Jira ticket specification | **IMPLEMENTATION VERIFIED** (Prod Deployed) | Certificate preview failures in non-prod environments (`KB-2928`). |
+| **Q4** *(Q4 2023–24)* | Maintenance | UI bug fixes and filter tuning. | Refined pill layout (desktop: 10 pills, mobile: 3 pills). | Jira UI maintenance tickets | Component test logs | **NOT VERIFIED** (Specific quarterly tickets not in evidence set) | No capability expansion. |
+| **Q5–Q6** *(Q1–Q2 2024–25)* | Conceptual Scoping | Definition of Done exploration for competency attainment. | Formulated multi-source model (iGOT courses + assessments + PIAA/WPCAS). | Platform design backlog | `<WIP >Competency Passbook` (`172261415`) | **PROPOSED** (Confluence working spec) | Lack of formal backend ingestion pipeline for external scores. |
+| **Q7–Q10** *(Q3 2024–25 to Q2 2025–26)* | Architectural Preparation | System-level designation mapping and AI-CBP 2.0 foundation. | Prepared master data models for designation-to-competency linkages. | Background platform tickets | Platform architecture records | **NOT VERIFIED** (Supplied evidence set contains no direct tickets) | Passbook remained static in production. |
+| **Q11** *(Q3 2025–26, r2025_Q4)* | Enterprise Re-Architecture | Self-declared external achievements (`KB-12700`); ATI/CTI bulk ingestion (`KB-12977`); Flink streaming (`KB-13316`). | Replaced *Learning History* with *Learner Passbook*; removed MDO approval bottleneck (`Comment 53541`). | `KB-12698`, `KB-12699`, `KB-12700`, `KB-12701`, `KB-12703`, `KB-12975`, `KB-12977`, `KB-13285`, `KB-13316`, `KB-13445`, `KB-13500` | `BRD 684195843`, `FRS 684949506`, `SRS 777682945`, `API 722206728`, `AI Doc 760381444` | **IMPLEMENTATION VERIFIED** (Prod Deployed / Sprint 36 sign-off) | EHRMS API delayed (`Comment 51772`); AI mapping kept as standalone POC. |
+| **Q12** *(Q4 2025–26)* | Hardening & Mobile Parity | Form input constraints, mobile self-declaration UI (`KB-13319`). | Standardized title length (10–70 chars), integer learning hours (1–100). | `KB-13319`, `KB-12700` | Sprint 36 Sign-off (`949944321`) | **IMPLEMENTATION VERIFIED** (KB Verified / UAT In Progress) | Mobile release lagging behind web portal deployment. |
+| **Q13** *(Q1 2026–27)* | AI-Driven Revamp | Forward-looking gap analysis; dual view (*Required* vs *Already Have*); AI-CBP integration; MDO/SPV dashboards. | Re-branded to *Competency Passbook Revamp*; shifted focus to career progression. | Planned work transitioned to Q14 (`KB-15792`, `KB-15793`) | `Q13 PRD 1001783322`, Figma 3.0 (`node-id=286-2`) | **CONFIRMED SPECIFICATION** (PRD Draft v1.0) | AI-CBP API latency/cost open questions; OCR parsing deferred. |
+
+</details>
