@@ -1,5 +1,12 @@
 ## 1. Executive Summary
 
+**In this feature**
+
+- [Course Quality Framework](cqf.md) — how course quality is scored and enforced before publishing
+- [AI-Powered Course Generation](ai-generation.md) — generating course structure and metadata from source documents
+- [Interactive Video](interactive-video.md) — Q11 in-video questions, bookmarks and jump triggers
+- [Architecture](architecture.md) — functional architecture, diagrams, APIs and data model
+
 ### 1.1 Feature Overview
 
 The **General Platform Course** represents the foundational digital learning modality on the iGOT Karmayogi Platform. A standard platform course is an open-access, competence-building learning asset delivered across web and mobile surfaces to all onboarded civil servants. Unlike moderated courses (restricted to specific Ministries, Departments, or Organizations [MDOs]) or invite-only cohorts, general platform courses are universally discoverable, support autonomous self-enrolment, leverage auto-batched open tracking, and execute structured assessments issuing cryptographically verifiable digital credentials.
@@ -84,22 +91,7 @@ flowchart LR
   - Content Hierarchy Read API (`TES/71434251`)
   - Content Detail Read API (`TES/71434296`)
 
-## 4. Feature Evolution – Quarter-Wise Analysis
-
-The platform course model evolved from a monolithic, SCORM-reliant Sunbird implementation to an extensible, microservice-driven, AI-augmented digital learning ecosystem.
-
-| Quarter | Business Objective | Major Capabilities Introduced | Jira References | Functional Evolution | Technical Evolution | Consumption Impact |
-|---|---|---|---|---|---|---|
-| **Q2 – Q3** | Foundational Course Structure & Consumption | Sunbird content collections, manual batch creation, basic learner consumption | KB-1950, KB-1936 | Creators build courses; open batched courses introduced for general public learner access | Core Sunbird Content Service, Neo4j graph storage, Cassandra learner progress tables | Basic web/mobile playback; external SCORM zip uploads |
-| **Q4 – Q5** | Static Quality Checklists & Basic Governance | Pre-publishing checklist, basic reviewer approvals, initial competency tagging | KB-3756, KB-466 | Static mandatory checklists added before submission; review rejection comments | Introduction of validation microservices; early ElasticSearch indexing pipelines | Learners gain competency tag visibility on course cards |
-| **Q6** | Content Portal Revamp & Configurable CQF | Complete UI/UX redesign, Configurable CQF, separate Resource/Module builder, Teacher Notes | KB-6276, KB-6407, KB-6847, KB-7066, KB-7126 | Streamlined 3-step authoring (Basic Info Builder Settings); CQF scoring matrix; Marketplace publishing | Angular 14+ client redesign; JSON-based CQF schema engine (`vnd.sunbird.questionset`); Nginx proxy optimization | Faster load times; clear distinction between general and moderated courses |
-| **Q7 – Q8** | Automated Batching & Competency v5 | Removal of manual batch creation for general courses; FRAC Competency v5 integration | KB-8065, KB-8066 | Automatic open-batch generation (`autoBatch: Yes`); hierarchical 3-level competency mapping | Batch service automated background workers; FRAC graph traversal microservices | Instant 1-click self-enrolment for learners; zero batch setup friction |
-| **Q9** | AI-Assisted Authoring (POC) | One-click course generation POC, AI metadata re-writing, automated competency suggestions | KB-9851, KB-10505, KB-8909 | Raw PDF/document parsing into course outlines; automated summary generation | Python LLM orchestration layer; vector embedding pipelines; ingestion workers | Accelerated catalogue expansion; higher metadata consistency |
-| **Q10** | CQF Modularization & Independent Workflows | Decoupled CQF frameworks for general courses vs assessments; category weighting | KB-11977, KB-11582 | Distinct CQF rules for short-form resources vs full-scale courses | Extended Sunbird Questionset assessment evaluator; dynamic threshold calculation | Higher quality assurance; better alignment of quality signals to content length |
-| **Q11** | Native Interactive Video Experiences | Timeline interaction editor in CBP; HTML5 overlay engine; in-video auto-graded quizzes | Q11 BRD (TPT/499974191) | Elimination of SCORM packaging for video interactions; embedded MCQs, bookmarks, jump triggers | Non-destructive JSON timeline schema; native video player wrapper; server-side quiz grading | Instant, low-latency mobile/web interaction; zero popup windows; resume persistence |
-| **Q12 – Q14** | Content Health Score (CHS) & AI Course Engine V1 | AI CBP Tool hardening, dynamic content health scores, automated transcript generation | KB-14382, KB-10505 | Static (CQF) + Dynamic (learner ratings, drop-offs) score; automated multi-format ingestion | Apache Flink streaming telemetry analytics; Whisper/transcription workers; LLM pipelines | Transparent Green/Amber/Red course quality badges; highly tailored course recommendations |
-
-## 5. Complete Course Creation and Management Lifecycle
+## 4. Complete Course Creation and Management Lifecycle
 
 ```mermaid
 flowchart TD
@@ -237,439 +229,7 @@ flowchart TD
 - **Certificate Issuance:** Upon 100% completion and passing assessment score, Sunbird Certificate Generator / RC Credential Service generates an encrypted, verifiable PDF/SVG certificate tagged with QR code for verification.
 - **Feedback & Dynamic Health Score:** Learner submits 1–5 star rating and feedback; data feeds into the course's ongoing Content Health Score (CHS).
 
-## 6. Course Quality Framework (CQF)
-
-### 6.1 Architecture & Governance
-
-Introduced via Epic **KB-6407**, the **Configurable CQF** transitioned the platform from unmonitored static checklists to a mathematically governed quality management engine.
-
-```mermaid
-flowchart TD
-    A["SPV Publisher (Manage CQF)"] --> B["Defines Schema & Thresholds"]
-    B --> C["Bulk CSV Upload"]
-    C --> D["Published (Immutable)"]
-    D --> E["Content Creator: Takes CQF Self-Assessment (Must achieve #gt;= Pass % to unlock #quot;Send for Review#quot;)"]
-    E --> F["Content Reviewer: Audits Creator Score"]
-    F --> G["Retakes CQF Test & Adds Question-Level Remarks"]
-    G --> H["SPV Publisher: Audits Both Reports"]
-    H --> I["Takes CQF Test"]
-    I --> J["Must achieve #gt;= Pass % to Publish Live"]
-```
-
-- **Governance Authority:** Only the **SPV Publisher** can create and activate a CQF.
-- **Immutability:** Once published, a CQF schema cannot be modified or deleted. To change criteria, the SPV Publisher must draft and publish a new CQF version.
-- **Single Active Version:** Only one active CQF exists on the platform at any time.
-- **Backward Compatibility Principle:** Newly created courses adopt the latest published CQF. Courses in `Draft` or `Under Review` retain the CQF version active at the time of their creation.
-
-### 6.2 Evaluation Structure & Question Schema
-
-A CQF consists of multiple **Categories / Sections**, each containing weighted questions.
-
-- **Bulk Upload Columns (CSV):** `Question No`, `Question Type`, `Maximum marks per question`, `Question`, `Option 1`, `Option 1 Weight`, `Option 2`, `Option 2 Weight`, `Option 3`, `Option 3 Weight`, `Option 4`, `Option 4 Weight`.
-- **Standard Response Options:**
-  - `Meets Criteria` (Full weight / 100% of mark)
-  - `Partially Meets Criteria` (Partial weight / typically 50%)
-  - `Doesn't Meet Criteria` (0 marks)
-  - `Not Applicable` (Excluded from category denominator)
-
-### 6.3 Mathematical Scoring Formulas & Thresholds
-
-The CQF employs a two-tier hierarchical score aggregation algorithm:
-
-#### Category Score Calculation
-
-For each category with questions:
-
-- **Category Qualification:** If , the category evaluates to **Qualified**; otherwise, **Not Qualified**.
-
-#### Overall Cumulative Score Calculation
-
-Each category is assigned a weightage , such that .
-
-#### Platform Qualification Tiers
-
-Based on the computed **Overall CQF Score**, the platform automatically classifies the course:
-
-- **(Default 50%):** **Does Not Qualify** (Submission/Publishing strictly blocked).
-- **:** **iGOT Basic** (Eligible for review/publishing).
-- **:** **iGOT Intermediate**.
-- **:** **iGOT Advanced**.
-
-### 6.4 Detailed CQF Dimension & Evaluation Parameter Matrix
-
-*(Extracted from approved CQF criteria and Content Portal test suites)*
-
-| Quality Dimension | Evaluation Parameter | Validation Rule / Prompt | Standard Weightage | Calculation / Scoring Logic | Pass/Fail Condition | Evidence Source |
-|---|---|---|---|---|---|---|
-| **Pedagogical Alignment** | Learning Objectives (LO) Clarity | Are clear, measurable LOs defined for each module? | 20% | Binary/Weighted (Meets: 1.0, Partial: 0.5, Fails: 0.0) | Category score | KB-6407, KB-6409 |
-| **Pedagogical Alignment** | Competency Framework Fit | Are activities directly mapped to FRAC Behavioral/Functional/Domain levels? | 15% | Option-based rubric | Category score | KB-6407, Content Settings |
-| **Content Quality & Richness** | Modular Chunking | Is content broken into micro-learning units ( per video)? | 15% | Assessed based on resource duration aggregation | Category score | PRD 271450154 |
-| **Content Quality & Richness** | Multimedia Polish & Audio Clarity | Is audio clear, consistent, without background noise or accents hindering comprehension? | 15% | Reviewer subjective rubric | Category score | KB-8909, KB-6409 |
-| **Assessment & Rigor** | Assessment Alignment | Does the course include formative practice quizzes and summative evaluation? | 20% | Validates presence of Sunbird QuestionSet in collection | Category score | KB-6276, SRS 274628785 |
-| **Technical & Metadata Integrity** | Naming & Description Norms | Does Course Name and Module Name conform to 10–70 character limits and regex rules? | 15% | Automated validation combined with CQF checklist | Category score | KB-6847, PRD 271450154 |
-
-## 7. AI-Powered Course Generation
-
-Investigated under Epics **KB-9851**, **KB-10505**, and Story **KB-8909**, the platform is developing an **AI-Driven Course Creation Engine** to resolve key bottlenecks: high authoring overhead, improper competency mapping, and inconsistent metadata.
-
-### 7.1 Architectural Workflow & Capabilities
-
-```mermaid
-flowchart TD
-    A["[User Input] Raw PDFs, Policy Documents, Guidelines, Videos, Text Prompts"] --> B["[AI Orchestration Layer] Document Parsing, Chunking & Embedding Pipeline"]
-    B --> M1["Module 1: Outline & Structure Generator (Generates Modules, Units & LOs)"]
-    B --> M2["Module 2: Metadata Rewriter (Rewrites descriptions, tags, duration)"]
-    B --> M3["Module 3: Competency Auto-Mapper (Suggests FRAC v5 Themes & Sub-themes)"]
-    B --> M4["Module 4: Assessment Generator (Synthesizes MCQs with rationale)"]
-    B --> M5["Module 5: Audio/Video Transcription (Transcribes uploaded media)"]
-    M1 --> C["[CBP Draft Content Hierarchy] Standard application/vnd.ekstep.content-collection"]
-    M2 --> C
-    M3 --> C
-    M4 --> C
-    M5 --> C
-    C --> D["[Mandatory Human-in-the-Loop] Creator reviews, modifies, adjusts generated content"]
-    D --> E["[CQF Quality Gate] Standard CQF Evaluation executed (AI content treated identically)"]
-```
-
-### 7.2 AI Capability Specification Matrix
-
-| AI Capability | User Input | AI Processing / Model Pipeline | Generated Output | Human Validation Step | CQF Dependency | Implementation Status |
-|---|---|---|---|---|---|---|
-| **AI Metadata Generation & Rewriting** | Course Title & draft description | LLM Prompting via LangChain / Python API Gateway | Enriched description, standardized keywords, targeted summaries | Creator edits/approves generated fields in Basic Info | Must satisfy CQF metadata clarity rules | **Partially Implemented** (POC active in CBP) |
-| **Automated Competency Suggestion** | Course text, uploaded slides/PDFs | Embedding similarity search against FRAC competency taxonomy | Recommended Behavioral, Functional, Domain themes | Creator manually accepts or dismisses recommended tags | Required to clear CQF Competency Alignment section | **Partially Implemented** (KB-8909 Story) |
-| **One-Click Course Creation (POC)** | Raw source PDF / document manual | Text extraction, LLM outline chunking, module structuring | Structured draft course with modules, reading materials, quiz | Creator validates full course hierarchy and content | Subject to full standard CQF evaluation | **In Progress** (KB-10505 / KB-8909 POC) |
-| **AI Assessment Generation** | Uploaded video transcript or module text | NLP extraction of key concepts; MCQ distractor generation | Practice Assessment QuestionSet (`vnd.sunbird.questionset`) | Creator reviews question stems, correct options, distractors | Validated under CQF Assessment Rigor criteria | **Planned / Under Development** |
-| **Video Transcription & Subtitles** | Uploaded MP4 video file | Speech-to-text (Whisper/ASR pipelines) | WebVTT / SRT subtitle files and readable transcripts | Creator edits transcription errors | Feeds into CQF Accessibility and Metadata scores | **In Progress** (KB-9851) |
-
-## 8. Q11 – Interactions in iGOT Course Videos
-
-Investigated from approved **Q11 BRD** (`TPT/499974191`), this initiative modernizes video-based learning by decoupling interactivity from third-party SCORM authoring tools (e.g., Articulate, Adobe Captivate).
-
-### 8.1 Strategic Rationale: "Video as an Interactive Application"
-
-- **Legacy Bottlenecks:** External SCORM authoring required expensive desktop licenses, exported bulky zip files, suffered from fragile tracking in iframe wrappers, broke on mobile screens, and required full re-export for minor textual updates.
-- **Q11 Paradigm:** The raw MP4 video remains **unmodified** on cloud storage. Interactivity is introduced as an **independent, timeline-referenced JSON metadata layer** rendered natively in the browser/mobile player over the HTML5 `<video>` tag.
-
-### 8.2 Conventional vs Native Interactive Course Video
-
-| Dimension | Conventional Course Video | Q11 Native Interactive Video | Business & Learner Impact |
-|---|---|---|---|
-| **Authoring Interface** | Upload raw MP4 or export SCORM package | Integrated CBP Timeline Editor with drag-and-drop overlays | Zero external license fees; 5-minute authoring turnaround |
-| **Storage Architecture** | Video embedded inside monolithic zip package | Clean MP4 asset + lightweight JSON metadata overlay schema | 80% reduction in package storage; CDN caching optimization |
-| **Learner Playback** | Passive play/pause/seek controls | Active auto-pausing, interactive overlays, bookmarked jumps | 3x increase in attention retention and active engagement |
-| **Mobile Experience** | Fixed-aspect iframes; broken modal touch points | Fully responsive CSS3/HTML5 overlays adapting to player size | Seamless learning across desktop, m-web, Android, iOS |
-| **Progress & Telemetry** | Monolithic completion signal upon 100% video seek | Fine-grained telemetry: interaction attempts, quiz scores, jumps | Real-time formative data sent to LRS/Cassandra |
-| **Content Updates** | Re-record, re-author, re-export, re-upload full SCORM | Edit JSON overlay timestamps or question text without re-uploading MP4 | Instant turnaround for content maintenance |
-
-### 8.3 Interaction Types & Timeline Logic
-
-```mermaid
-flowchart LR
-    subgraph VT["Video Timeline:"]
-        direction LR
-        T0["00:00"] --> T1["[Marker 1: 02:30]"] --> T2["[Marker 2: 05:45]"] --> T3["10:00 (End)"]
-    end
-    T1 --> I1["Interaction: Auto-Pause<br/>Mandatory Single-Choice MCQ<br/>Validation: Server-side check"]
-    T2 --> I2["Interaction: Optional<br/>Creator Bookmark: Jump to Summary"]
-```
-
-1. **Formative In-Video Quizzes:**
-  - *Single Choice & Multiple Choice (MCQ):* Timeline hits timestamp Player auto-pauses Question card overlays frame Learner selects answer Immediate explanatory feedback rendered. If configured as mandatory, playback resumes only upon submission.
-  - *True/False & Fill-in-the-Blank:* Compact UI prompt over video canvas.
-
-2. **Creator-Defined Bookmarks & Table of Contents (TOC):**
-  - Visual chapter markers placed along the seek bar allowing learners to jump directly to semantic topics.
-
-3. **Hyperlinks & Reference Overlays:**
-  - Non-blocking text annotations providing contextual definitions, background reading, or internal links to subsequent modules.
-
-## 9. Complete Functional Architecture
-
-The course creation, management, and consumption ecosystem is built upon an event-driven microservices architecture hosted on Kubernetes.
-
-```mermaid
-flowchart TD
-    subgraph UI["USER INTERFACE & PORTAL LAYER"]
-        CP["Content Portal (CBP)<br/>(Creator, Reviewer,<br/>Publisher, SPV Admin)"]
-        LP["Learner Portal (Web: Angular / M-Web)<br/>Learner Mobile App (Flutter: iOS/Android)"]
-    end
-    subgraph GW["REVERSE PROXY, API GATEWAY & SECURITY LAYER"]
-        GWN["- Nginx Ingress Controller (SSL Termination, Rate Limiting, CORS)<br/>- API Proxy (/apis/proxies/v8/...)<br/>- Keycloak IAM & Session Management (OAuth2, Parichay SSO, Role Token Validation)"]
-    end
-    subgraph CORE["CORE MICROSERVICES LAYER"]
-        CS["Content Service<br/>- Creation (/v3/create)<br/>- Hierarchy (/v3/hierarchy)<br/>- State Machine Transitions"]
-        BS["Sunbird Course / Batch Service<br/>- Auto-Batch Generation (Open)<br/>- Enrolment Management<br/>- Progress Aggregator"]
-        CQF["CQF Service<br/>- Schema & CSV Ingestion<br/>- Assessment Evaluator<br/>- Quality Tier Classifier"]
-        Q11["Q11 Native Interactive Video Engine<br/>- Timeline JSON Metadata Manager<br/>- Video Player Overlay Controller<br/>- Client/Server Scoring Validator"]
-        AI["AI Orchestration Service<br/>- Document Ingestion & Chunking<br/>- LLM Prompt Pipeline (Ollama)"]
-        AS["Assessment Service & Sunbird<br/>QuestionSet Engine<br/>- Quiz Evaluation & Answer Checking"]
-        CS --> CQF
-        CQF --> AI
-        BS --> Q11
-        Q11 --> AS
-    end
-    subgraph DATA["DATA, STORAGE & TELEMETRY LAYER"]
-        NEO[("Neo4j Graph DB<br/>(Content Metadata,<br/>Hierarchy Nodes,<br/>FRAC Competencies)")]
-        CAS[("Apache Cassandra<br/>(Learner Progress,<br/>Batch Records,<br/>Certificates, CQF)")]
-        ES[("ElasticSearch<br/>(Faceted Course Catalogue,<br/>Full-Text Search,<br/>Competency Index)")]
-        OBJ[("Cloud Object Storage<br/>(MinIO / AWS S3)<br/>- MP4, MP3, HTML5,<br/>Certificates, Sub)")]
-        KF["Apache Kafka & Flink<br/>(Real-Time Telemetry<br/>Event Streams, LRS,<br/>Flink Analytics)"]
-        PG[("PostgreSQL<br/>(Audit Trails, Parichay<br/>Auth Data, User Profiles)")]
-    end
-    CP --> GW
-    LP --> GW
-    GW --> CORE
-    CORE --> DATA
-```
-
-## 10. Business and Technical Architecture Diagrams
-
-### Diagram 1: Course Ecosystem Context Diagram
-
-```mermaid
-flowchart LR
-    EXT["EXTERNAL IDENTITIES<br/>Parichay SSO / Keycloak / Digilocker / NIC OpenID"]
-    CC["Content Creator"]
-    CR["Content Reviewer"]
-    SP["SPV Publisher"]
-    P["iGOT KARMAYOGI<br/>DIGITAL LEARNING PLATFORM<br/>- Content Portal (Angular)<br/>- Learner Portal (Web/App)<br/>- Core Learning APIs"]
-    L["Learner<br/>Public Official /<br/>Karmayogi"]
-    INT["EXTERNAL & PLATFORM INTEGRATIONS<br/>- FRAC Competency Repository (DoPT)<br/>- National Learning Record Store (LRS)<br/>- Sunbird RC Credential / Certificate Registry<br/>- ElasticSearch Composite Search"]
-    EXT -->|"Authentication Tokens"| P
-    CC -->|"Authoring"| P
-    CR -->|"Review/Audit"| P
-    SP -->|"Approve/Publish"| P
-    L -->|"Enrol & Consume"| P
-    L -->|"Browse Catalogue"| P
-    P -->|"Issue Certificate"| L
-    P -->|"Event Streams & Sync"| INT
-```
-
-### Diagram 2: Complete Course Creation-to-Consumption Flow
-
-```mermaid
-flowchart TD
-    A["Creator: Initiation"] --> B["Authoring & Upload"]
-    B --> B1["(Validate Name [10-70 chars], Assets #lt;= 400MB)"]
-    B --> C["Content Settings"]
-    C --> C1["(Tag Knowledge Level, Competency v3/v5, License)"]
-    C --> D["CQF Self-Assessment"]
-    D --> D1{"Meets Pass % Threshold?"}
-    D1 -->|"NO"| E["Rework Required"]
-    D1 -->|"YES"| F["Submit for Review"]
-    F --> G["Reviewer Inspection"]
-    G -->|"Reject"| H["Returned to Creator"]
-    G -->|"Approve"| I["Queue for Publishing"]
-    I --> J["SPV Publisher Audit"]
-    J --> K["Publish to Live"]
-    K --> L["Auto-Create Batch"]
-    L --> M["Sync to ElasticSearch"]
-    M --> N["Learner Discovers"]
-    N --> O["1-Click Enrolment"]
-    O --> P["Consume Course Assets<br/>(Videos, Q11 Overlays)"]
-    P --> Q["Pass Final Assessment"]
-    Q --> R["Receive Certificate"]
-```
-
-### Diagram 3: Course Review and Publishing State Machine
-
-```mermaid
-flowchart TD
-    D1["DRAFT<br/>(Creator authoring, uploading, setting metadata, CQF)"]
-    IR["IN-REVIEW<br/>(Reviewer evaluates content preview & CQF remarks)"]
-    D2["DRAFT<br/>(Creator Rework)"]
-    STP["SENTTOPUBLISH<br/>(In Publisher Queue)"]
-    PR["PROCESSING<br/>(Manifest & Pack Worker)"]
-    LV["LIVE<br/>(Discoverable & Open)"]
-    D1 -->|"Trigger: Send for Review<br/>Condition: CQF Score #gt;= 50%"| IR
-    IR -->|"Trigger: Reject Content<br/>Condition: Remarks mandatory"| D2
-    IR -->|"Trigger: Approve Content<br/>Condition: Pass review"| STP
-    STP -->|"Trigger: SPV Publish<br/>Condition: SPV CQF #gt;= 50%"| PR
-    PR -->|"Trigger: Packaging Success"| LV
-```
-
-### Diagram 4: CQF Evaluation Workflow
-
-```mermaid
-flowchart TD
-    A["Start CQF Evaluation"] --> B["Fetch Active CQF QuestionSet"]
-    SRC["(From Sunbird QuestionSet Service)"] --> B
-    B --> C["Evaluate Category 1...M"]
-    C --> C1["Response per Question: Meets (1.0) #124; Partial (0.5) #124; Fails (0.0) #124; NA"]
-    C --> D["Compute Category Score % = (Earned Marks / Max Marks) * 100"]
-    D --> D1{"Check Category Threshold: Score #gt;= Section Passing % ?"}
-    D1 -->|"YES"| Q1["Mark #quot;Qualified#quot;"]
-    D1 -->|"NO"| Q2["Mark #quot;Not Qualified#quot;"]
-    D --> E["Compute Overall Weighted Score % = SUM(Category Score * Category Weight / 100)"]
-    E --> F{"Determine Quality Tier"}
-    F -->|"Score #lt; 50%"| T1["DOES NOT QUALIFY"]
-    T1 --> T1A["(Block #quot;Send for Review#quot; / #quot;Publish#quot;)"]
-    F -->|"50% #lt;= Score #lt; 60%"| T2["iGOT BASIC"]
-    T2 --> T2A["(Unlock Next Stage)"]
-    F -->|"60% #lt;= Score #lt;= 70%"| T3["iGOT INTERMEDIATE"]
-    F -->|"Score #gt; 70%"| T4["iGOT ADVANCED"]
-```
-
-### Diagram 5: AI-Powered Course Generation Flow
-
-```mermaid
-flowchart TD
-    A["User Uploads Raw Documents / Inputs Prompt"] --> B["Document Chunking & Vectorization"]
-    B --> C["LLM Orchestrator (Ollama / vLLM)"]
-    C --> D1["Outline"]
-    C --> D2["Descriptions"]
-    C --> D3["Competencies"]
-    C --> D4["Assessments"]
-    D1 --> E["Sunbird Hierarchy Assembler: JSON Collection"]
-    D2 --> E
-    D3 --> E
-    D4 --> E
-    E --> F["Content Portal Builder: Draft Created"]
-    F --> G["Human Creator Validation & Editing"]
-    G --> H["Standard CQF Quality Gate & Normal Lifecycle"]
-```
-
-### Diagram 6: Learner Course Consumption Flow
-
-```mermaid
-flowchart TD
-    A["Learner Discovers Course in Catalogue"] --> B["Inspects Course Details Page<br/>(Syllabus, Competencies, Health Score)"]
-    B --> C["Clicks #quot;Enrol Now#quot;"]
-    C --> D["System Joins Open Auto-Batch"]
-    D --> E["Launch Course Player"]
-    E --> F["Select Next Uncompleted Unit"]
-    F --> G1["HTML5 Video Stream"]
-    F --> G2["Non-Video Resource<br/>(PDF, HTML, Audio)"]
-    G1 --> H["Q11 Interactive Markers"]
-    H --> I["Track Leaf Node Progress"]
-    G2 --> I
-    I --> J["Generate Telemetry Event (ASSESS/END)"]
-    J --> K["Update Cassandra: course_progress"]
-```
-
-### Diagram 7: Q11 Interactive Video Playback Flow
-
-```mermaid
-flowchart TD
-    A["Player Loads Video + Fetches Interactions JSON"] --> B["Video Playback Commences"]
-    B --> C["Playhead Enters Interaction Timestamp"]
-    C --> D["Trigger Player Auto-Pause"]
-    D --> E["Render Responsive HTML5 Overlay"]
-    E --> F["Learner Interacts with MCQ"]
-    F --> G["Submit Selection to Validation Endpoint"]
-    G --> H1["Answer Correct"]
-    G --> H2["Answer Incorrect"]
-    H1 --> I1["Display Explanation"]
-    H2 --> I2["Display Hints / Retry"]
-    I1 --> J["Interaction Condition Satisfied: Resume Video"]
-    I2 --> J
-    J --> K["Sync State & Score to Telemetry LRS"]
-```
-
-### Diagram 8: Microservice Interaction Sequence
-
-```mermaid
-sequenceDiagram
-    participant CB as Creator Browser
-    participant NG as Nginx Gateway
-    participant CS as Content Service
-    participant CQ as CQF Service
-    participant DB as Neo4j/Cassandra
-    CB->>NG: POST /v3/create
-    NG->>CS: Forward
-    CS->>DB: Create Node
-    DB-->>CS: Node Created
-    CS-->>NG: HTTP 200
-    NG-->>CB: Return ID (do_..)
-    CB->>NG: POST /cqf/submit
-    NG->>CQ: Forward
-    CQ->>CQ: Calculate Score
-    CQ->>DB: Save Report
-    DB-->>CQ: Return Result
-    CQ-->>NG: HTTP 200
-    NG-->>CB: Return Score/Tier
-    CB->>NG: PUT /v3/review
-    NG->>CS: Forward
-    CS->>CS: Verify CQF Tier
-    CS->>DB: Update Status
-    DB-->>CS: Status: In-Review
-    CS-->>NG: HTTP 200
-    NG-->>CB: HTTP 200 (OK)
-```
-
-### Diagram 9: Course Data Lifecycle
-
-```mermaid
-flowchart TD
-    subgraph S1["1. AUTHORING STAGE (Ephemeral / Working Draft)"]
-        A1["Uploaded media binaries"] --> A1S["Cloud Object Store (S3/MinIO bucket: /content-store)"]
-        A2["Metadata, Draft Hierarchy"] --> A2S["Neo4j Graph DB (status: Draft, versionKey: ts)"]
-        A3["Session State"] --> A3S["Redis (connect.sid, working cache)"]
-    end
-    subgraph S2["2. QUALITY & REVIEW STAGE (Audit Trail)"]
-        B1["CQF QuestionSets & Weights"] --> B1S["Cassandra (sunbird_cqf.questionset)"]
-        B2["Creator/Reviewer Assessment Submissions"] --> B2S["Cassandra (sunbird_cqf.assessments)"]
-        B3["State Transition Audit Logs"] --> B3S["PostgreSQL (audit_events)"]
-    end
-    subgraph S3["3. PUBLISHED STAGE (Live Master)"]
-        C1["Canonical Course Hierarchy"] --> C1S["Cloud Storage (do_.../artifact/do_..._toc.json)"]
-        C2["Master Metadata"] --> C2S["Neo4j (status: Live, pkgVersion: N)"]
-        C3["Discoverable Document"] --> C3S["ElasticSearch Cluster (composite-search index)"]
-        C4["Open Batch Record"] --> C4S["Cassandra (sunbird.course_batch, status: 1)"]
-    end
-    subgraph S4["4. CONSUMPTION & TELEMETRY STAGE (Runtime Logs)"]
-        D1["Player Raw Telemetry Events"] --> D1S["Kafka Topics (telemetry.raw)"]
-        D2["Stream Aggregation"] --> D2S["Apache Flink Streaming Engine"]
-        D3["Aggregated User Progress"] --> D3S["Cassandra (sunbird.user_content_consumption)"]
-        D4["Verifiable Credentials"] --> D4S["Cassandra / PostgreSQL (certificate_registry)"]
-    end
-    S1 --> S2
-    S2 --> S3
-    S3 --> S4
-```
-
-### Diagram 10: Consolidated End-to-End Course Ecosystem
-
-```mermaid
----
-title: iGOT KARMAYOGI COURSE ECOSYSTEM
----
-flowchart TD
-    subgraph CE["CREATOR ENVIRONMENT"]
-        CE1["- Parichay / OTP Login<br/>- 12-Language Selection<br/>- Content Builder Tree<br/>- Video & HTML Ingestion<br/>- FRAC Competency Tagging"]
-    end
-    subgraph GQ["GOVERNANCE & QUALITY"]
-        GQ1["- Configurable CQF Engine<br/>- Weighted Section Scoring<br/>- Reviewer Audit & Remarks<br/>- SPV Publisher Gatekeeper<br/>- State Transition Engine"]
-    end
-    subgraph LR1["LEARNER RUNTIME"]
-        LR2["- Web & Mobile Search<br/>- 1-Click Auto Enrolment<br/>- HTML5 Player / Offline<br/>- Q11 Native Interactions<br/>- Progress Auto-Tracking"]
-    end
-    subgraph GW["API GATEWAY ROUTING"]
-        GW1["/apis/proxies/v8/action/content/...<br/>/apis/proxies/v8/cqfquestionset/..."]
-    end
-    subgraph MS["CORE MICROSERVICES"]
-        MS1["Content Service"]
-        MS2["CQF Service"]
-        MS3["Course/Batch Service"]
-        MS4["Assessment Engine"]
-    end
-    subgraph DP["DATA PLATFORM"]
-        DP1[("Neo4j (Graph Metadata)")]
-        DP2[("Cassandra (Batches/Progress)")]
-        DP3[("ElasticSearch (Catalog)")]
-        DP4[("S3 (Media)")]
-    end
-    CE --> GW
-    GQ --> GW
-    GW --> MS
-    MS1 --> DP
-    MS2 --> DP
-    MS3 --> DP
-    MS4 --> DP
-    DP --> LR1
-```
-
-## 11. Portal-Wise Responsibility Matrix
+## 5. Portal-Wise Responsibility Matrix
 
 | Portal / Interface | Primary Target Users | Responsibilities in Course Lifecycle | Course Lifecycle Stage | Primary Backend Services Involved | Exposed APIs / Protocols |
 |---|---|---|---|---|---|
@@ -680,7 +240,7 @@ flowchart TD
 | **Learner Web Portal** | Public Officials, All Learners | Browsing open course catalogue; full-text search; competency filtering; 1-click self-enrolment; full-screen video consumption; interactive Q11 quizzes; certificate download. | Stages 8, 9, 10 | Learner Service, Course Service, Player Service, LRS | `/v1/course/enroll`, `/content/v3/hierarchy`, `/v1/telemetry`, `/certificate/v1/download` |
 | **Learner Mobile App (Flutter)** | Civil Servants on mobile devices | Cross-platform native course discovery; mobile-responsive video consumption with proportional Q11 HTML5 overlays; asynchronous progress syncing. | Stages 8, 9, 10 | Mobile API Gateway, Progress Service, Sync Service | Mobile REST Endpoints over HTTPS / OAuth2 Tokens |
 
-## 12. User Roles and Permission Matrix
+## 6. User Roles and Permission Matrix
 
 | Role Identifier | Role Name | Create Course | Edit Draft | Upload Assets | CQF Self-Audit | Review Content | Approve Review | Publish Live | Enrol & Consume | Manage Framework |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -693,7 +253,7 @@ flowchart TD
 
 **Note: Organizational* `CONTENT_PUBLISHER` roles can publish MDO-restricted moderated courses; standard general platform courses open to all users require `SPV_PUBLISHER` authorization.
 
-## 13. Course Type and Feature Differentiation
+## 7. Course Type and Feature Differentiation
 
 The following matrix distinguishes general platform courses from other specialized learning models within the iGOT ecosystem:
 
@@ -708,56 +268,9 @@ The following matrix distinguishes general platform courses from other specializ
 | **Publishing Authority** | SPV Publisher (`SPV_PUBLISHER`) | MDO Content Publisher (`CONTENT_PUBLISHER`) | SPV Publisher | SPV Program Coordinator | SPV Marketplace Publisher |
 | **CQF Governance** | Mandatory Configurable CQF () | Mandatory Configurable CQF () | Parent CQF inherited or localized review | Evaluated at individual course level | Dedicated Marketplace Quality Framework |
 
-## 14. API and Integration Analysis
+## 8. Course Consumption and Business Value
 
-### 14.1 Microservice API Catalogue
-
-| API Name / Endpoint | HTTP Method | Source Component | Target Service | Purpose & Payload Description | Auth & Security | Jira Reference |
-|---|---|---|---|---|---|---|
-| `/apis/proxies/v8/action/content/v3/create` | `POST` | CBP Web Client | Content Service | Initiates a new course shell. Payload: `name`, `contentType: "Course"`, `primaryCategory: "Course"`, `language: ["English"]`, `accessSetting:` `"allUsers"`, `framework: "igot"`. Returns: `identifier` (e.g., `do_11422731...`). | Cookie session (`connect.sid`), Bearer Token | KB-6847, SRS 274628914 |
-| `/apis/proxies/v8/action/content/v3/read/{do_id}` | `GET` | CBP / Learner Portal | Content Service | Fetches detailed content metadata, creator contacts, reviewer IDs, competency mappings, and leaf nodes. | User session token | KB-6847, SRS 71434296 |
-| `/apis/proxies/v8/action/content/v3/hierarchy/{do_id}` | `GET` | Course Player / CBP | Content Service | Retrieves complete tree structure: collection modules child resources with duration and MIME types. | User session token | KB-6847, SRS 71434251 |
-| `/apis/proxies/v8/cqfquestionset/questionset/create` | `POST` | CBP Manage CQF | CQF Service | Creates an immutable CQF QuestionSet. Payload: `name`, `totalMarks`, `scoreCutoffType: "SectionLevel"`, `minimumPassPercentage`, `noOfSection`. | `SPV_PUBLISHER` role token | KB-6408, SRS 175702042 |
-| `/apis/proxies/v8/cqfquestionset/submit` | `POST` | CBP Creator / Reviewer | CQF Service | Submits CQF evaluation. Payload: `contentId`, `versionKey`, `children: [options selected per question]`. Returns: Section scores and `overalAssessmentScore`. | User session token | KB-6547, SRS 175702042 |
-| `/apis/proxies/v8/``cqfquestionset/result` | `POST` | CBP Reviewer / Publisher | CQF Service | Fetches stored CQF evaluation report, section percentages, and question remarks for audit. | User session token | KB-6547, SRS 175702042 |
-| `/apis/proxies/v8/action/content/v3/review` | `POST` | CBP Reviewer | Content Service | Submits course for review or updates review state. Verifies that CQF overall passing threshold is satisfied. | `CONTENT_REVIEWER` role | KB-7066, PRD 271450154 |
-| `/apis/proxies/v8/action/content/v3/publish` | `POST` | CBP SPV Publisher | Publish Service | Triggers automated packaging worker, Neo4j `Live` state transition, and Cassandra batch generation. | `SPV_PUBLISHER` role | KB-7066, KB-7126 |
-| `/apis/proxies/v8/course/v1/enrol` | `POST` | Learner Portal | Course Service | Enrols user into active open batch. Payload: `courseId`, `batchId`, `userId`. Returns: enrolment status. | Learner Auth Token | KB-1950 |
-| `/apis/proxies/v8/video/v1/interactions/{do_id}` | `GET` | Q11 Player Engine | Interaction Service | Fetches JSON timeline metadata defining interactive overlay markers, timestamps, and quiz payloads. | Learner Auth Token | Q11 BRD (TPT/499974191) |
-
-## 15. Data Model and Business Entity Relationships
-
-### 15.1 Entity-Relationship Model
-
-```mermaid
-flowchart TD
-    CN["COURSE NODE<br/>(Collection Root)<br/>- identifier (do_id)<br/>- name (10-70 chars)<br/>- accessSetting<br/>- status (Draft/Live)<br/>- pkgVersion"]
-    MN["MODULE NODE<br/>(Course Unit)<br/>- identifier (do_id)<br/>- name<br/>- index / order"]
-    RN["RESOURCE NODE<br/>(Leaf Learning Item)<br/>- identifier (do_id)<br/>- mimeType (mp4/html)<br/>- duration (seconds)<br/>- artifactUrl"]
-    CM["COURSE METADATA<br/>- competencies_v3/v5<br/>- license (CC BY 4.0)<br/>- knowledgeLevel<br/>- duration"]
-    QV["Q11 VIDEO OVERLAY<br/>- interactionId<br/>- timestamp (seconds)<br/>- interactionType<br/>- payload (Quiz JSON)"]
-    CE["CQF EVALUATION<br/>- assessmentId<br/>- creatorScore<br/>- reviewerScore<br/>- qualificationTier"]
-    CN -->|"1:N"| MN
-    MN -->|"1:N"| RN
-    CN -->|"1:1"| CM
-    RN -->|"1:1 (Optional)"| QV
-    CM -->|"1:N"| CE
-```
-
-### 15.2 Storage Service Ownership
-
-- **Neo4j Graph Database:** Owns nodes and relationships for `Course`, `Module`, `Resource`, and `FRAC Competency`.
-- **Apache Cassandra:**
-  - `sunbird.course_batch`: Stores auto-created open batch records (`batchId`, `startDate`, `enrollmentType: "open"`).
-  - `sunbird.user_content_consumption`: Stores per-user progress (`completedCount`, `progress`, `status`).
-  - `sunbird_cqf.assessments`: Stores JSON submissions and category-wise percentage calculations for CQF.
-
-- **ElasticSearch** (`composite-search` index): Stores denormalized course documents containing full text, tags, competency themes, and rating summaries for real-time sub-second search querying.
-- **Cloud Object Store (S3/MinIO):** Stores binary video files (`.mp4`), audio (`.mp3`), zipped web artifacts (`.html`), generated certificates (`.pdf`/`.svg`), and `toc.json` hierarchy manifests.
-
-## 16. Course Consumption and Business Value
-
-### 16.1 Stakeholder Value Matrix
+### 8.1 Stakeholder Value Matrix
 
 | Stakeholder | Platform Capabilities Provided | Direct Business Value Delivered | Target Metric / KPI |
 |---|---|---|---|
@@ -767,7 +280,7 @@ flowchart TD
 | **SPV Administrator** | Configurable CQF management; platform-wide Content Health Score (CHS); automated batch orchestration. | Centralized quality governance without manual operational intervention in course cohort management. | 100% of Live courses compliant with active CQF standards |
 | **Government Ministry / MDO** | Granular consumption analytics; competency gap reports; verifiable digital credentialing. | Transparent visibility into civil service workforce readiness and role-based competency fulfillment. | Total Competency Hours Consumed per Ministry |
 
-## 17. Requirements vs Implementation Gap Analysis
+## 9. Requirements vs Implementation Gap Analysis
 
 | Functional / Technical Requirement | Source Document | Expected Architectural Behaviour | Implementation Evidence Found | Current Status | Identified Gap / Limitation | Strategic Recommendation |
 |---|---|---|---|---|---|---|
@@ -778,7 +291,7 @@ flowchart TD
 | **AI One-Click Course Creation** | KB-9851, KB-10505, KB-8909 | Direct parsing of raw policy PDFs into full course hierarchies with assessments. | POC active under Story KB-8909; Epic KB-10505 logged in Jira. | **Partially Implemented (POC)** | End-to-end autonomous publishing without human intervention is unverified and not supported. | Enforce mandatory Human-in-the-Loop review and CQF validation for all AI-generated content. |
 | **Dynamic Content Health Score** | KB-14382 (CHS Specs) | Real-time blend of Static Score (CQF 50 pts) and Dynamic Score (Engagement 50 pts). | Telemetry pipeline active; monthly recalculation batch workers defined. | **In Progress** | Dynamic score reliability is low for newly published courses with sparse enrollment data. | Apply Bayesian smoothing or provisional green badges during initial 30-day course rollout. |
 
-## 18. Dependency and Impact Analysis
+## 10. Dependency and Impact Analysis
 
 ```mermaid
 flowchart TD
@@ -802,7 +315,7 @@ flowchart TD
   - *CQF Active Version Check:* If the SPV Publisher unpublishes or corrupts the active CQF schema, in-flight course submissions fail with validation exceptions.
   - *Content Packaging Pipeline:* Ingestion worker crashes during video transcoding halt state transitions from `Processing` to `Live`.
 
-## 19. Non-Functional Requirements (NFRs)
+## 11. Non-Functional Requirements (NFRs)
 
 | NFR Category | Technical Requirement | Documented Expected Threshold | Affected Architectural Component | Verification Status | Source Reference |
 |---|---|---|---|---|---|
@@ -815,9 +328,9 @@ flowchart TD
 | **Reliability** | Disaster Recovery RTO | Recovery Time Objective (RTO) | Infrastructure & Database Backups | Implemented | SRS 274628785 (Sec 9.4) |
 | **Accessibility** | Usability for diverse learners | Keyboard navigation, high-contrast UI, ARIA screen-readers | Course Player, Q11 Interaction Overlays | Target Compliance | Q11 BRD (TPT/499974191) |
 
-## 20. Risks, Limitations, and Open Questions
+## 12. Risks, Limitations, and Open Questions
 
-### 20.1 Risk Matrix
+### 12.1 Risk Matrix
 
 | Risk Description | Category | Impact | Likelihood | Documented Evidence | Architectural Mitigation |
 |---|---|---|---|---|---|
@@ -826,12 +339,12 @@ flowchart TD
 | **AI Hallucinations in One-Click Authoring:** AI generation producing inaccurate regulatory advice. | Governance / Pedagogical | **High** | Medium | KB-9851 Epic Description | Strict Human-in-the-Loop policy: AI cannot publish directly; mandatory CQF gate remains enforced. |
 | **Cold-Start Dynamic Score Bias:** High-quality new courses mislabeled due to sparse initial learner ratings. | Analytics / Governance | Medium | High | CHS Specification (KB-14382) | Apply provisional badge status during first 30 days or until minimum enrollment threshold () is met. |
 
-### 20.2 Open Questions Register
+### 12.2 Open Questions Register
 
 1. **Adaptive Branching Timeline:** When will conditional non-linear video jumps (e.g., redirecting to remedial timestamp upon scoring on an in-video quiz) move from Out-of-Scope to implementation? *(Referenced in Q11 BRD Section "Branching - Out of Scope")*.
 2. **Automated AI CQF Auditing:** Will an LLM-based autonomous evaluator be permitted to pre-score creator CQF submissions prior to human review? *(Referenced in KB-10505 discussions)*.
 
-## 21. Current Platform State and Future Roadmap
+## 13. Current Platform State and Future Roadmap
 
 ```mermaid
 flowchart TD
@@ -861,7 +374,7 @@ flowchart TD
     NEAR --> FUT
 ```
 
-## 22. Master Traceability Matrix
+## 14. Master Traceability Matrix
 
 | Major Platform Capability | Primary Jira Reference | Parent Initiative / Epic | Requirement Specification | Responsible Microservice | Core Database & Entity | Primary Diagram | Production Implementation Status |
 |---|---|---|---|---|---|---|---|
@@ -878,7 +391,7 @@ flowchart TD
 | **AI One-Click Course Generation** | KB-8909 | KB-9851 / KB-10505 | Jira KB-8909, KB-10505 | AI Orchestrator / Python LLM | S3 (Raw Docs), Neo4j (Draft Node) | Diagram 5 | **Partially Implemented (POC)** |
 | **Automated Auto-Batching** | KB-1950 | KB-1936 | SRS 71434296 | Batch Service | Cassandra (`course_batch`, `status: 1`) | Diagram 2, 9 | **Fully Implemented** |
 
-## 23. Conclusion
+## 15. Conclusion
 
 The **General Platform Course** ecosystem represents the technical and pedagogical backbone of the iGOT Karmayogi digital architecture. By systematically integrating the **Content Portal UI/UX Revamp**, the **Configurable Course Quality Framework (CQF)**, **automated batching**, and **native timeline-based video interactivity (Q11)**, the platform has successfully eliminated friction across authoring, review, governance, and learner consumption.
 
@@ -889,3 +402,25 @@ The system enforces strict operational integrity:
 - Learners benefit from 1-click self-enrolment, low-latency cross-platform playback, fine-grained progress persistence, and tamper-proof digital credentialing.
 
 As current initiatives around **Separate CQF structures (KB-11977)**, **Dynamic Content Health Scores (KB-14382)**, and **AI-Driven One-Click Generation (KB-10505)** reach operational maturity, the platform is well-positioned to evolve from a structured learning management framework into a self-optimizing, intelligent capability-building engine for public governance.
+
+## Release history
+
+<details>
+<summary>Quarter-by-quarter evolution of this feature (for reference; Q-numbers are Karmayogi Bharat delivery quarters)</summary>
+
+### Feature Evolution – Quarter-Wise Analysis
+
+The platform course model evolved from a monolithic, SCORM-reliant Sunbird implementation to an extensible, microservice-driven, AI-augmented digital learning ecosystem.
+
+| Quarter | Business Objective | Major Capabilities Introduced | Jira References | Functional Evolution | Technical Evolution | Consumption Impact |
+|---|---|---|---|---|---|---|
+| **Q2 – Q3** | Foundational Course Structure & Consumption | Sunbird content collections, manual batch creation, basic learner consumption | KB-1950, KB-1936 | Creators build courses; open batched courses introduced for general public learner access | Core Sunbird Content Service, Neo4j graph storage, Cassandra learner progress tables | Basic web/mobile playback; external SCORM zip uploads |
+| **Q4 – Q5** | Static Quality Checklists & Basic Governance | Pre-publishing checklist, basic reviewer approvals, initial competency tagging | KB-3756, KB-466 | Static mandatory checklists added before submission; review rejection comments | Introduction of validation microservices; early ElasticSearch indexing pipelines | Learners gain competency tag visibility on course cards |
+| **Q6** | Content Portal Revamp & Configurable CQF | Complete UI/UX redesign, Configurable CQF, separate Resource/Module builder, Teacher Notes | KB-6276, KB-6407, KB-6847, KB-7066, KB-7126 | Streamlined 3-step authoring (Basic Info Builder Settings); CQF scoring matrix; Marketplace publishing | Angular 14+ client redesign; JSON-based CQF schema engine (`vnd.sunbird.questionset`); Nginx proxy optimization | Faster load times; clear distinction between general and moderated courses |
+| **Q7 – Q8** | Automated Batching & Competency v5 | Removal of manual batch creation for general courses; FRAC Competency v5 integration | KB-8065, KB-8066 | Automatic open-batch generation (`autoBatch: Yes`); hierarchical 3-level competency mapping | Batch service automated background workers; FRAC graph traversal microservices | Instant 1-click self-enrolment for learners; zero batch setup friction |
+| **Q9** | AI-Assisted Authoring (POC) | One-click course generation POC, AI metadata re-writing, automated competency suggestions | KB-9851, KB-10505, KB-8909 | Raw PDF/document parsing into course outlines; automated summary generation | Python LLM orchestration layer; vector embedding pipelines; ingestion workers | Accelerated catalogue expansion; higher metadata consistency |
+| **Q10** | CQF Modularization & Independent Workflows | Decoupled CQF frameworks for general courses vs assessments; category weighting | KB-11977, KB-11582 | Distinct CQF rules for short-form resources vs full-scale courses | Extended Sunbird Questionset assessment evaluator; dynamic threshold calculation | Higher quality assurance; better alignment of quality signals to content length |
+| **Q11** | Native Interactive Video Experiences | Timeline interaction editor in CBP; HTML5 overlay engine; in-video auto-graded quizzes | Q11 BRD (TPT/499974191) | Elimination of SCORM packaging for video interactions; embedded MCQs, bookmarks, jump triggers | Non-destructive JSON timeline schema; native video player wrapper; server-side quiz grading | Instant, low-latency mobile/web interaction; zero popup windows; resume persistence |
+| **Q12 – Q14** | Content Health Score (CHS) & AI Course Engine V1 | AI CBP Tool hardening, dynamic content health scores, automated transcript generation | KB-14382, KB-10505 | Static (CQF) + Dynamic (learner ratings, drop-offs) score; automated multi-format ingestion | Apache Flink streaming telemetry analytics; Whisper/transcription workers; LLM pipelines | Transparent Green/Amber/Red course quality badges; highly tailored course recommendations |
+
+</details>

@@ -20,40 +20,7 @@ The **General Platform Course** (`primaryCategory: "Course"`, `contentType: "Cou
 - **Deterministic Quality Gates:** Elimination of unverified content via dynamic CQF assessment validation before state changes.
 - **High-Throughput Telemetry Pipeline:** Sub-second ingestion of telemetry events (`START`, `INTERACT`, `ASSESS`, `END`) via Kafka into Apache Flink stateful streaming workers.
 
-## 2. Feature Evolution Matrix (Quarter 2 to Quarter 13)
-
-The architecture of General Platform Courses progressed across 12 product quarters from a monolithic Sunbird wrapper to an enterprise-grade learning system.
-
-```mermaid
----
-title: GENERAL COURSE EVOLUTIONARY MILESTONES (Q2 - Q13)
----
-flowchart TD
-    A["Q2-Q3: Monolithic Foundation<br/>- Manual batch creation<br/>- Monolithic SCORM uploads<br/>- Cassandra basic progress"]
-    B["Q4-Q5: Governance Intro<br/>- Static pre-publish checklist<br/>- Rejection remarking<br/>- FRAC Competency v3 tagging"]
-    C["Q6: Portal Revamp & Dynamic CQF<br/>- Angular 14+ 3-step wizard<br/>- Configurable CQF (KB-6407)<br/>- 10-70 char validation, #lt;= 400MB"]
-    D["Q7-Q8: Automated Open Batch<br/>- Auto-batching (autoBatch)<br/>- FRAC Competency v5 hierarchy<br/>- Redis concurrency locking"]
-    E["Q9-Q10: AI & Modular CQF<br/>- AI metadata rewriting (POC)<br/>- Decoupled micro-unit CQF<br/>- Whisper audio transcription"]
-    F["Q11-Q13: Active Video & Lifecycle<br/>- Q11 native timeline overlays<br/>- Self-serve unenrollment (KB-14518)<br/>- Multi-select search pills (Q13)"]
-    A --> D
-    B --> E
-    C --> F
-```
-
-### Detailed Quarterly Analysis
-
-| Quarter Epoch | Focus Area & Key Epics | Functional Evolution | Frontend Client Architecture | Backend Microservices Architecture | Persistence & Streaming Layer |
-|---|---|---|---|---|---|
-| **Q2 – Q3** | Foundational Batches *(KB-1950, KB-1936)* | Manual batch creation; basic course player; SCORM zip packaging. | Monolithic Angular templates; basic video iframe wrappers. | Sunbird Content Service v1; manual batch management endpoints. | Cassandra `user_content_consumption`; Neo4j graph nodes. |
-| **Q4 – Q5** | Static Governance *(KB-**3756, KB-4660)* | Pre-publishing checklist; Reviewer rejection remarks; FRAC v3 tagging. | Basic review console; static checklist checkboxes. | Content Service validation checks; early ElasticSearch sync. | PostgreSQL audit logs; ElasticSearch `composite-search` v1. |
-| **Q6** | Content Portal Revamp *(KB-6276, KB-6407, KB-6847, KB-7066)* | 3-step authoring wizard; Configurable CQF scoring; strict validation regex. | Angular 14+ modular architecture; reactive CQF questionnaire UI. | CQF microservice deployed; mathematical score aggregator (). | Cassandra `sunbird_cqf.questionset` & `assessments` tables. |
-| **Q7 – Q8** | Auto-Batching Engine *(KB-8065, KB-8066, KBE-582)* | Automated open batching; race condition elimination; FRAC v5 taxonomy. | 1-click "Enrol Now" button; hierarchical competency picker. | Background open batch creator; distributed Redis concurrency locks. | Cassandra `course_batch` auto-generation; Redis lock registry. |
-| **Q9 – Q10** | AI Assist & Modular CQF *(KB-8909, KB-9851, KB-11977)* | AI outline generator POC; decoupled CQF for standalone micro-units. | AI metadata prompt helper; modular tabbed CQF rubric views. | Python LLM orchestration pipeline; decoupled QuestionSet evaluator. | Vector embeddings in pgvector; Cassandra CQF modular schema. |
-| **Q11** | Native Video Interactivity *(Q11 BRD - TPT/499974191)* | Non-destructive video timeline overlays; formative in-video quizzes. | Timeline marker editor in CBP; HTML5 responsive video overlay layer. | Video Interaction Service (`/video/v1/interactions`); quiz evaluator. | S3 JSON timeline manifests; telemetry assessment events. |
-| **Q12** | Full Lifecycle Autonomy *(KB-14109, KB-14518, KB-**14520, KB-14523)* | Self-serve unenrollment; re-enrollment with historical progress recovery. | Unenrollment confirmation modal; progress warning indicators. | Sunbird Course Service unenroll handler; Kafka event dispatcher. | Cassandra `user_enrolments_v2` mutation (`active:` `false`). |
-| **Q13** | Faceted Discovery & Reconciliation *(KB-15689, KAR-1351)* | Multi-select search pills (`Course`); duplicate batch cleanup jobs. | Multi-select filter pills; instant facet count updates. | ElasticSearch aggregation tuning; automated batch reconciler. | Automated cleanup scripts in Cassandra `course_batch`. |
-
-## 3. High-Level Architecture Diagram (End-to-End System Topology)
+## 2. High-Level Architecture Diagram (End-to-End System Topology)
 
 ```mermaid
 ---
@@ -94,9 +61,9 @@ flowchart TD
     LCC --> DSL
 ```
 
-## 4. End-to-End Architectural Workflows (Frontend-to-Backend)
+## 3. End-to-End Architectural Workflows (Frontend-to-Backend)
 
-### 4.1 Subsystem 1: Course Authoring, Tree Structuring & Payloads
+### 3.1 Subsystem 1: Course Authoring, Tree Structuring & Payloads
 
 ```mermaid
 flowchart TD
@@ -154,7 +121,7 @@ flowchart TD
   - **Media Payloads:** File uploads streamed via multipart form-data to `/action/content/v3/upload/{do_id}`. Enforces upper limit: .
   - **Collection Tree:** Must contain at least one Module; each Module must contain at least one consumable resource.
 
-### 4.2 Subsystem 2: Course Quality Framework (CQF) Mathematical Engine
+### 3.2 Subsystem 2: Course Quality Framework (CQF) Mathematical Engine
 
 ```mermaid
 ---
@@ -186,7 +153,7 @@ Cumulative weighted evaluation:
   - : `iGOT Intermediate`
   - : `iGOT Advanced`
 
-### 4.3 Subsystem 3: Maker-Checker Governance & SPV Live Publishing
+### 3.3 Subsystem 3: Maker-Checker Governance & SPV Live Publishing
 
 ```mermaid
 ---
@@ -217,7 +184,7 @@ flowchart TD
   - ElasticSearch indexes the document into `composite-search`.
   - Course Service initializes an open batch in Cassandra `sunbird.course_batch` (`status: 1`, `enrollmentType: "open"`).
 
-### 4.4 Subsystem 4: Learner Discovery & 1-Click Open Auto-Batching
+### 3.4 Subsystem 4: Learner Discovery & 1-Click Open Auto-Batching
 
 ```mermaid
 ---
@@ -240,7 +207,7 @@ flowchart TD
   - To eliminate enrollment race conditions, the system secures a distributed Redis lock on `lock:batch:enrol:{courseId}`.
   - Writes to Cassandra table `sunbird.user_enrolments_v2` with `active: true` and releases the lock.
 
-### 4.5 Subsystem 5: Q11 Native Interactive Video Playback Engine
+### 3.5 Subsystem 5: Q11 Native Interactive Video Playback Engine
 
 ```mermaid
 ---
@@ -291,7 +258,7 @@ flowchart TD
   ```
 - **Runtime Overlay Mechanics:** When the playhead crosses a marker timestamp, the player automatically triggers a pause. If `mandatory: true`, playback controls remain locked until the question is answered and validated server-side.
 
-### 4.6 Subsystem 6: Telemetry, Progress Streaming & Unenrollment Lifecycle
+### 3.6 Subsystem 6: Telemetry, Progress Streaming & Unenrollment Lifecycle
 
 ```mermaid
 ---
@@ -320,7 +287,7 @@ flowchart TD
     end
 ```
 
-## 5. Microservice Interaction Sequence Diagram
+## 4. Microservice Interaction Sequence Diagram
 
 ```mermaid
 sequenceDiagram
@@ -374,7 +341,7 @@ sequenceDiagram
     GW-->>U: Unenrolled Successfully
 ```
 
-## 6. Data Architecture & Storage Schema
+## 5. Data Architecture & Storage Schema
 
 ```mermaid
 ---
@@ -396,7 +363,7 @@ flowchart TD
     NT -.-> UE
 ```
 
-### 6.1 Database Engine Distribution
+### 5.1 Database Engine Distribution
 
 - **Neo4j Graph Database:** Primary store for course structural trees, module order indexes, and taxonomic linkages (FRAC Competency v5).
 - **Apache Cassandra:**
@@ -408,7 +375,7 @@ flowchart TD
 - **ElasticSearch** (`composite-search` Index): Denormalized catalogue index supporting multi-select category search pills and faceted aggregations.
 - **Cloud Object Store (MinIO / S3):** Hosts immutable media files (MP4, MP3, HTML5), Q11 interaction JSON overlays, compiled `toc.json` manifests, and verifiable credential PDFs/SVGs.
 
-## 7. API Gateway & Microservice Interface Specifications
+## 6. API Gateway & Microservice Interface Specifications
 
 | API Endpoint | HTTP Method | Consuming Surface | Owning Microservice | Core Purpose & Guard |
 |---|---|---|---|---|
@@ -422,7 +389,7 @@ flowchart TD
 | `/apis/proxies/v8/video/v1/interactions/{id}` | `GET` | Course Player Engine | Video Interaction Svc | Fetches non-destructive JSON timeline overlay schema and quiz definitions. |
 | `/apis/proxies/v8/course/v1/unenroll` | `POST` | Learner Dashboard | Sunbird Course Service | Executes self-serve unenrollment (KB-14518); updates Cassandra; emits Kafka event. |
 
-## 8. Non-Functional Architecture & System Attributes
+## 7. Non-Functional Architecture & System Attributes
 
 **NON-FUNCTIONAL ATTRIBUTES (NFRs)**
 
@@ -435,7 +402,7 @@ flowchart TD
 | Reliability | Zero duplicate active enrolments (0.00%) | Single-active-batch enforcement; distributed Redis locks on enrolment calls. |
 | Disaster Recovery | RTO <= 4 hours | Multi-region Cassandra & S3 bucket mirroring. |
 
-## 9. Comprehensive Implementation Task Breakdown
+## 8. Comprehensive Implementation Task Breakdown
 
 ```mermaid
 flowchart TD
@@ -446,7 +413,7 @@ flowchart TD
     W1 --> W2 --> W3 --> W4
 ```
 
-## 10. Master Traceability Matrix
+## 9. Master Traceability Matrix
 
 | Requirement / Architecture Component | Primary Jira Reference | Parent Initiative / Epic | Primary System Entity | Implementation Status |
 |---|---|---|---|---|
@@ -462,7 +429,7 @@ flowchart TD
 | **Self-Serve Unenrollment Engine** | KB-14518, KB-14520 | KB-14109 | Cassandra / Kafka | **Fully Implemented** |
 | **Re-enrollment Progress Recovery** | KB-14523 | KB-14109 | Cassandra Progress | **Fully Implemented** |
 
-## 11. Conclusion
+## 10. Conclusion
 
 This High-Level Design (HLD) document defines the architectural, structural, and operational baseline for the **Course – General Platform Course Creation & Management** feature across its evolutionary lifecycle from **Q2 through Q13**.
 
@@ -471,3 +438,43 @@ By standardizing validation schemas (10–70 character titles, assets), enforcin
 1. **High Pedagogical Quality:** Mathematically governed, audit-logged standards before courses are published.
 2. **Frictionless Learner Experience:** 1-click open auto-enrollment, responsive cross-platform video consumption, and sub-second progress persistence.
 3. **Enterprise Resilience:** Deterministic state machine transitions, zero duplicate active batch records, and scalable, decoupled microservice performance across millions of civil servants.
+
+## Release history
+
+<details>
+<summary>Quarter-by-quarter evolution of this feature (for reference; Q-numbers are Karmayogi Bharat delivery quarters)</summary>
+
+### Feature Evolution Matrix (Quarter 2 to Quarter 13)
+
+The architecture of General Platform Courses progressed across 12 product quarters from a monolithic Sunbird wrapper to an enterprise-grade learning system.
+
+```mermaid
+---
+title: GENERAL COURSE EVOLUTIONARY MILESTONES (Q2 - Q13)
+---
+flowchart TD
+    A["Q2-Q3: Monolithic Foundation<br/>- Manual batch creation<br/>- Monolithic SCORM uploads<br/>- Cassandra basic progress"]
+    B["Q4-Q5: Governance Intro<br/>- Static pre-publish checklist<br/>- Rejection remarking<br/>- FRAC Competency v3 tagging"]
+    C["Q6: Portal Revamp & Dynamic CQF<br/>- Angular 14+ 3-step wizard<br/>- Configurable CQF (KB-6407)<br/>- 10-70 char validation, #lt;= 400MB"]
+    D["Q7-Q8: Automated Open Batch<br/>- Auto-batching (autoBatch)<br/>- FRAC Competency v5 hierarchy<br/>- Redis concurrency locking"]
+    E["Q9-Q10: AI & Modular CQF<br/>- AI metadata rewriting (POC)<br/>- Decoupled micro-unit CQF<br/>- Whisper audio transcription"]
+    F["Q11-Q13: Active Video & Lifecycle<br/>- Q11 native timeline overlays<br/>- Self-serve unenrollment (KB-14518)<br/>- Multi-select search pills (Q13)"]
+    A --> D
+    B --> E
+    C --> F
+```
+
+#### Detailed Quarterly Analysis
+
+| Quarter Epoch | Focus Area & Key Epics | Functional Evolution | Frontend Client Architecture | Backend Microservices Architecture | Persistence & Streaming Layer |
+|---|---|---|---|---|---|
+| **Q2 – Q3** | Foundational Batches *(KB-1950, KB-1936)* | Manual batch creation; basic course player; SCORM zip packaging. | Monolithic Angular templates; basic video iframe wrappers. | Sunbird Content Service v1; manual batch management endpoints. | Cassandra `user_content_consumption`; Neo4j graph nodes. |
+| **Q4 – Q5** | Static Governance *(KB-**3756, KB-4660)* | Pre-publishing checklist; Reviewer rejection remarks; FRAC v3 tagging. | Basic review console; static checklist checkboxes. | Content Service validation checks; early ElasticSearch sync. | PostgreSQL audit logs; ElasticSearch `composite-search` v1. |
+| **Q6** | Content Portal Revamp *(KB-6276, KB-6407, KB-6847, KB-7066)* | 3-step authoring wizard; Configurable CQF scoring; strict validation regex. | Angular 14+ modular architecture; reactive CQF questionnaire UI. | CQF microservice deployed; mathematical score aggregator (). | Cassandra `sunbird_cqf.questionset` & `assessments` tables. |
+| **Q7 – Q8** | Auto-Batching Engine *(KB-8065, KB-8066, KBE-582)* | Automated open batching; race condition elimination; FRAC v5 taxonomy. | 1-click "Enrol Now" button; hierarchical competency picker. | Background open batch creator; distributed Redis concurrency locks. | Cassandra `course_batch` auto-generation; Redis lock registry. |
+| **Q9 – Q10** | AI Assist & Modular CQF *(KB-8909, KB-9851, KB-11977)* | AI outline generator POC; decoupled CQF for standalone micro-units. | AI metadata prompt helper; modular tabbed CQF rubric views. | Python LLM orchestration pipeline; decoupled QuestionSet evaluator. | Vector embeddings in pgvector; Cassandra CQF modular schema. |
+| **Q11** | Native Video Interactivity *(Q11 BRD - TPT/499974191)* | Non-destructive video timeline overlays; formative in-video quizzes. | Timeline marker editor in CBP; HTML5 responsive video overlay layer. | Video Interaction Service (`/video/v1/interactions`); quiz evaluator. | S3 JSON timeline manifests; telemetry assessment events. |
+| **Q12** | Full Lifecycle Autonomy *(KB-14109, KB-14518, KB-**14520, KB-14523)* | Self-serve unenrollment; re-enrollment with historical progress recovery. | Unenrollment confirmation modal; progress warning indicators. | Sunbird Course Service unenroll handler; Kafka event dispatcher. | Cassandra `user_enrolments_v2` mutation (`active:` `false`). |
+| **Q13** | Faceted Discovery & Reconciliation *(KB-15689, KAR-1351)* | Multi-select search pills (`Course`); duplicate batch cleanup jobs. | Multi-select filter pills; instant facet count updates. | ElasticSearch aggregation tuning; automated batch reconciler. | Automated cleanup scripts in Cassandra `course_batch`. |
+
+</details>

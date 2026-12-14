@@ -107,7 +107,19 @@ flowchart LR
 | **UC-BP-24** | **Redis Active Count Cache Eviction** | Platform SRE | Discrepancy detected in active cohort counts. | 1. Database discrepancy identified in `wf_status` vs Redis key. 2. SRE issues eviction command on `bp_active_count_{batchId}`. 3. Next read recomputes count from DB and repopulates cache. | Cache integrity restored; prevents incorrect cohort capacity rejections. |
 | **UC-BP-25** | **Recover Failed Report Jobs (DLQ)** | Platform SRE | Analytical export stalled in `PROCESSING` state. | 1. SRE audits Kafka Dead-Letter Queue (DLQ). 2. Resolves transient timeout or database lock issue. 3. Replays message to topic `bp-report`. | Stalled report job completes; Cassandra status updated to `COMPLETED`. |
 
-## 5. Quarter-Wise Evolution Matrix of Use Cases
+## 5. Cross-Cutting Engineering Guardrails
+
+1. **Authentication & Authorization:** Kong Gateway validates Keycloak JWT tokens on all requests. Roles (`BP_CONTENT_CREATOR`, `BP_PROGRAM_COORDINATOR`, `BP_PROGRAM_TRAINER`, `LEARNER`) are enforced per route.
+2. **Search Clamping:** Catalog queries enforce to prevent cluster memory exhaustion.
+3. **Storage Governance:** Assignment answer uploads are capped at single files (, PDF/DOCX) streamed directly to GCS via proxy.
+4. **Primary Key Isolation:** Cassandra reporting tables use compound keys `(orgid, courseid, batchid, reportrequester, contexttype)` to eliminate row overwrites in multi-context environments.
+
+## Release history
+
+<details>
+<summary>Quarter-by-quarter evolution of this feature (for reference; Q-numbers are Karmayogi Bharat delivery quarters)</summary>
+
+### Quarter-Wise Evolution Matrix of Use Cases
 
 | Release Band | Creation & Batch Capabilities | Enrollment & Governance Capabilities | Consumption & Delivery Capabilities | Analytics & Operations Capabilities |
 |---|---|---|---|---|
@@ -117,9 +129,4 @@ flowchart LR
 | **Q10–Q11** | Cross-MDO instructor setup | `UC-BP-08` (Mobile / QR code attendance paths) | Mobile TOC parity, GCS asset streaming | Cassandra read query optimization |
 | **Q12–Q13** | `UC-BP-04`, `UC-BP-05`, `UC-BP-06` (Same-day batching, cloning) | `UC-BP-11`, `UC-BP-12` (Re-enrollment, Redis capacity) | `UC-BP-19` (Decoupled pre-assessments, certificate sync) | `UC-BP-20`, `UC-BP-21`, `UC-BP-22` (Asynchronous V2 reporting) |
 
-## 6. Cross-Cutting Engineering Guardrails
-
-1. **Authentication & Authorization:** Kong Gateway validates Keycloak JWT tokens on all requests. Roles (`BP_CONTENT_CREATOR`, `BP_PROGRAM_COORDINATOR`, `BP_PROGRAM_TRAINER`, `LEARNER`) are enforced per route.
-2. **Search Clamping:** Catalog queries enforce to prevent cluster memory exhaustion.
-3. **Storage Governance:** Assignment answer uploads are capped at single files (, PDF/DOCX) streamed directly to GCS via proxy.
-4. **Primary Key Isolation:** Cassandra reporting tables use compound keys `(orgid, courseid, batchid, reportrequester, contexttype)` to eliminate row overwrites in multi-context environments.
+</details>

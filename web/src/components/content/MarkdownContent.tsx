@@ -1,4 +1,5 @@
-import { Fragment, useEffect, useMemo, useState } from 'react';
+import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { marked, type Tokens, type TokensList } from 'marked';
 import { loadMarkdown } from '../../lib/docs';
 import { rewriteDocHtml } from '../../lib/docHtml';
@@ -44,6 +45,24 @@ export function MarkdownContent({ path }: { path: string }) {
   }, [path]);
 
   const segments = useMemo(() => (md === null ? [] : toSegments(md, path)), [md, path]);
+  /* a search result opens the document at a section (?s=<heading id>) or a glossary row (?t=<term>) */
+  const [params] = useSearchParams();
+  const target = params.get('s'), term = params.get('t');
+  const root = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (!segments.length || (!target && !term)) return;
+    const el = target
+      ? document.getElementById(target)
+      : [...(root.current?.querySelectorAll('td:first-child strong') ?? [])].find((s) => s.textContent?.trim() === term)?.closest('tr') ?? null;
+    if (!el) return;
+    /* wait a frame so the content is laid out, and again later in case diagrams above it grew */
+    const go = () => el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    requestAnimationFrame(go);
+    const t2 = setTimeout(go, 700);
+    el.classList.add('search-hit');
+    const t3 = setTimeout(() => el.classList.remove('search-hit'), 2600);
+    return () => { clearTimeout(t2); clearTimeout(t3); };
+  }, [segments, target, term]);
   /* clicking a documentation image opens it full screen; an in-page link scrolls to its heading
      (the hash holds the route, so the browser can't follow "#heading" itself) */
   const [zoom, setZoom] = useState<{ src: string; alt: string } | null>(null);
@@ -61,7 +80,7 @@ export function MarkdownContent({ path }: { path: string }) {
   if (error) return <div className="md-missing">{error}</div>;
   if (md === null) return <div className="content-loading" aria-busy="true">Loading…</div>;
   return (
-    <article className="mdwrap" onClick={onClick}>
+    <article className="mdwrap" onClick={onClick} ref={root}>
       {segments.map((s, i) => (
         <Fragment key={i}>
           {s.kind === 'html' ? <div className="md-seg" dangerouslySetInnerHTML={{ __html: s.html }} /> : <MermaidDiagram source={s.source} />}

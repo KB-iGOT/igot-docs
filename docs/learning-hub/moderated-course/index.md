@@ -126,20 +126,7 @@ flowchart TD
     KB14807 --> KB15266
 ```
 
-## 8. Q2–Q14 Feature Evolution
-
-| Release / Quarter | Jira Reference | Feature / Capability | Business Requirement | Functional & Technical Change | Journey Impact | Status |
-|---|---|---|---|---|---|---|
-| **Q2 (Sprint 8 / Nov 2023)** | [KB-337: Q2 \| Moderated Courses \| Verified Karmayogi vs All Users access to Moderated Courses.](https://karmayogibharat.atlassian.net/browse/KB-337) (Prod Deployed), [KB-338: Q2 \| Moderated Courses \| Moderated courses should be visible to learners who have verified karmayogi of the respective MDOs](https://karmayogibharat.atlassian.net/browse/KB-338) (Prod Deployed), [KB-743: Q2 \| Moderated Courses \| Content creator to choose to show the moderated course to only Verified Karmayogi users.](https://karmayogibharat.atlassian.net/browse/KB-743) (Internal Review) | Verified Karmayogi Gating | Stop self-registered users from viewing MDO-specific moderated courses. | Creator toggles "Only Verified Karmayogi" (default true). Metadata stores `secureSettings.isVerifiedKarmayogi`. | Unverified users blocked from discovery & enrollment. | Prod Deployed |
-| **Q2 (Dec 2023)** | [KB-355: Q2 \| CBP Publishing \| SPV shall have the sole authority to publish the CBP on iGOT except in the case when the CBP is a Moderated Course.](https://karmayogibharat.atlassian.net/browse/KB-355) (Prod Deployed), [KB-255: CBP Publishing \| Gating \| SPV shall have the final authority of CBP Publishing.](https://karmayogibharat.atlassian.net/browse/KB-255) (Added to Initiative) | Decentralized Publishing Authority | Eliminate SPV review delay for departmental training. | Moderated courses bypass SPV Publisher; published directly by MDO Content Publisher. | Direct MDO publish-to-live workflow. | Prod Deployed |
-| **Q2 (Dec 2023)** | [KB-920: FE - Learner portal: Allow use to request for Karmayogi badge from the profile page and test the approval flow](https://karmayogibharat.atlassian.net/browse/KB-920) (Done), [KB-922: BE - CB-Ext changes w.r.t. extPatch API](https://karmayogibharat.atlassian.net/browse/KB-922) (Done), [KB-926: FE - MDO portal add necessary changes to list the verify karmayogi badge and test the flow](https://karmayogibharat.atlassian.net/browse/KB-926) (Done) | Profile Verification Workflow | Legitimate civil servants must request MDO verification. | Learner requests badge via profile; `extPatch` triggers Workflow Service request to MDO Portal. | User gains badge post-MDO Admin sign-off. | Prod Deployed |
-| **Q3 (Jan–Feb 2024)** | [KB-2219: DEV \| BE \| Update the course MetaData for CourseCategory](https://karmayogibharat.atlassian.net/browse/KB-2219) (Done), [KB-1950: Q3 \| Content Portal Redesign \| Learner consumption for all types of content](https://karmayogibharat.atlassian.net/browse/KB-1950) (Prod Deployed) | Content Taxonomy Extension | Support programs and assessments under identical moderation models. | Added `Moderated Program`, `Moderated Assessment` to `cb-ext-schema` and search filters. | Departmental curated journeys restricted end-to-end. | Prod Deployed |
-| **Q3 (Feb 2024)** | [KB-2559: KB-1394 \| Learner is able to view share icon for Moderated course](https://karmayogibharat.atlassian.net/browse/KB-2559) (Done), [KB-3002: Mobile > Content sharing> Share icon should not be shown for Moderated content and Invite only program.](https://karmayogibharat.atlassian.net/browse/KB-3002) (Done) | Anti-Leak Sharing Suppression | Prevent link forwarding of moderated courses to unauthorized personnel. | Share action icon conditionally hidden across Web Portal, M-Web, Android, and iOS TOC views. | Learners cannot generate or copy deep-links. | Prod Deployed |
-| **Q12 (June 2026)** | [KB-14236: Unable to find Moderated Courses / Unable to enroll in the course / Unable to find the course/ Unable to search external course/event](https://karmayogibharat.atlassian.net/browse/KB-14236) (Prod Deployed), [KB-13958: Q12 \| Deterministic ITSM Chatbot](https://karmayogibharat.atlassian.net/browse/KB-13958) (Prod Deployed) | Deterministic ITSM Resolution | Prevent support ticket surges when learners cannot find restricted courses. | Chatbot invokes Composite Search + Access Settings Read API + User Read API to evaluate eligibility. | Ineligible users receive immediate referral to nodal MDO/YP. | Prod Deployed |
-| **Q12 (Sprint 39)** | [KB-14518: Q12 \| Unenrollment from Courses \| Web Portal](https://karmayogibharat.atlassian.net/browse/KB-14518) (Prod Deployed), Confluence Spec | Moderated Course Unenrollment | Allow learners to unenroll from accidental or obsolete moderated enrollments. | Enabled `course_unenroll_allowed_primary_category=Course,Moderated Course`. Recorded in `enrollment_history_by_action`. | Clean unenrollment with audit trails. | Prod Deployed |
-| **Q13/Q14 (Aug 2026)** | [KB-15266: Moderated Content - Enhancements in SecureSettings.organisation when selecting all organisation](https://karmayogibharat.atlassian.net/browse/KB-15266) (Open), [KB-14807: Tech Debt](https://karmayogibharat.atlassian.net/browse/KB-14807) (Open) | Wildcard Org Payload Optimization | Prevent metadata payload bloat when creator selects all organizations. | `secureSettings.organisation` supports `["*"]`; backend ES search matches all valid orgs. | Substantially reduces metadata size in Elasticsearch/Cassandra. | Open / In Dev |
-
-## 9. Feature Capability Matrix
+## 8. Feature Capability Matrix
 
 | Capability Dimension | Standard Course | Moderated Course (All) | Moderated (Verified) |
 |---|---|---|---|
@@ -152,7 +139,7 @@ flowchart TD
 | Unenrollment & Re-enrollment | Supported (Q12) | Supported (Q12) | Supported (Q12) |
 | Chatbot Assistance Resolution | Direct Link | Eligibility Evaluated | Dual-gated Check |
 
-## 10. Business Lifecycle – Creation to Consumption
+## 9. Business Lifecycle – Creation to Consumption
 
 ```mermaid
 ---
@@ -183,7 +170,7 @@ flowchart TD
     R1 --> R2 --> R3
 ```
 
-## 11. User Roles and Portal Responsibilities
+## 10. User Roles and Portal Responsibilities
 
 ### RACI Matrix
 
@@ -204,7 +191,7 @@ flowchart TD
 | Consume Course Content in Player | I | I | I | I | **R** | **A (Evaluates)** |
 | Unenroll from Moderated Course (Q12) | I | I | I | I | **R** | **A (Audits)** |
 
-## 12. Course Configuration and Restriction Management
+## 11. Course Configuration and Restriction Management
 
 When a creator creates or updates a Moderated Course in the Content Portal, the system generates and persists specific metadata attributes in the content definition node (Elasticsearch & Neo4j / Cassandra graph store):
 
@@ -243,7 +230,7 @@ When a creator creates or updates a Moderated Course in the Content Portal, the 
 - `secureSettings.organisation`: Array of target MDO org IDs. Post-[KB-15266: Moderated Content - Enhancements in SecureSettings.organisation when selecting all organisation](https://karmayogibharat.atlassian.net/browse/KB-15266) (Open), when "Select All" is checked, this contains `["*"]` to compress document index size.
 - `secureSettings.isVerifiedKarmayogi`: String (`"Yes"` or `"No"`). `"Yes"` enforces that the user must possess an approved verified profile badge.
 
-## 13. User Identity and Eligibility Management
+## 12. User Identity and Eligibility Management
 
 ### The Verified Karmayogi Workflow ([KB-338: Q2 | Moderated Courses | Moderated courses should be visible to learners who have verified karmayogi of the respective MDOs](https://karmayogibharat.atlassian.net/browse/KB-338) (Prod Deployed), [KB-920: FE - Learner portal: Allow use to request for Karmayogi badge from the profile page and test the approval flow](https://karmayogibharat.atlassian.net/browse/KB-920) (Done), [KB-922: BE - CB-Ext changes w.r.t. extPatch API](https://karmayogibharat.atlassian.net/browse/KB-922) (Done), [KB-926: FE - MDO portal add necessary changes to list the verify karmayogi badge and test the flow](https://karmayogibharat.atlassian.net/browse/KB-926) (Done))
 
@@ -253,7 +240,7 @@ When a creator creates or updates a Moderated Course in the Content Portal, the 
 4. **MDO Portal Review** ([KB-1637: Q2 | Ad-Hoc Requests | User Profile | User Profile page, once mandatory fields are filled, Verified Karmayogi checkbox shall be selected automatically.](https://karmayogibharat.atlassian.net/browse/KB-1637) (Done)): The MDO Admin reviews the applicant details with prompt: *"Do you want to recognize this user as a Verified Karmayogi?"*.
 5. **Approval State:** Upon admin approval, the user's profile is updated, `isVerifiedKarmayogi: true` is persisted in the PostgreSQL / Cassandra user record ([KB-1873: Q3 | Ad-Hoc Requests | Data Warehouse, Operational Reports & Exhausts | Addition of Verified Karmayogi field in User Table.](https://karmayogibharat.atlassian.net/browse/KB-1873) (Prod Deployed)), and the profile checkbox is disabled to prevent re-triggering ([KB- 927: The Verified karmayogi Badge checkbox should be disabled post User gets the badge. Done](https://karmayogibharat.atlassian.net/browse/KB-927)).
 
-## 14. Restricted Course Discovery
+## 13. Restricted Course Discovery
 
 Course discovery is handled by the Search Service proxying Elasticsearch (`POST /apis/proxies/v8/sunbirdigot/v4/search`).
 
@@ -275,7 +262,7 @@ flowchart TD
 - **Accessibility:** Whether an un-enrolled learner who pastes a direct URL can view the Table of Contents (TOC) metadata and curriculum outline.
 - **Enrolment Eligibility:** Whether the backend `sunbird-course-service` permits batch association when clicking the **"Enroll"** button.
 
-## 15. Course Enrolment
+## 14. Course Enrolment
 
 ### Enrolment Sequence & Validation Flow
 
@@ -295,7 +282,7 @@ When a learner clicks **"Enroll"** on a Moderated Course TOC:
 4. If criteria fail:
   - Rejects with `HTTP 400 Bad Request` or `HTTP 403 Forbidden` (`USER_NOT_ELIGIBLE_FOR_MODERATED_COURSE`).
 
-## 16. Course Consumption and Completion
+## 15. Course Consumption and Completion
 
 ### Consumption Flow
 
@@ -312,7 +299,7 @@ When a learner clicks **"Enroll"** on a Moderated Course TOC:
   - When all leaf nodes achieve completion (`progress == 100`), Flink triggers completion events.
   - If `credentials.enabled == "Yes"`, `cb-notification-service` and certificate-generation service issue an encrypted verifiable digital certificate.
 
-## 17. Business Rules and Eligibility Logic
+## 16. Business Rules and Eligibility Logic
 
 ### Business Rules Catalogue
 
@@ -342,7 +329,7 @@ When a learner clicks **"Enroll"** on a Moderated Course TOC:
 | **8** | WILDCARD (`*`) | YES | YES | **YES** | **YES** | **YES** |
 | **9** | WILDCARD (`*`) | NO | YES | **NO** | **NO** | **NO** |
 
-## 18. System Architecture and Microservice Interconnections
+## 17. System Architecture and Microservice Interconnections
 
 The Moderated Course ecosystem spans the Content Creation Portal, Learner Web/Mobile Portals, MDO Admin Portal, and core backend microservices:
 
@@ -373,7 +360,7 @@ flowchart TD
     WF --> PG
 ```
 
-## 19. API Catalogue
+## 18. API Catalogue
 
 | API Name | Method | Endpoint | Caller | Provider | Request Key Payload | Response Key Fields | Auth / Access Control | Jira Ref |
 |---|---|---|---|---|---|---|---|---|
@@ -386,7 +373,7 @@ flowchart TD
 | **Course Unenrol API** | `POST` | `/apis/proxies/v8/course/v1/unenrol` | Learner Portal | `sunbird-course-svc` | `request: { courseId, batchId, userId }` | `responseCode: "OK", result: { status: "UNENROLLED" }` | Enrolled learner only | [KB-14518: Q12 \| Unenrollment from Courses \| Web Portal](https://karmayogibharat.atlassian.net/browse/KB-14518) (Prod Deployed) |
 | **Content Hierarchy Read** | `GET` | `/apis/proxies/v8/action/content/v3/hierarchy/{id}` | Content Player | Content Service | None (Path param `id`) | `result.content: { children, leafNodes, mimeType }` | Enrolled learner / Verified token | [KB-1582: Q3 \| User Experience \| Learner Journey \| ToC [Desktop ]](https://karmayogibharat.atlassian.net/browse/KB-1582) (Prod Deployed) |
 
-## 20. Data Model and ER Diagram
+## 19. Data Model and ER Diagram
 
 ```mermaid
 flowchart TD
@@ -403,7 +390,7 @@ flowchart TD
     UE ---|"1 *"| EH
 ```
 
-## 21. Access Control and Security Analysis
+## 20. Access Control and Security Analysis
 
 ### Comprehensive Security Evaluation
 
@@ -423,7 +410,7 @@ flowchart TD
   - *Threat:* User modifies DOM or sends manual `PATCH` payload with `isVerifiedKarmayogi: true`.
   - *Mitigation:* Explicitly secured under [KB-922: BE - CB-Ext changes w.r.t. extPatch API](https://karmayogibharat.atlassian.net/browse/KB-922) (Done). The backend strips unauthorized fields during `extPatch` and forces an asynchronous state transition requiring MDO Admin cryptographic session sign-off.
 
-## 22. End-to-End User Journeys
+## 21. End-to-End User Journeys
 
 ### Journey A: Eligible MDO Verified Learner
 
@@ -496,7 +483,7 @@ flowchart TD
     C5 --> C5a
 ```
 
-## 23. Error Handling and Exception Scenarios
+## 22. Error Handling and Exception Scenarios
 
 | Error Scenario | HTTP Status Code | User Experience / Fallback Action |
 |---|---|---|
@@ -508,7 +495,7 @@ flowchart TD
 | Flink telemetry pipeline backlog | 200 OK (Queued) | Progress updates lazily upon queue drain |
 | Unenrollment on completed course | 400 Bad Request | Toast: "Completed courses cannot be unenrolled" |
 
-## 24. QA and Testing Coverage
+## 23. QA and Testing Coverage
 
 | Test ID | Scenario | Preconditions | Expected Result | Evidence / QA |
 |---|---|---|---|---|
@@ -521,7 +508,7 @@ flowchart TD
 | TC-MC-07 | Unenrollment from Moderated Crs | User actively enrolled | Unenrolled; Cassandra action logged | Sprint 39 Deploy |
 | TC-MC-08 | Wildcard Org Selection Search | Course secureSettings = "\*" | Discoverable by all valid orgs | KB-15266 Test |
 
-## 25. Analytics and Reporting
+## 24. Analytics and Reporting
 
 1. **Departmental Consumption Reports:**
   - Tracked via Cassandra and mirrored to Postgres reporting schemas ([KB-1873: Q3 | Ad-Hoc Requests | Data Warehouse, Operational Reports & Exhausts | Addition of Verified Karmayogi field in User Table.](https://karmayogibharat.atlassian.net/browse/KB-1873) (Prod Deployed)).
@@ -531,7 +518,7 @@ flowchart TD
   - ITSM Chatbot records inquiries where users request access to restricted courses ([KB-14236: Unable to find Moderated Courses / Unable to enroll in the course / Unable to find the course/ Unable to search external course/event](https://karmayogibharat.atlassian.net/browse/KB-14236) (Prod Deployed)).
   - Summarized by Ministry/State to identify cadres requiring profile verification campaigns or bulk MDO onboarding.
 
-## 26. Requirements vs. Implementation Gap Analysis
+## 25. Requirements vs. Implementation Gap Analysis
 
 | S.N | Documented Requirement | Jira Reference | Observed Implementation | Identified Gap / Debt | Severity / Impact |
 |---|---|---|---|---|---|
@@ -540,7 +527,7 @@ flowchart TD
 | 3 | Instant Revocation on Transfer | Architecture Spec | User transfer updates org but active session persists | Active video buffer runs until next API refresh | Low (Secured on next API call) |
 | 4 | Dynamic Multi-Batch Selection for Moderated Programs | KB-1950 | Auto-batch creates 1 batch per MDO | Multi-batch moderated not fully exposed in CBP UI | Low (Single open batch adequate) |
 
-## 27. Dependencies and Integrations
+## 26. Dependencies and Integrations
 
 - **Keycloak / IAM Identity Layer:** Generates secure JWT containing user GUID, `rootOrgId`, and user roles.
 - **Sunbird Knowledge Platform / Content Service:** Stores content metadata in Neo4j and Elasticsearch (`kp_content_alias`).
@@ -549,12 +536,12 @@ flowchart TD
 - **Apache Kafka & Flink Streaming Engine:** Ingests raw telemetry events and maintains cumulative tracking.
 - **ITSM Chatbot / Zoho Support Integration:** Deterministic resolution bot verifying real-time access settings for customer assistance.
 
-## 28. Known Limitations and Technical Debt
+## 27. Known Limitations and Technical Debt
 
 - **Legacy Metadata Bloat** ([KB-15266: Moderated Content - Enhancements in SecureSettings.organisation when selecting all organisation](https://karmayogibharat.atlassian.net/browse/KB-15266) (Open)): Moderated courses created prior to Q13 that chose "All Organizations" stored every organization ID explicitly in the document array, expanding document size in Elasticsearch. Migration scripts are required to backport wildcard `*`.
 - **Single Batch Paradigm:** Moderated courses rely on a single auto-generated open batch per MDO. Advanced batch scheduling (e.g., recurring seasonal departmental cohorts) requires manual batch orchestration.
 
-## 29. Risks and Recommendations
+## 28. Risks and Recommendations
 
 ### Risks
 
@@ -566,22 +553,22 @@ flowchart TD
 - **Automated MDO Reminders:** Implement weekly email digests to MDO Admins summarizing pending profile verification queues.
 - **Enhanced Ineligible Explanations:** When an authenticated learner navigates to a direct Moderated Course URL, replace generic error messages with an explicit message: *"This course is restricted to verified officials of [Ministry Name]. Click here to request profile verification or contact your Nodal Officer."*
 
-## 30. Future Enhancement Opportunities
+## 29. Future Enhancement Opportunities
 
 - **Hierarchy-Aware Inherited Moderation:** Automatically extend access down administrative tiers (e.g., granting access to Ministry of Finance automatically cascades access to subordinate departments like CBDT and CBIC unless explicitly restricted).
 - **Automated Verification via HRMS / Single Sign-On:** Integrate with departmental HRMS / NIC email verification to automatically grant "Verified Karmayogi" status during self-registration, bypassing manual MDO Admin review.
 - **Time-Bound Moderation Expiry:** Allow content creators to set a moderation window (e.g., restricted to Ministry for 30 days, then automatically published to the entire platform).
 
-## 31. Conclusion
+## 30. Conclusion
 
 The **Moderated Course** capability represents a cornerstone of enterprise governance on the iGOT Karmayogi Platform. By uniting MDO organizational boundaries with verified profile vetting, the platform successfully balances open lifelong learning with departmental sovereignty, data privacy, and operational velocity. The evolution from Q2 through Q14 demonstrates a mature, production-hardened microservice architecture that strictly enforces access control across discovery, enrollment, and consumption while eliminating publishing bottlenecks.
 
-## 32. Open Questions and Pending Validations
+## 31. Open Questions and Pending Validations
 
 1. **Wildcard Migration Timeline** ([KB-15266: Moderated Content - Enhancements in SecureSettings.organisation when selecting all organisation](https://karmayogibharat.atlassian.net/browse/KB-15266) (Open)): Confirmation from DevOps/Database teams on when existing pre-Q13 moderated courses will have their `secureSettings.organisation` arrays migrated to wildcard `*`.
 2. **HRMS Automated Attestation:** Alignment with the User Profile POD regarding whether direct integration with Government HRMS / SPARROW will supersede the manual MDO Admin approval flow for Verified Karmayogi badges in future quarters.
 
-## 33. Complete Traceability Matrix
+## 32. Complete Traceability Matrix
 
 | Req ID | Requirement Description | Jira Reference | User Story/Task | API Endpoint | Code / Repo / Configuration | Implementation State |
 |---|---|---|---|---|---|---|
@@ -595,7 +582,7 @@ The **Moderated Course** capability represents a cornerstone of enterprise gover
 | REQ-MC-008 | Chatbot Eligibility Resolution | KB-14236 | KB-14236 | /access/read/{id} | deterministic-chatbot-engine | Confirmed - Prod |
 | REQ-MC-009 | Wildcard Org Optimization | KB-15266 | KB-15266 | /content/v1/update | secureSettings.organisation=* | Open / In Dev |
 
-## 34. Visual Architecture and Process Diagrams (D1–D14)
+## 33. Visual Architecture and Process Diagrams (D1–D14)
 
 ### D1: Moderated Course Business Context
 
@@ -827,3 +814,23 @@ flowchart TD
     H -->|"NO"| I["Access DENIED<br/>(Request Badge)"]
     H -->|"YES"| J["Access GRANTED<br/>(Verified MDO)"]
 ```
+
+## Release history
+
+<details>
+<summary>Quarter-by-quarter evolution of this feature (for reference; Q-numbers are Karmayogi Bharat delivery quarters)</summary>
+
+### Q2–Q14 Feature Evolution
+
+| Release / Quarter | Jira Reference | Feature / Capability | Business Requirement | Functional & Technical Change | Journey Impact | Status |
+|---|---|---|---|---|---|---|
+| **Q2 (Sprint 8 / Nov 2023)** | [KB-337: Q2 \| Moderated Courses \| Verified Karmayogi vs All Users access to Moderated Courses.](https://karmayogibharat.atlassian.net/browse/KB-337) (Prod Deployed), [KB-338: Q2 \| Moderated Courses \| Moderated courses should be visible to learners who have verified karmayogi of the respective MDOs](https://karmayogibharat.atlassian.net/browse/KB-338) (Prod Deployed), [KB-743: Q2 \| Moderated Courses \| Content creator to choose to show the moderated course to only Verified Karmayogi users.](https://karmayogibharat.atlassian.net/browse/KB-743) (Internal Review) | Verified Karmayogi Gating | Stop self-registered users from viewing MDO-specific moderated courses. | Creator toggles "Only Verified Karmayogi" (default true). Metadata stores `secureSettings.isVerifiedKarmayogi`. | Unverified users blocked from discovery & enrollment. | Prod Deployed |
+| **Q2 (Dec 2023)** | [KB-355: Q2 \| CBP Publishing \| SPV shall have the sole authority to publish the CBP on iGOT except in the case when the CBP is a Moderated Course.](https://karmayogibharat.atlassian.net/browse/KB-355) (Prod Deployed), [KB-255: CBP Publishing \| Gating \| SPV shall have the final authority of CBP Publishing.](https://karmayogibharat.atlassian.net/browse/KB-255) (Added to Initiative) | Decentralized Publishing Authority | Eliminate SPV review delay for departmental training. | Moderated courses bypass SPV Publisher; published directly by MDO Content Publisher. | Direct MDO publish-to-live workflow. | Prod Deployed |
+| **Q2 (Dec 2023)** | [KB-920: FE - Learner portal: Allow use to request for Karmayogi badge from the profile page and test the approval flow](https://karmayogibharat.atlassian.net/browse/KB-920) (Done), [KB-922: BE - CB-Ext changes w.r.t. extPatch API](https://karmayogibharat.atlassian.net/browse/KB-922) (Done), [KB-926: FE - MDO portal add necessary changes to list the verify karmayogi badge and test the flow](https://karmayogibharat.atlassian.net/browse/KB-926) (Done) | Profile Verification Workflow | Legitimate civil servants must request MDO verification. | Learner requests badge via profile; `extPatch` triggers Workflow Service request to MDO Portal. | User gains badge post-MDO Admin sign-off. | Prod Deployed |
+| **Q3 (Jan–Feb 2024)** | [KB-2219: DEV \| BE \| Update the course MetaData for CourseCategory](https://karmayogibharat.atlassian.net/browse/KB-2219) (Done), [KB-1950: Q3 \| Content Portal Redesign \| Learner consumption for all types of content](https://karmayogibharat.atlassian.net/browse/KB-1950) (Prod Deployed) | Content Taxonomy Extension | Support programs and assessments under identical moderation models. | Added `Moderated Program`, `Moderated Assessment` to `cb-ext-schema` and search filters. | Departmental curated journeys restricted end-to-end. | Prod Deployed |
+| **Q3 (Feb 2024)** | [KB-2559: KB-1394 \| Learner is able to view share icon for Moderated course](https://karmayogibharat.atlassian.net/browse/KB-2559) (Done), [KB-3002: Mobile > Content sharing> Share icon should not be shown for Moderated content and Invite only program.](https://karmayogibharat.atlassian.net/browse/KB-3002) (Done) | Anti-Leak Sharing Suppression | Prevent link forwarding of moderated courses to unauthorized personnel. | Share action icon conditionally hidden across Web Portal, M-Web, Android, and iOS TOC views. | Learners cannot generate or copy deep-links. | Prod Deployed |
+| **Q12 (June 2026)** | [KB-14236: Unable to find Moderated Courses / Unable to enroll in the course / Unable to find the course/ Unable to search external course/event](https://karmayogibharat.atlassian.net/browse/KB-14236) (Prod Deployed), [KB-13958: Q12 \| Deterministic ITSM Chatbot](https://karmayogibharat.atlassian.net/browse/KB-13958) (Prod Deployed) | Deterministic ITSM Resolution | Prevent support ticket surges when learners cannot find restricted courses. | Chatbot invokes Composite Search + Access Settings Read API + User Read API to evaluate eligibility. | Ineligible users receive immediate referral to nodal MDO/YP. | Prod Deployed |
+| **Q12 (Sprint 39)** | [KB-14518: Q12 \| Unenrollment from Courses \| Web Portal](https://karmayogibharat.atlassian.net/browse/KB-14518) (Prod Deployed), Confluence Spec | Moderated Course Unenrollment | Allow learners to unenroll from accidental or obsolete moderated enrollments. | Enabled `course_unenroll_allowed_primary_category=Course,Moderated Course`. Recorded in `enrollment_history_by_action`. | Clean unenrollment with audit trails. | Prod Deployed |
+| **Q13/Q14 (Aug 2026)** | [KB-15266: Moderated Content - Enhancements in SecureSettings.organisation when selecting all organisation](https://karmayogibharat.atlassian.net/browse/KB-15266) (Open), [KB-14807: Tech Debt](https://karmayogibharat.atlassian.net/browse/KB-14807) (Open) | Wildcard Org Payload Optimization | Prevent metadata payload bloat when creator selects all organizations. | `secureSettings.organisation` supports `["*"]`; backend ES search matches all valid orgs. | Substantially reduces metadata size in Elasticsearch/Cassandra. | Open / In Dev |
+
+</details>

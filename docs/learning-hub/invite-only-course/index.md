@@ -69,34 +69,9 @@ The Invite-Only architecture provides:
 - **Flink Pipeline:** `https://github.com/sunbird-cb/knowledge-platform-jobs` (`post-publish-processor`)
 - **LMS Backend:** `sunbird-course-service` / Cassandra tables (`sunbird_courses.course_batch`, `sunbird_courses.user_enrolments`).
 
-## 4. Feature Evolution
+## 4. Functional Overview
 
-**HISTORICAL EVOLUTION TIMELINE**
-
-**Phase 1: Foundation LMS Batches (KB-453)**
-
-- Open batches default across all published collections; enrollmentType = "open".
-- Manual participant addition existed in core Sunbird but lacked dedicated MDO gating.
-
-**Phase 2: Introduction of Invite-Only Batches (KB-2960, KB-2968)**
-
-- Introduced closed batch mechanics for courses and blended programs.
-- Program Coordinator workflows for assigning users and defining start/end/enrollment dates.
-
-**Phase 3: Standalone Invite-Only Assessments (PRD 89751668, KB-3958, KB-3959 / Sprint 14)**
-
-- Schema update in sunbird-cb-ext-schema adding "Invite-Only Assessment" to courseCategory.
-- Suppressed auto-batch creation in Flink post-publisher job (BatchCreation.scala).
-- Enhanced Assessment schema: negativeMarkingPercentage, randomization, questionLevelDefinition.
-
-**Phase 4: Learner Gating & Production Hardening (KB-1072, Sprint 27 - Sprint 38)**
-
-- Enforced "You are not invited" UI restriction for non-whitelisted users navigating via direct URLs.
-- Mandatory instructions modal; 3X option randomization; single-sitting execution engine.
-
-## 5. Functional Overview
-
-### 5.1 Comparative Functional Matrix
+### 4.1 Comparative Functional Matrix
 
 | Dimension | Invite-Only Course | Invite-Only Batch | Standalone Invite-Only Assessment |
 |---|---|---|---|
@@ -110,7 +85,7 @@ The Invite-Only architecture provides:
 | **Consumption Model** | Multi-module, self-paced within batch window | Cohort-paced within start and end dates | Strict single-sitting, timed examination runner |
 | **Completion Criteria** | All progress events committed to Cassandra | Batch progress evaluation & certificate | Sectional/overall pass mark evaluation & score card |
 
-## 6. Complete End-to-End Workflow
+## 5. Complete End-to-End Workflow
 
 ```mermaid
 flowchart TD
@@ -168,7 +143,7 @@ flowchart TD
 
 5. **Consumption & Evaluation:** The learner undertakes the test in a single sitting. The assessment runner randomizes options (3X permutation) and evaluates submissions against pass mark cutoffs.
 
-## 7. Portal-Wise Involvement Matrix
+## 6. Portal-Wise Involvement Matrix
 
 | Portal | User Role | Modules Involved | Core Responsibilities & Workflows |
 |---|---|---|---|
@@ -178,7 +153,7 @@ flowchart TD
 | **Learner Web Portal** | Civil Servant / Learner | Dashboard, Content Player, Assessment Runner | Discovers invited content, acknowledges instructions, attempts single-sitting exams. |
 | **Learner Mobile App** | Mobile Civil Servant | Mobile Assessment Module | Enforces identical single-sitting, randomized examination behavior on Android/iOS. |
 
-## 8. Technical Architecture & Service Interactions
+## 7. Technical Architecture & Service Interactions
 
 ```mermaid
 flowchart TD
@@ -207,7 +182,7 @@ flowchart TD
     FLINK --> CASS
 ```
 
-### 8.1 Flink Post-Publish Auto-Batch Suppression Logic
+### 7.1 Flink Post-Publish Auto-Batch Suppression Logic
 
 Located in `knowledge-platform-jobs/post-publish-processor/src/main/scala/org/sunbird/job/postpublish/helpers/BatchCreation.scala`:
 
@@ -221,9 +196,9 @@ if (trackable) {
 }
 ```
 
-## 9. API Documentation
+## 8. API Documentation
 
-### 9.1 Create CQF Assessment API
+### 8.1 Create CQF Assessment API
 
 - **Endpoint:** `POST /apis/proxies/v8/action/assessment/v3/create`
 - **Consuming Portal:** Content Creator Portal (CBP)
@@ -262,7 +237,7 @@ if (trackable) {
 }
 ```
 
-### 9.2 Course Batch Creation API
+### 8.2 Course Batch Creation API
 
 - **Endpoint:** `POST /apis/proxies/v8/learner/course/v1/batch/create`
 - **Consuming Portal:** Program Coordinator Console
@@ -299,16 +274,16 @@ if (trackable) {
 }
 ```
 
-### 9.3 Batch Participant Whitelist / Read API
+### 8.3 Batch Participant Whitelist / Read API
 
 - **Endpoint:** `POST /apis/proxies/v8/learner/course/v1/batch/read/{batchId}`
 - **Consuming Portal:** Learner Portal / Mobile App
 - **Backend Service:** Sunbird Course Service
 - **Authorization Check:** Validates if `userId` exists in `participantList` or cohort mapping. Returns `403 Forbidden` if unauthorized.
 
-## 10. Data Model & Entity Schema Extensions
+## 9. Data Model & Entity Schema Extensions
 
-### 10.1 Schema Enhancements (`sunbird-cb-ext-schema`)
+### 9.1 Schema Enhancements (`sunbird-cb-ext-schema`)
 
 - **Collection & Content Schema** (`schemas/collection/1.0/schema.json` & `schemas/content/1.0/schema.json`):
 
@@ -395,7 +370,7 @@ if (trackable) {
 }
 ```
 
-### 10.2 Relational & Storage Entity Models
+### 9.2 Relational & Storage Entity Models
 
 ```mermaid
 ---
@@ -409,7 +384,7 @@ flowchart LR
     CB -->|"1:N"| UE
 ```
 
-## 11. Business Rules and Edge Cases
+## 10. Business Rules and Edge Cases
 
 | Scenario / Edge Case | Business Rule | System Enforcement & Response | Responsible Service |
 |---|---|---|---|
@@ -420,7 +395,7 @@ flowchart LR
 | **5. Duplicate** **Nomination / Invitation** | Duplicate user IDs in candidate upload must be ignored. | Coordinator UI deduplicates input sets before committing participant arrays to Cassandra. | Course Service / Coordinator UI |
 | **6. Negative Marking Application** | Incorrect responses reduce marks if configured. | Assessment evaluation calculates deductions per question based on `negativeMarkingPercentage`. | Assessment Evaluation Engine |
 
-## 12. Feature Integrations
+## 11. Feature Integrations
 
 - **General Courses:** Shares core video and document streaming players while bypassing the public catalog indexing filter.
 - **Moderated Courses:** Differs in access control: Moderated courses require post-submission assessor approval; Invite-Only uses pre-enrollment cohort gating.
@@ -428,7 +403,7 @@ flowchart LR
 - **Notification Engine:** Dispatches email and in-app alerts upon participant whitelisting.
 - **User Profile & MDO Hierarchy:** Validates organizational boundaries (`createdFor`) ensuring cross-departmental data privacy.
 
-## 13. System Diagrams
+## 12. System Diagrams
 
 ### Diagram 1: Overall Feature Context Diagram
 
@@ -572,7 +547,7 @@ flowchart TD
     Gate --> Tel["Telemetry Pipeline"]
 ```
 
-## 14. Requirements vs. Implementation (Gap Analysis)
+## 13. Requirements vs. Implementation (Gap Analysis)
 
 | [S.No](http://s.no/). | Requirement Description | Source Reference | Frontend Status | Backend Status | API Status | Overall Status | Gap / Observation |
 |---|---|---|---|---|---|---|---|
@@ -585,7 +560,7 @@ flowchart TD
 | **7** | Dynamic request-for-invite workflow | Proposed / Future | Not Found | Not Found | Not Found | **Planned / Deferred** | Learners cannot self-request invitations. |
 | **8** | Assessment pause and resume capability | Out of Scope | Excluded | Excluded | Excluded | **As Specified** | Assessments enforce single-sitting completion. |
 
-## 15. Security, Privacy, and Access Control
+## 14. Security, Privacy, and Access Control
 
 **LAYERED ACCESS CONTROL ARCHITECTURE**
 
@@ -598,27 +573,59 @@ flowchart TD
 4. DATA PRIVACY & ISOLATION
    - MDO tenancy validation ensures departmental candidate records remain strictly isolated.
 
-## 16. Operational Metrics and KPIs
+## 15. Operational Metrics and KPIs
 
 - **Invitation-to-Enrollment Conversion Rate:**
 - **Assessment Completion Rate:**
 - **Average Assessment Score:**
 
-## 17. Risks and Recommendations
+## 16. Risks and Recommendations
 
-### 17.1 Technical & Operational Risks
+### 16.1 Technical & Operational Risks
 
 - **Schema Synchronization Drift:** Rebuilding Content, Taxonomy, Search, or Assessment microservices without pointing to `cbrelease-4.8.13` of `sunbird-cb-ext-schema` will cause validation failures on `courseCategory`.
 - **Orphaned Content Risk:** If an author publishes an invite-only course but the Program Coordinator omits batch creation, invited learners encounter broken states.
 
-### 17.2 Architecture Recommendations
+### 16.2 Architecture Recommendations
 
 1. **Automated Batch Draft Prompt:** Introduce a post-publishing prompt in CBP allowing Creators to trigger batch scheduling immediately.
 2. **Bulk Validation Tool:** Provide MDO Coordinators with a real-time CSV email-to-UUID pre-validation tool to reduce nomination errors.
 
-## 18. Final Feature Assessment
+## 17. Final Feature Assessment
 
 1. **Original Business Objective:** Satisfied. Prevents unauthorized discovery and restricts enrollment to nominated civil servants.
 2. **Feature Evolution:** Successfully progressed from standard open LMS batches ([KB-453: Q2 | CBP Publishing | CQS and Self Curation should be removed for content creator, content reviewer and publisher for invite only and curated program](https://karmayogibharat.atlassian.net/browse/KB-453) (Prod Deployed)) to closed batches ([KB-2960: Q3 | Ad-Hoc Requests | Invite-Only | Single Button for managing User Invites.](https://karmayogibharat.atlassian.net/browse/KB-2960) (KB Approved), [KB-2968: Q3 | Ad-Hoc Requests | Invite-Only | Single button to manage user invitations.](https://karmayogibharat.atlassian.net/browse/KB-2968) (In-Progress)) and standalone invite-only assessments ([KB-3959: Q4 | Assessments | Assessment creation - for Invite only users](https://karmayogibharat.atlassian.net/browse/KB-3959) (Prod Deployed), PRD [Standalone Assessments -Invite Only Enhancements doc.](https://karmayogibharat.atlassian.net/wiki/spaces/TES/pages/89751668/Standalone+Assessments+-Invite+Only+Enhancements+doc.)).
 3. **Current Capabilities:** Implemented across schema definitions, Flink auto-batch suppression, scheduling consoles, and gated test runners.
 4. **Production Readiness:** **High**. Core schemas and backend pipelines are active in production baselines.
+
+## Release history
+
+<details>
+<summary>Quarter-by-quarter evolution of this feature (for reference; Q-numbers are Karmayogi Bharat delivery quarters)</summary>
+
+### Feature Evolution
+
+**HISTORICAL EVOLUTION TIMELINE**
+
+**Phase 1: Foundation LMS Batches (KB-453)**
+
+- Open batches default across all published collections; enrollmentType = "open".
+- Manual participant addition existed in core Sunbird but lacked dedicated MDO gating.
+
+**Phase 2: Introduction of Invite-Only Batches (KB-2960, KB-2968)**
+
+- Introduced closed batch mechanics for courses and blended programs.
+- Program Coordinator workflows for assigning users and defining start/end/enrollment dates.
+
+**Phase 3: Standalone Invite-Only Assessments (PRD 89751668, KB-3958, KB-3959 / Sprint 14)**
+
+- Schema update in sunbird-cb-ext-schema adding "Invite-Only Assessment" to courseCategory.
+- Suppressed auto-batch creation in Flink post-publisher job (BatchCreation.scala).
+- Enhanced Assessment schema: negativeMarkingPercentage, randomization, questionLevelDefinition.
+
+**Phase 4: Learner Gating & Production Hardening (KB-1072, Sprint 27 - Sprint 38)**
+
+- Enforced "You are not invited" UI restriction for non-whitelisted users navigating via direct URLs.
+- Mandatory instructions modal; 3X option randomization; single-sitting execution engine.
+
+</details>

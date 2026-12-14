@@ -34,54 +34,9 @@ The **Multilingual Course** capability on the **iGOT Karmayogi Platform** is an 
 | **Standardized Quality Governance** | Ensure assessment and pedagogical parity across all language adaptations. | Equal question counts across languages; CQF enforced strictly on base content; independent language reviewer sign-offs. |
 | **Accurate Competency & Progress Analytics** | Track linguistic enrollment trends and completion behaviors across India's public service. | MDO administrators observe language-wise uptake, drop-offs, and localized rating distributions. |
 
-## Section 3: Feature Evolution Timeline
+## Section 3: Source Documentation and Jira Traceability
 
-**FEATURE EVOLUTION CHRONOLOGY**
-
-| Q8 Foundational (Mid-2025) | Q8-Q9 Enhancements (Late-2025) | Q11 Evolution (Early-Mid 2026) |
-| --- | --- | --- |
-| Parent Epic KB-7060 | Assessment editing rules (KB-11053 - Prod Deployed) | AGK Resources (KB-12738/40) |
-| Base + Skeleton Replication | Multi-format support (KB-11054) | AI CBP Tool Multilingual ACBP (KB-12918 - PDF delivered) |
-| V2 AutoEnroll API (cb-ext) | Unified Creator/Reviewer cards | AutoEnroll V2 API refactor (Confluence Page 445349895) |
-| Independent Review/Publish | Isolated ratings (KB-9543) | |
-| Prod Deployed (Sprint 27) | | |
-
-### Detailed Quarterly Analysis
-
-#### 1. Q8 Release (Sprint 26–27 | June–September 2025) – Foundational Delivery
-
-- **Pre-existing State**: Monolingual course authoring. Creators had to republish duplicate courses for every language.
-- **Core Capabilities Introduced**:
-  - Mandatory base language selection upon course creation ([KB-9470: Q8 | Multilingual content creation | Course Language Selection](https://karmayogibharat.atlassian.net/browse/KB-9470) (Prod Deployed)).
-  - Skeletal module structure replication when adding translated languages to live courses ([KB-9471: Q8 | Multilingual content creation | Module Template Consistency and Teacher's Notes](https://karmayogibharat.atlassian.net/browse/KB-9471) (Prod Deployed)).
-  - Independent review workflow and notification triggers per language version ([KB-9473: Q8 | Multilingual content creation | Review Process Management](https://karmayogibharat.atlassian.net/browse/KB-9473) (Prod Deployed), [KB-9494: Q8 | Multilingual content creation | Content Review](https://karmayogibharat.atlassian.net/browse/KB-9494) (Prod Deployed)).
-  - Single course card presentation with `"Available in x languages"` native popups ([KB-9510: Q8 | Multilingual Content Creation | Learner Portal | Multiple language visibility on course cards and TOC page](https://karmayogibharat.atlassian.net/browse/KB-9510) (Prod Deployed)).
-  - Learner consumption, language switching with progress reset warning, and multi-language progress retention ([KB-9511: Q8 | Multilingual Content Creation | Course Consumption](https://karmayogibharat.atlassian.net/browse/KB-9511) (Prod Deployed)).
-  - Publisher flow establishing that course batches exist **only for the parent course** while child variants run at `compatibilityLevel = 5` ([KB-9893: Q8 | Multilingual Content Creation | Publisher Flow](https://karmayogibharat.atlassian.net/browse/KB-9893) (Prod Deployed)).
-  - Localized certificate issuance printing the course title in the first language completed ([KB-9542: Q8 | Multilingual Content Creation | Certificate Generation](https://karmayogibharat.atlassian.net/browse/KB-9542) (Prod Deployed)).
-
-- **Status**: **Prod Deployed**.
-
-#### 2. Q8-Q9 Transition (July–October 2025) – Governance & UI Refinement
-
-- **Problem Identified**: Translators could alter the number of assessment questions or structure, compromising evaluation consistency. Creators needed multi-format media flexibility and clear card differentiation.
-- **Capabilities Introduced**:
-  - **Assessment Lock**: Question and answer text, duration, and title can be edited; question count is strictly disabled in translated versions ([KB-11053: Q8 | Multilingual Content Creation | Assessment Settings and Behavior During Edit](https://karmayogibharat.atlassian.net/browse/KB-11053) (Prod Deployed) – Prod Deployed).
-  - **CQF Inheritance**: Content Quality Framework evaluation runs strictly on base language; subsequent language versions skip CQF ([KB-11055: Q8 | Multilingual Content Creation | CQF Behavior for New Languages](https://karmayogibharat.atlassian.net/browse/KB-11055) (Open)).
-  - **Multi-Format Support**: Permitting MP4, MP3, or SCORM independently across language variants ([KB-11054: Q8 | Multilingual Content Creation | Support for Different Content Types in New Language Versions](https://karmayogibharat.atlassian.net/browse/KB-11054) (Open)).
-  - **Card Splitting in Draft vs Grouping in All Content**: ([KB-10913: Q8| Multilingual Course Creation | Multilingual Content Display – Content Creator View](https://karmayogibharat.atlassian.net/browse/KB-10913) (Open), [KB-10914: Q8 | Multilingual Content Creation | Reviewer/Publisher View – Unified Review Experience](https://karmayogibharat.atlassian.net/browse/KB-10914) (Open)).
-  - **Isolated Language Ratings**: Tracking ratings per language version with a 50% consumption gating rule ([KB-9543: Q8 | Multilingual Content Creation | Separate rating for separate languages](https://karmayogibharat.atlassian.net/browse/KB-9543) (Open)).
-
-#### 3. Q11 Evolution (January–August 2026) – AGK Resources & AI CBP Expansion
-
-- **Capabilities Introduced**:
-  - **Multilingual AGK (Anubhav / Gyan / Karmayogi) Resources** ([KB-12738: Q11 | Feature Enhancements | Multi-Lingual AGK](https://karmayogibharat.atlassian.net/browse/KB-12738) (Open), [KB-12740: Q11 | Feature Enhancements | Multi-Lingual AGK](https://karmayogibharat.atlassian.net/browse/KB-12740) (Open)): Extending the multilingual model to micro-learning assets, locking taxonomy metadata (SDGs, Sector, Competencies, Request ID) while allowing localized title, description, and references.
-  - **AI CBP Multilingual Tool** ([KB-12918: Q11 | Multilingual ACBP/CBP in AI CBP tool](https://karmayogibharat.atlassian.net/browse/KB-12918) (In-Progress)): Bhashini and Vertex AI API integration to translate Annual Capacity Building Plans (ACBP) into 11 Indic languages (Hindi, Gujarati, Kannada, Malayalam, Marathi, Tamil, Telugu, Bengali, English, etc.). PDF export delivered; CSV export deferred.
-  - **V2 AutoEnroll API Enhancements** (Confluence Page [Multilingual Course Enrollment V2 API](https://karmayogibharat.atlassian.net/wiki/spaces/TES/pages/445349895/Multilingual+Course+Enrollment+V2+API)): Microservice-level encapsulation in `cb-ext` to streamline language-aware cohort routing to Sunbird's `/api/course/v2/enrol`.
-
-## Section 4: Source Documentation and Jira Traceability
-
-### 4.1 Confluence Authoritative References
+### 3.1 Confluence Authoritative References
 
 | Page ID | Space | Document Title | Purpose & Scope |
 |---|---|---|---|
@@ -91,7 +46,7 @@ The **Multilingual Course** capability on the **iGOT Karmayogi Platform** is an 
 | **445349895** | `TES` | [Multilingual Course Enrollment V2 API](https://karmayogibharat.atlassian.net/wiki/spaces/TES/pages/445349895) | Technical API contract for `cb-ext` AutoEnroll GET wrapper and `course-service` `/api/course/v2/enrol` POST specification. |
 | **470777876** | `KQAS` | [Multilingual- Content Creation & Consumption](https://karmayogibharat.atlassian.net/wiki/spaces/KQAS/pages/470777876) | Comprehensive QA Test Strategy and Execution Matrix covering 65+ functional test scenarios across desktop and mobile interfaces. |
 
-### 4.2 Discovered Jira Traceability Matrix
+### 3.2 Discovered Jira Traceability Matrix
 
 | Jira ID | Type | Summary | Parent | Assignee / Reporter | Status |
 |---|---|---|---|---|---|
@@ -117,7 +72,7 @@ The **Multilingual Course** capability on the **iGOT Karmayogi Platform** is an 
 | [KB-12740: Q11 \| Feature Enhancements \| Multi-Lingual AGK](https://karmayogibharat.atlassian.net/browse/KB-12740) (Open) | Story | Q11 Multi-Lingual AGK Implementation | KB-12738 | Unassigned / Manish Gupta | Open |
 | [KB-12918: Q11 \| Multilingual ACBP/CBP in AI CBP tool](https://karmayogibharat.atlassian.net/browse/KB-12918) (In-Progress) | Story | Q11 Multilingual ACBP/CBP in AI CBP tool | KB-12635 | Vishnu Bansal / Manasvi Malav | **In-Progress** |
 
-## Section 5: Complete Functional Overview
+## Section 4: Complete Functional Overview
 
 The multilingual course model coordinates five functional stages:
 
@@ -155,7 +110,7 @@ flowchart LR
   - Certificates are issued in standard format, but dynamically populate the **Course Name** in the language the learner **completed first**.
   - Post-completion ratings are stored with language tags and gated behind a 50% consumption threshold.
 
-## Section 6: End-to-End Business Workflow
+## Section 5: End-to-End Business Workflow
 
 ```mermaid
 sequenceDiagram
@@ -218,7 +173,7 @@ The learner progresses through the Hindi modules. If the learner switches to Eng
 
 Upon reaching 100% completion in Hindi, the system issues a completion certificate containing the course title in Hindi. If the learner subsequently completes the course in English, the certificate retains the original Hindi title. After crossing 50% consumption, the learner can submit a 1–5 star rating, stored and averaged strictly under the Hindi variant.
 
-## Section 7: Portal-Wise Involvement
+## Section 6: Portal-Wise Involvement
 
 | Portal / Interface | Target User Roles | Responsibilities & Capabilities | Backend / Service Dependency |
 |---|---|---|---|
@@ -229,15 +184,15 @@ Upon reaching 100% completion in Hindi, the system issues a completion certifica
 | **Learner Mobile App** | Mobile Learners (Flutter/Dart) | • Native language chips on course details • Auto-enrollment via mobile client headers • In-player language toggle with warning dialogs • Unified comment threads across languages | `cb-ext`<br>`course-service` |
 | **Administrative & Analytics Portal** | SPV Admins / MDO Leaders | • Language-wise enrollment tracking • Regional completion metrics & drop-offs • Isolated language rating analytics | `telemetry-service`<br>`analytics-pipeline` (Flink/Druid) |
 
-## Section 8: Multilingual Course Authoring
+## Section 7: Multilingual Course Authoring
 
-### 8.1 Base Language Creation Rules
+### 7.1 Base Language Creation Rules
 
 1. Every multilingual course **must** begin with a single base language course (e.g., English).
 2. Base language course contains full master metadata: Request ID, Resource Category, SDGs, Competencies, Sector Details, Classification, States/UTs, Knowledge Level, and Year.
 3. The Base Language course must undergo full CQF evaluation and reach `Live` status before any additional languages can be created.
 
-### 8.2 Skeletal Module Replication
+### 7.2 Skeletal Module Replication
 
 - When the creator selects `Add New Language`, the platform queries the base course's structural graph and replicates:
   - Identical module and sub-module hierarchy.
@@ -246,7 +201,7 @@ Upon reaching 100% completion in Hindi, the system issues a completion certifica
 
 - Structural protection: Creators **cannot** delete or re-order modules within a child language version. Any structural change would break cross-language progress mapping.
 
-### 8.3 Editable vs. Locked Field Matrix
+### 7.3 Editable vs. Locked Field Matrix
 
 | Field Category | Specific Attribute | Base Language | Translated Child Languages | Governance Rationale |
 |---|---|---|---|---|
@@ -265,9 +220,9 @@ Upon reaching 100% completion in Hindi, the system issues a completion certifica
 |  | Assessment Duration | Editable | **Editable** | Accommodates reading speed differences in Indic scripts. |
 | **Governance & Quality** | CQF Evaluation Form | Mandatory | **INHERITED (Skipped)** | Evaluated once on base; inherited per [KB-11055: Q8 \| Multilingual Content Creation \| CQF Behavior for New Languages](https://karmayogibharat.atlassian.net/browse/KB-11055) (Open). |
 
-## Section 9: Multilingual Course Enrollment
+## Section 8: Multilingual Course Enrollment
 
-### 9.1 Enrollment Architecture Overview
+### 8.1 Enrollment Architecture Overview
 
 Enrollment operates via a two-tier microservice architecture:
 
@@ -281,7 +236,7 @@ flowchart TD
     CS --> DB[("Cassandra: sunbird.user_courses & PostgreSQL")]
 ```
 
-### 9.2 API Contracts
+### 8.2 API Contracts
 
 #### 1. AutoEnroll API (`cb-ext`)
 
@@ -319,7 +274,7 @@ flowchart TD
   }
   ```
 
-### 9.3 Enrollment Scenario Decision Table
+### 8.3 Enrollment Scenario Decision Table
 
 | Scenario # | Learner Selected Language | Available Course Languages | System Behavior & Execution Path | Evidence & Traceability |
 |---|---|---|---|---|
@@ -330,21 +285,21 @@ flowchart TD
 | **5** | Already Enrolled (Same Language) | English | Idempotent response: Returns HTTP 200 / success with existing enrollment state. Redirects to last consumed position. | SRS Section 6.1.2 (Page 480575492) |
 | **6** | Already Enrolled (Switches Language) | English, Hindi | Updates preferred language attribute in active session. Gated progress confirmation modal displayed. | [KB-9511: Q8 \| Multilingual Content Creation \| Course Consumption](https://karmayogibharat.atlassian.net/browse/KB-9511) (Prod Deployed) comments |
 
-## Section 10: Learner Consumption
+## Section 9: Learner Consumption
 
-### 10.1 Discovery Experience
+### 9.1 Discovery Experience
 
 - In Search results, Learn Hub, and My Training Plans, courses appear as a single consolidated card.
 - Multilingual badge: Displays clickable label `"Available in x languages"`.
 - Clicking the badge opens a popup listing available languages in native script alongside English names: e.g., `हिंदी` `(HINDI)`, `English (ENGLISH)`, `ಕನ್ನಡ` `(KANNADA)`.
 - Search queries in regional languages locate the parent course card directly.
 
-### 10.2 Table of Contents (TOC) Interaction
+### 9.2 Table of Contents (TOC) Interaction
 
 - The course TOC page features a language switcher button/dropdown.
 - Toggling the language immediately updates the TOC module titles, summaries, duration estimates, and competencies into the selected language without reloading the master layout.
 
-### 10.3 In-Course Language Switching & Progress Isolation
+### 9.3 In-Course Language Switching & Progress Isolation
 
 - **In-Module Switcher**: Accessible at all times within the player header/sidebar.
 - **Switching Warning Modal**:
@@ -356,22 +311,22 @@ flowchart TD
   - **Independent Progress Per Language**: Progress is stored per language variant. If a user completes 50% in English, then switches to Hindi, Hindi starts at 0%. English progress remains 50% in the backend database.
   - **Resume Prompt**: When switching back to a previously progressed language, the system prompts: *"Continue where you left off in [Language]?"* Selecting *Resume Progress* returns the learner to their exact completed module position.
 
-### 10.4 Certification Behavior
+### 9.4 Certification Behavior
 
 - Criteria: 100% completion of all mandatory modules and final assessments.
 - Certificate Template: Uses the standardized national Karmayogi certificate layout (English static text, QR code, Government of India insignia).
 - **Localized Course Title**: The **Course Name** printed on the certificate is dynamically populated in the language in which the learner completed the course **first** ([KB-7060: Q8| Multilingual Content Creation and curation](https://karmayogibharat.atlassian.net/browse/KB-7060) (Prod Deployed) comment 45357, [KB-9542: Q8 | Multilingual Content Creation | Certificate Generation](https://karmayogibharat.atlassian.net/browse/KB-9542) (Prod Deployed)).
 - Completing the course subsequently in an alternative language does not overwrite or alter the originally issued certificate.
 
-### 10.5 Ratings and Reviews
+### 9.5 Ratings and Reviews
 
 - Gated Access: The "Rate Now" button activates only after the learner reaches **at least 50% consumption** in that specific language version ([KB-9543: Q8 | Multilingual Content Creation | Separate rating for separate languages](https://karmayogibharat.atlassian.net/browse/KB-9543) (Open) QA item 8/9).
 - Independent Storage: Ratings (1–5 stars and textual comments) are tagged with the consumed language identifier.
 - Display: Course detail pages show the aggregated average rating specific to the currently viewed language version.
 
-## Section 11: Technical Architecture
+## Section 10: Technical Architecture
 
-### 11.1 Participating Components and Subsystems
+### 10.1 Participating Components and Subsystems
 
 ```mermaid
 ---
@@ -407,7 +362,7 @@ flowchart TD
     TEL --> DATA
 ```
 
-### 11.2 Core Subsystem Responsibilities
+### 10.2 Core Subsystem Responsibilities
 
 1. `cb-ext` Service: Acts as the iGOT extension backend. Houses the `AutoEnroll` API. Maps incoming base `courseId` requests to child language variants and links them with the active parent `batchId`.
 2. **Sunbird Course Service**: Manages course batch lifecycles, user enrollments, and compatibility levels. Restricts batch generation to base courses and tags enrollments with language metadata.
@@ -415,9 +370,9 @@ flowchart TD
 4. **Certificate Service (Sunbird RC)**: Evaluates completion conditions. Injects the localized course name into SVG/PDF certificates based on the user's initial completion record.
 5. **Telemetry & Flink Pipeline**: Ingests `START`, `ASSESSMENT`, and `END` telemetry packets tagged with `language` headers to enable isolated progress and rating aggregations.
 
-## Section 12: API Inventory and Integration Flow
+## Section 11: API Inventory and Integration Flow
 
-### 12.1 Consolidated API Table
+### 11.1 Consolidated API Table
 
 | API Name | HTTP Method | Endpoint URI | Provider | Consumer | Key Parameters & Payload | Reference |
 |---|---|---|---|---|---|---|
@@ -429,9 +384,9 @@ flowchart TD
 | **Content Publish** | `POST` | `/api/content/v1/publish/{contentId}` | `content-service` | Publisher Portal | **Body**: `{ request: { content: { lastPublishedBy } } }` | [KB-9893: Q8 \| Multilingual Content Creation \| Publisher Flow](https://karmayogibharat.atlassian.net/browse/KB-9893) (Prod Deployed) |
 | **Rating Submit** | `POST` | `/api/ratings/v1/upsert` | `rating-service` | Learner Portal | **Body**: `{ activityId, rating, review, language }` | [KB-9543: Q8 \| Multilingual Content Creation \| Separate rating for separate languages](https://karmayogibharat.atlassian.net/browse/KB-9543) (Open) |
 
-## Section 13: Data Model and Relationships
+## Section 12: Data Model and Relationships
 
-### 13.1 Entity Relationship Diagram
+### 12.1 Entity Relationship Diagram
 
 ```mermaid
 flowchart TD
@@ -447,13 +402,13 @@ flowchart TD
     LV -->|"1 : N (Cloned Module Structure)"| M
 ```
 
-### 13.2 Data Consistency Rules
+### 12.2 Data Consistency Rules
 
 - **Parent-Child Linkage**: Every child variant stores `parent_do_id` pointing to the primary base course.
 - **Batch Foreign Key**: Only the parent course has a corresponding record in `sunbird.course_batch`. Child variants resolve to the parent batch.
 - **Separation of Progress**: Learner progress records in Cassandra `user_content_consumption` are partitioned by `(user_id, course_id, content_id, language)`.
 
-## Section 14: Business Rules
+## Section 13: Business Rules
 
 **CONSOLIDATED BUSINESS RULES MATRIX**
 
@@ -470,7 +425,7 @@ flowchart TD
 | BR-09 | Rating Gating Threshold | Learners can only submit a rating after achieving at least 50% consumption in that specific language version. |
 | BR-10 | Taxonomy Field Lock | Core classification metadata (SDGs, Sector, Competencies, Request ID) is locked from base and non-editable in children. |
 
-## Section 15: Implementation Status
+## Section 14: Implementation Status
 
 | Feature / Capability Area | Jira Key | Target Sprint / Quarter | Verified Status | Deployment Evidence |
 |---|---|---|---|---|
@@ -491,7 +446,7 @@ flowchart TD
 | **Multilingual AGK Resources** | [KB-12738: Q11 \| Feature Enhancements \| Multi-Lingual AGK](https://karmayogibharat.atlassian.net/browse/KB-12738) (Open) / [KB-12740: Q11 \| Feature Enhancements \| Multi-Lingual AGK](https://karmayogibharat.atlassian.net/browse/KB-12740) (Open) | Q11 | **Open** | Requirements approved; planned for Q11 delivery. |
 | **AI CBP Tool Indic ACBP** | [KB-12918: Q11 \| Multilingual ACBP/CBP in AI CBP tool](https://karmayogibharat.atlassian.net/browse/KB-12918) (In-Progress) | Q11 | **In-Progress** | PDF download active; CSV export deferred per comments. |
 
-## Section 16: Requirement-to-Implementation Gap Analysis
+## Section 15: Requirement-to-Implementation Gap Analysis
 
 | Requirement ID | Original Specification (BRD / FRS) | Actual Production Implementation | Verification Evidence | Gap Classification |
 |---|---|---|---|---|
@@ -501,7 +456,7 @@ flowchart TD
 | **GAP-04: AI CBP Multilingual Export** | Story [KB-12918: Q11 \| Multilingual ACBP/CBP in AI CBP tool](https://karmayogibharat.atlassian.net/browse/KB-12918) (In-Progress): "Download final ACBP/CBP in Indic languages in all document formats (CSV, PDF)." | Multilingual generation implemented exclusively for PDF. CSV export and View Final CBP popup deferred. | [KB-12918: Q11 \| Multilingual ACBP/CBP in AI CBP tool](https://karmayogibharat.atlassian.net/browse/KB-12918) (In-Progress) comment 69893 & 56720 | **Partially Implemented (CSV Deferred)** |
 | **GAP-05: Automated Translation** | BRD Scope: Machine translation explicitly Out of Scope. | Remained out of scope for general course content. Introduced specifically in Q11 AI CBP tool via Bhashini/Vertex AI. | BRD Section 6 (Page 367460368), [KB-12918: Q11 \| Multilingual ACBP/CBP in AI CBP tool](https://karmayogibharat.atlassian.net/browse/KB-12918) (In-Progress) | **Scope Expanded in Q11** |
 
-## Section 17: QA and Test Coverage
+## Section 16: QA and Test Coverage
 
 Testing strategy documented in Confluence Page [Multilingual- Content Creation & Consumption](https://karmayogibharat.atlassian.net/wiki/spaces/KQAS/pages/470777876/Multilingual-+Content+Creation+Consumption) by QA Team (Kamlesh, Sruthi, Manjunath):
 
@@ -526,28 +481,28 @@ Testing strategy documented in Confluence Page [Multilingual- Content Creation &
 | CQF Single Enforcement | 2 | 2 | Passed | CQF mandatory on base, skipped on child. |
 | TOTALS | 151 | 151 | 100% Pass | Full end-to-end regression verified. |
 
-## Section 18: Dependencies and Risks
+## Section 17: Dependencies and Risks
 
-### 18.1 Technical Dependencies
+### 17.1 Technical Dependencies
 
 - **Sunbird Hierarchy Engine**: Relies on Sunbird composite hierarchy APIs to clone skeletal structures without replicating binary storage.
 - **Cassandra Partitioning**: Telemetry and consumption tables in Cassandra must index `language` to avoid cross-contamination of progress states.
 - **Elasticsearch Indexing Pipeline**: Course discovery indices must index both parent metadata and child language arrays to power regional search filters.
 
-### 18.2 Operational & Business Risks
+### 17.2 Operational & Business Risks
 
 - **Structural Desynchronization Risk**: If a content creator requests modifications to the base course after translations are Live, structural updates cannot easily cascade to live child variants without breaking learner completion states.
 - **Pedagogical Parity Risk**: Translators working independently may alter instructional depth. Locking the assessment question count ([KB-11053: Q8 | Multilingual Content Creation | Assessment Settings and Behavior During Edit](https://karmayogibharat.atlassian.net/browse/KB-11053) (Prod Deployed)) mitigates evaluation disparity, but qualitative content accuracy depends entirely on language-specific reviewers.
 - **Learner Abandonment on Switch**: Resetting progress in the new language to 0% can discourage learners from exploring translations mid-course. Clear UX warnings were implemented to mitigate surprise drop-offs.
 
-## Section 19: Known Limitations and Open Questions
+## Section 18: Known Limitations and Open Questions
 
 1. **Progress Synchronization Across Equivalents**: True cross-language semantic progress mapping (completing Video 1 in English automatically marking Video 1 in Hindi as complete) remains unsupported due to divergent media durations and SCORM state complexities.
 2. **Translation Service Automation**: There is currently no automated translation pipeline for main course video/audio assets. Translation remains an external authoring task, unlike AI CBP plans where Bhashini is integrated.
 3. **CSV Export in AI CBP**: As confirmed in [KB-12918: Q11 | Multilingual ACBP/CBP in AI CBP tool](https://karmayogibharat.atlassian.net/browse/KB-12918) (In-Progress), multilingual export for Annual Capacity Building Plans is limited to PDF; CSV remains English-only.
 4. **Mobile Comment Thread Parity**: Ensuring native script comments render reliably across varying Android and iOS system font encodings requires ongoing QA vigilance.
 
-## Section 20: Final Assessment
+## Section 19: Final Assessment
 
 **FEATURE MATURITY SCORECARD**
 
@@ -563,3 +518,55 @@ Testing strategy documented in Confluence Page [Multilingual- Content Creation &
 ### Strategic Conclusion
 
 The **Multilingual Course** ecosystem on the iGOT Karmayogi Platform has evolved from a foundational concept in Q8 into a hardened production architecture. By establishing a decoupled parent-child hierarchy, isolating batch governance to parent entities, standardizing evaluation parity via assessment locking, and leveraging the `cb-ext` `AutoEnroll` V2 gateway, the platform effectively delivers national linguistic inclusivity while maintaining stringent architectural and data integrity.
+
+## Release history
+
+<details>
+<summary>Quarter-by-quarter evolution of this feature (for reference; Q-numbers are Karmayogi Bharat delivery quarters)</summary>
+
+### Feature Evolution Timeline
+
+**FEATURE EVOLUTION CHRONOLOGY**
+
+| Q8 Foundational (Mid-2025) | Q8-Q9 Enhancements (Late-2025) | Q11 Evolution (Early-Mid 2026) |
+| --- | --- | --- |
+| Parent Epic KB-7060 | Assessment editing rules (KB-11053 - Prod Deployed) | AGK Resources (KB-12738/40) |
+| Base + Skeleton Replication | Multi-format support (KB-11054) | AI CBP Tool Multilingual ACBP (KB-12918 - PDF delivered) |
+| V2 AutoEnroll API (cb-ext) | Unified Creator/Reviewer cards | AutoEnroll V2 API refactor (Confluence Page 445349895) |
+| Independent Review/Publish | Isolated ratings (KB-9543) | |
+| Prod Deployed (Sprint 27) | | |
+
+#### Detailed Quarterly Analysis
+
+##### 1. Q8 Release (Sprint 26–27 | June–September 2025) – Foundational Delivery
+
+- **Pre-existing State**: Monolingual course authoring. Creators had to republish duplicate courses for every language.
+- **Core Capabilities Introduced**:
+  - Mandatory base language selection upon course creation ([KB-9470: Q8 | Multilingual content creation | Course Language Selection](https://karmayogibharat.atlassian.net/browse/KB-9470) (Prod Deployed)).
+  - Skeletal module structure replication when adding translated languages to live courses ([KB-9471: Q8 | Multilingual content creation | Module Template Consistency and Teacher's Notes](https://karmayogibharat.atlassian.net/browse/KB-9471) (Prod Deployed)).
+  - Independent review workflow and notification triggers per language version ([KB-9473: Q8 | Multilingual content creation | Review Process Management](https://karmayogibharat.atlassian.net/browse/KB-9473) (Prod Deployed), [KB-9494: Q8 | Multilingual content creation | Content Review](https://karmayogibharat.atlassian.net/browse/KB-9494) (Prod Deployed)).
+  - Single course card presentation with `"Available in x languages"` native popups ([KB-9510: Q8 | Multilingual Content Creation | Learner Portal | Multiple language visibility on course cards and TOC page](https://karmayogibharat.atlassian.net/browse/KB-9510) (Prod Deployed)).
+  - Learner consumption, language switching with progress reset warning, and multi-language progress retention ([KB-9511: Q8 | Multilingual Content Creation | Course Consumption](https://karmayogibharat.atlassian.net/browse/KB-9511) (Prod Deployed)).
+  - Publisher flow establishing that course batches exist **only for the parent course** while child variants run at `compatibilityLevel = 5` ([KB-9893: Q8 | Multilingual Content Creation | Publisher Flow](https://karmayogibharat.atlassian.net/browse/KB-9893) (Prod Deployed)).
+  - Localized certificate issuance printing the course title in the first language completed ([KB-9542: Q8 | Multilingual Content Creation | Certificate Generation](https://karmayogibharat.atlassian.net/browse/KB-9542) (Prod Deployed)).
+
+- **Status**: **Prod Deployed**.
+
+##### 2. Q8-Q9 Transition (July–October 2025) – Governance & UI Refinement
+
+- **Problem Identified**: Translators could alter the number of assessment questions or structure, compromising evaluation consistency. Creators needed multi-format media flexibility and clear card differentiation.
+- **Capabilities Introduced**:
+  - **Assessment Lock**: Question and answer text, duration, and title can be edited; question count is strictly disabled in translated versions ([KB-11053: Q8 | Multilingual Content Creation | Assessment Settings and Behavior During Edit](https://karmayogibharat.atlassian.net/browse/KB-11053) (Prod Deployed) – Prod Deployed).
+  - **CQF Inheritance**: Content Quality Framework evaluation runs strictly on base language; subsequent language versions skip CQF ([KB-11055: Q8 | Multilingual Content Creation | CQF Behavior for New Languages](https://karmayogibharat.atlassian.net/browse/KB-11055) (Open)).
+  - **Multi-Format Support**: Permitting MP4, MP3, or SCORM independently across language variants ([KB-11054: Q8 | Multilingual Content Creation | Support for Different Content Types in New Language Versions](https://karmayogibharat.atlassian.net/browse/KB-11054) (Open)).
+  - **Card Splitting in Draft vs Grouping in All Content**: ([KB-10913: Q8| Multilingual Course Creation | Multilingual Content Display – Content Creator View](https://karmayogibharat.atlassian.net/browse/KB-10913) (Open), [KB-10914: Q8 | Multilingual Content Creation | Reviewer/Publisher View – Unified Review Experience](https://karmayogibharat.atlassian.net/browse/KB-10914) (Open)).
+  - **Isolated Language Ratings**: Tracking ratings per language version with a 50% consumption gating rule ([KB-9543: Q8 | Multilingual Content Creation | Separate rating for separate languages](https://karmayogibharat.atlassian.net/browse/KB-9543) (Open)).
+
+##### 3. Q11 Evolution (January–August 2026) – AGK Resources & AI CBP Expansion
+
+- **Capabilities Introduced**:
+  - **Multilingual AGK (Anubhav / Gyan / Karmayogi) Resources** ([KB-12738: Q11 | Feature Enhancements | Multi-Lingual AGK](https://karmayogibharat.atlassian.net/browse/KB-12738) (Open), [KB-12740: Q11 | Feature Enhancements | Multi-Lingual AGK](https://karmayogibharat.atlassian.net/browse/KB-12740) (Open)): Extending the multilingual model to micro-learning assets, locking taxonomy metadata (SDGs, Sector, Competencies, Request ID) while allowing localized title, description, and references.
+  - **AI CBP Multilingual Tool** ([KB-12918: Q11 | Multilingual ACBP/CBP in AI CBP tool](https://karmayogibharat.atlassian.net/browse/KB-12918) (In-Progress)): Bhashini and Vertex AI API integration to translate Annual Capacity Building Plans (ACBP) into 11 Indic languages (Hindi, Gujarati, Kannada, Malayalam, Marathi, Tamil, Telugu, Bengali, English, etc.). PDF export delivered; CSV export deferred.
+  - **V2 AutoEnroll API Enhancements** (Confluence Page [Multilingual Course Enrollment V2 API](https://karmayogibharat.atlassian.net/wiki/spaces/TES/pages/445349895/Multilingual+Course+Enrollment+V2+API)): Microservice-level encapsulation in `cb-ext` to streamline language-aware cohort routing to Sunbird's `/api/course/v2/enrol`.
+
+</details>

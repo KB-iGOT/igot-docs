@@ -11,7 +11,7 @@
 }
 .kicker { font-size: 12px; font-weight: 900; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); }
 .title { font-size: 40px; font-weight: 900; letter-spacing: -0.03em; color: var(--navy); margin: 8px 0 12px; line-height: 1.1; }
-.lede { font-size: 16px; line-height: 1.6; color: var(--text-muted); max-width: 900px; margin: 0; }
+.lede { font-size: 16px; line-height: 1.6; color: var(--text-muted); margin: 0; }
 .lede b { color: var(--text); }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
 .chip { font-size: 12px; font-weight: 700; border: 1px solid #00000010; border-radius: 999px; padding: 5px 11px; color: var(--text-muted); background: var(--surface); }
@@ -140,3 +140,20 @@
   .title { font-size: 30px; }
   .hero { padding: 20px; }
 }
+
+/* ---------- at a glance (block diagram) ---------- */
+.blockWrap { border: 1px solid #00000010; border-radius: 14px; background: var(--surface); box-shadow: var(--shadow-sm); padding: 14px; overflow-x: auto; }
+.block { display: block; width: 100%; min-width: 760px; height: auto; font-family: inherit; }
+.lede + .lede { margin-top: 10px; }
+a.chip { text-decoration: none; color: var(--brand); border-color: #B9C9E8; background: #E8EEF9; }
+
+/* ---------- component detail facts ---------- */
+.facts { display: grid; grid-template-columns: max-content 1fr; gap: 6px 14px; margin: 10px 0 12px; font-size: 13.5px; }
+.facts dt { font-weight: 800; color: var(--text); white-space: nowrap; }
+.facts dd { margin: 0; color: var(--text-muted); line-height: 1.5; }
+.relHead { font-size: 11px; font-weight: 900; letter-spacing: .12em; text-transform: uppercase; color: var(--text-faint); margin-top: 8px; }
+@media (max-width: 640px) { .facts { grid-template-columns: 1fr; } .facts dd { margin-bottom: 6px; } }
+
+/* ---------- component table ---------- */
+.tableKey { font-size: 13px; color: var(--text-muted); margin: 0 0 10px; line-height: 1.55; }
+.layerRow th { background: var(--surface-muted); color: var(--navy); font-size: 12.5px; letter-spacing: .02em; text-transform: none; padding-top: 12px; }

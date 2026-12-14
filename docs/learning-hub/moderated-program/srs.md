@@ -88,21 +88,7 @@ flowchart TD
 3. **Primary Key Immutability in Cassandra:** Batch identification `(courseid, batchid)` is immutable. Batch deletion operates via soft-delete flags.
 4. **Deep Pagination Clamping:** Catalog search offsets are clamped at .
 
-## 3. Chronological Feature Evolution (Q2 to Q13)
-
-**EVOLUTION ROADMAP (Q2 - Q13)**
-
-| PHASE | JIRA ANCHOR | MAJOR FUNCTIONAL & ARCHITECTURAL MILESTONE |
-|---|---|---|
-| **Q2** | [KB-452] | Content Type Separation: Decoupled single Course from parent Program publishing flow in SPV authoring. |
-| **Q3** | [KB-1936] (Parent) [KB-1945], [KB-1946], [KB-1950] | Content Portal Redesign: Introduced 3-card creation, "MDO Specific" access tag, Verified Karmayogi toggle, course intersection math, and Open vs Close batches. |
-| **Q4** | [KB-3756], [KB-4493], [KB-4288] | Karma Programs Framework: Integrated homepage banner carousels, multi-MDO edge tagging, and dynamic strips. |
-| **Q6** | [KB-7067] | Program Coordinator UX: Dedicated batch management UI, calendar pickers, and improved batch status tracking. |
-| **Q7** | [KB-7854], [KB-7869]–[KB-7872] | Search & Facets Overhaul: NLP search and faceted filters indexing programType across Web and Mobile. |
-| **Q8** | [KB-8819], [KB-9603], [KB-9333], [KB-9337] | Standardized Access Control: User-group access rules; native "Moderated Program" catalog checkboxes on apps. |
-| **Q11-13** | [KB-13016/17] | Maturation & Peer Governance: Multi-tenant reporting optimizations and MDO peer validation workflows. |
-
-## 4. Specific Functional Requirements
+## 3. Specific Functional Requirements
 
 ```mermaid
 ---
@@ -126,7 +112,7 @@ flowchart TD
     F7 --> F8
 ```
 
-### 4.1 Program Creation and Access Control
+### 3.1 Program Creation and Access Control
 
 #### Requirement FR-01: MDO-Specific Program Creation
 
@@ -154,7 +140,7 @@ flowchart TD
 
 - **Jira Traceability:** [KB-1945: Q3 | Content Portal Redesign | Create program](https://karmayogibharat.atlassian.net/browse/KB-1945) (Prod Deployed), `KB_FRS_CP Redesign`.
 
-### 4.2 Batch Management
+### 3.2 Batch Management
 
 #### Requirement FR-03: Program Coordinator Batch Management
 
@@ -173,7 +159,7 @@ flowchart TD
 
 - **Jira Traceability:** [KB-1946: Q3 | Content Portal Redesign | Batch management for program](https://karmayogibharat.atlassian.net/browse/KB-1946) (Prod Deployed), [KB-7067: Q6 | Content Portal | Navigation and user experience for program coordinator](https://karmayogibharat.atlassian.net/browse/KB-7067) (Prod Deployed).
 
-### 4.3 Discovery, Catalog, and Search
+### 3.3 Discovery, Catalog, and Search
 
 #### Requirement FR-04: Multi-Tenant Catalog Filtering & Search Suppression
 
@@ -202,7 +188,7 @@ flowchart TD
 
 - **Jira Traceability:** [KB-7869: Q7 | Search & listing | NLP & Elastic search | Learner Portal](https://karmayogibharat.atlassian.net/browse/KB-7869) (Prod Deployed)–[KB-7872: Q7 | Search & listing | Filters | Mobile App](https://karmayogibharat.atlassian.net/browse/KB-7872) (Prod Deployed), [KB-9333: Q8 | Implement Course Catalog Filters | Course Catelog | Learner Portal & Mobile App & M-Site](https://karmayogibharat.atlassian.net/browse/KB-9333) (Prod Deployed), [KB-9337: Q8 | Course catalog | Mobile App](https://karmayogibharat.atlassian.net/browse/KB-9337) (Open).
 
-### 4.4 Learner Enrollment and Consumption
+### 3.4 Learner Enrollment and Consumption
 
 #### Requirement FR-05: Table of Contents (TOC) & Access Gating
 
@@ -247,9 +233,9 @@ flowchart TD
 - The system invokes the Certificate Generator service to issue an RC (Registry Certificate) SVG/PDF containing verifiable QR credentials.
 - **Jira Traceability:** [KB-1950: Q3 | Content Portal Redesign | Learner consumption for all types of content](https://karmayogibharat.atlassian.net/browse/KB-1950) (Prod Deployed), [KB-4493: Q4 l Karma Programs l Portal | Access Karma Programs](https://karmayogibharat.atlassian.net/browse/KB-4493) (Prod Deployed).
 
-## 5. External Interface Requirements
+## 4. External Interface Requirements
 
-### 5.1 User Interfaces
+### 4.1 User Interfaces
 
 1. **Program Creation Form** (`portal-v8-fe`):
   - Multi-select dropdown for target MDOs with type-ahead search.
@@ -265,7 +251,7 @@ flowchart TD
   - Dynamic enrollment header reflecting batch states (Unbatched, Open, Closed, Expired).
   - Visual badge denoting "MDO Exclusive Program".
 
-### 5.2 API Interfaces
+### 4.2 API Interfaces
 
 **API INTERFACE CONTRACTS**
 
@@ -299,9 +285,9 @@ flowchart TD
 }
 ```
 
-## 6. Data Requirements and Schema Models
+## 5. Data Requirements and Schema Models
 
-### 6.1 Neo4j Graph Model (`Content` Node)
+### 5.1 Neo4j Graph Model (`Content` Node)
 
 - **Labels:** `:Content:Program`
 - **Properties:**
@@ -312,7 +298,7 @@ flowchart TD
   - `isVerifiedKarmayogiOnly`: Boolean (`true` / `false`)
   - `status`: `"Draft"` | `"Review"` | `"Live"`
 
-### 6.2 Cassandra Batch Store (`sunbird_courses.course_batch`)
+### 5.2 Cassandra Batch Store (`sunbird_courses.course_batch`)
 
 ```sql
 CREATE TABLE sunbird_courses.course_batch (
@@ -332,7 +318,7 @@ CREATE TABLE sunbird_courses.course_batch (
 ) WITH CLUSTERING ORDER BY (batchid ASC);
 ```
 
-### 6.3 Cassandra Enrollment Store (`sunbird_courses.user_enrolments`)
+### 5.3 Cassandra Enrollment Store (`sunbird_courses.user_enrolments`)
 
 ```sql
 CREATE TABLE sunbird_courses.user_enrolments (
@@ -349,23 +335,23 @@ CREATE TABLE sunbird_courses.user_enrolments (
 );
 ```
 
-## 7. Non-Functional Requirements (NFRs)
+## 6. Non-Functional Requirements (NFRs)
 
-### 7.1 Security & Multi-Tenant Isolation
+### 6.1 Security & Multi-Tenant Isolation
 
 - **NFR-SEC-01 (Defense in Depth):** Gating shall be enforced at both the presentation tier (Angular/Flutter route guards) and the microservices tier. Direct API calls using forged client headers shall be rejected at the API Gateway by validating caller claims in Keycloak RS256 tokens.
 - **NFR-SEC-02 (Verified Profile Audit):** Access to verified-only programs requires server-side validation against `profileDetails.mandatoryFieldsVerified`. Profile spoofing shall be prevented via cryptographic signature validation.
 
-### 7.2 Performance & Scalability
+### 6.2 Performance & Scalability
 
 - **NFR-PRF-01 (Search Latency):** MDO-filtered faceted search queries executed across 1,000,000+ catalog objects shall return in at 95th percentile under concurrent loads of 2,500 requests/sec.
 - **NFR-PRF-02 (Enrollment Propagation):** Cascaded enrollment across a parent Moderated Program containing up to 10 child courses shall complete in .
 
-### 7.3 Availability & Reliability
+### 6.3 Availability & Reliability
 
 - **NFR-REL-01 (Batch Immutability):** Accidental network retries on batch creation shall be idempotent, utilizing UUIDv4 tokens to prevent duplicate batch creation.
 
-## 8. Engineering Tasks & Workstream Breakdown
+## 7. Engineering Tasks & Workstream Breakdown
 
 **ENGINEERING TASK BREAKDOWN**
 
@@ -378,7 +364,7 @@ CREATE TABLE sunbird_courses.user_enrolments (
 | TSK-05 | `search-service`<br/>Elasticsearch Indexing | Sprint 22 (Q7) | Integrate Elasticsearch MDO filters and NLP query facet generation. |
 | TSK-06 | `mobile-app` (Flutter)<br/>Cross-Platform App Client | Sprint 26 (Q8) | Implement mobile catalog checkboxes for Moderated Program classification. |
 
-## 9. Requirements Traceability Matrix (RTM)
+## 8. Requirements Traceability Matrix (RTM)
 
 | Requirement ID | Requirement Summary | Jira Story | Parent Epic | Target Component | Architecture Store | Verification Status |
 |---|---|---|---|---|---|---|
@@ -390,3 +376,24 @@ CREATE TABLE sunbird_courses.user_enrolments (
 | `FR-06` | Cascaded Cohort Enrollment | [KB-1950: Q3 \| Content Portal Redesign \| Learner consumption for all types of content](https://karmayogibharat.atlassian.net/browse/KB-1950) (Prod Deployed) | [KB-1936: Q3 \| Content Portal Redesign \| Content access settings, batch management and user consumption](https://karmayogibharat.atlassian.net/browse/KB-1936) (Prod Deployed) | `sunbird-course-service` | Cassandra `user_enrolments` | **Verified / Deployed** |
 | `FR-07` | Telemetry Progress Updates | [KB-1950: Q3 \| Content Portal Redesign \| Learner consumption for all types of content](https://karmayogibharat.atlassian.net/browse/KB-1950) (Prod Deployed) | [KB-1936: Q3 \| Content Portal Redesign \| Content access settings, batch management and user consumption](https://karmayogibharat.atlassian.net/browse/KB-1936) (Prod Deployed) | `sunbird-course-service` | Cassandra `user_content_consumption` | **Verified / Deployed** |
 | `FR-08` | Completion Rollup & Certification | [KB-4493: Q4 l Karma Programs l Portal \| Access Karma Programs](https://karmayogibharat.atlassian.net/browse/KB-4493) (Prod Deployed) | [KB-3756: Q4 \| Karma Programs](https://karmayogibharat.atlassian.net/browse/KB-3756) (Prod Deployed) | Certificate Generator Service | Cassandra `user_enrolments` | **Verified / Deployed** |
+
+## Release history
+
+<details>
+<summary>Quarter-by-quarter evolution of this feature (for reference; Q-numbers are Karmayogi Bharat delivery quarters)</summary>
+
+### Chronological Feature Evolution (Q2 to Q13)
+
+**EVOLUTION ROADMAP (Q2 - Q13)**
+
+| PHASE | JIRA ANCHOR | MAJOR FUNCTIONAL & ARCHITECTURAL MILESTONE |
+|---|---|---|
+| **Q2** | [KB-452] | Content Type Separation: Decoupled single Course from parent Program publishing flow in SPV authoring. |
+| **Q3** | [KB-1936] (Parent) [KB-1945], [KB-1946], [KB-1950] | Content Portal Redesign: Introduced 3-card creation, "MDO Specific" access tag, Verified Karmayogi toggle, course intersection math, and Open vs Close batches. |
+| **Q4** | [KB-3756], [KB-4493], [KB-4288] | Karma Programs Framework: Integrated homepage banner carousels, multi-MDO edge tagging, and dynamic strips. |
+| **Q6** | [KB-7067] | Program Coordinator UX: Dedicated batch management UI, calendar pickers, and improved batch status tracking. |
+| **Q7** | [KB-7854], [KB-7869]–[KB-7872] | Search & Facets Overhaul: NLP search and faceted filters indexing programType across Web and Mobile. |
+| **Q8** | [KB-8819], [KB-9603], [KB-9333], [KB-9337] | Standardized Access Control: User-group access rules; native "Moderated Program" catalog checkboxes on apps. |
+| **Q11-13** | [KB-13016/17] | Maturation & Peer Governance: Multi-tenant reporting optimizations and MDO peer validation workflows. |
+
+</details>

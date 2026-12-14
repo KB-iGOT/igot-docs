@@ -31,6 +31,27 @@
 .overviewTxt b { display: block; font-size: 15px; font-weight: 900; color: var(--navy); }
 .overviewTxt span { font-size: 12.5px; color: var(--text-faint); }
 .pipeline { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+/* About iGOT Karmayogi */
+.about { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+.aboutCard { background: var(--surface); border: 1px solid #00000010; border-radius: 14px; padding: 16px 18px; }
+.aboutCard h3 { display: flex; align-items: center; gap: 10px; margin: 0 0 8px; font-size: 15.5px; font-weight: 900; color: var(--navy); }
+.aboutCard h3 .overviewIc { width: 32px; height: 32px; border-radius: 9px; }
+.aboutCard p { margin: 0; font-size: 13.5px; line-height: 1.6; color: var(--text-muted); }
+.aboutCard b { color: var(--text); }
+/* Where to start */
+.personas { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; }
+.persona { background: linear-gradient(180deg, #F4F7FD 0%, var(--surface) 70%); border: 1px solid #00000010; border-radius: 14px; padding: 16px 18px; }
+.persona h3 { display: flex; align-items: center; gap: 8px; margin: 0 0 4px; font-size: 15px; font-weight: 900; color: var(--navy); }
+.persona h3 svg { color: var(--brand); }
+.persona p { margin: 0 0 10px; font-size: 12.5px; color: var(--text-faint); line-height: 1.5; }
+.persona ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.persona a { display: inline-flex; align-items: center; gap: 5px; font-size: 13.5px; font-weight: 700; color: var(--brand); text-decoration: none; }
+.persona a:hover { text-decoration: underline; }
+/* Explore: compact section tiles */
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px; }
+.tiles .overview { padding: 12px 14px; gap: 12px; }
+.tiles .overviewIc { width: 36px; height: 36px; border-radius: 10px; }
+.tiles .overviewTxt b { font-size: 14px; }
 @media (max-width: 760px) {
   .page { padding: 18px 16px 28px; }
   .art { display: none; }

@@ -126,7 +126,7 @@ External systems: partner LMSs (Coursera, Cornell, CDAC, Harvard), Gemini / Vert
 <text x="501.0" y="635.0" font-size="12" font-weight="600" fill="#111827" text-anchor="middle">AI services</text>
 <text x="501.0" y="650.0" font-size="10" font-weight="400" fill="#475569" text-anchor="middle">nlp-search - cbp-ai</text>
 <rect x="630" y="450" width="370" height="238" rx="12" fill="#ffffff" stroke="#fcd34d" stroke-width="1.2" />
-<text x="650" y="472" font-size="13" font-weight="700" fill="#92400e" text-anchor="start">Sunbird-ED core  -  upstream, as-is</text>
+<text x="650" y="472" font-size="13" font-weight="700" fill="#92400e" text-anchor="start">Sunbird-ED core  -  forked &amp; customised</text>
 <rect x="646" y="488" width="165" height="52" rx="8" fill="#fffbeb" stroke="#fcd34d" stroke-width="1.2" />
 <text x="728.5" y="511.0" font-size="12" font-weight="600" fill="#111827" text-anchor="middle">knowledge-platform</text>
 <text x="728.5" y="526.0" font-size="10" font-weight="400" fill="#475569" text-anchor="middle">content - search - taxonomy</text>
@@ -251,7 +251,7 @@ External systems: partner LMSs (Coursera, Cornell, CDAC, Harvard), Gemini / Vert
 </svg></div>
 
 
-Requests travel top to bottom: **users → portals → gateways → services → data**. iGOT services and the Sunbird-ED core sit side by side; iGOT extends the core and never forks it. Observability and external systems sit alongside.
+Requests travel top to bottom: **users → portals → gateways → services → data**. iGOT services and the Sunbird-ED core sit side by side; the core runs from KB-iGOT forks of the Sunbird repos, kept close to upstream, while most iGOT logic lives in separate `cb-*` services. Observability and external systems sit alongside.
 
 ## 3. Request path and gateway
 
@@ -298,7 +298,9 @@ Documented example (search): `/apis/proxies/v8/composite/v5/search` → Kong `co
 | `cb-core-data` | Nightly analytics pipeline (Spark/DuckDB) | Parquet, Postgres, BigQuery |
 | Portals/mobile: `sunbird-cb-portal`, `sunbird-cb-orgportal`, `sunbird-cb-adminportal`, `sunbird-cb-creationportal`, `igot_karmayogi_mobile` | UIs | — |
 
-### 4.2 Sunbird-ED core (upstream, unmodified)
+### 4.2 Sunbird-ED core (forked into KB-iGOT and customised)
+
+These are Sunbird building blocks (Knowlg, Lern, inQuiry) forked into the KB-iGOT GitHub org. They stay close to upstream but carry iGOT-specific changes, e.g. `ExtendedSearchController.searchV5` in search-service and the karma-points persist and user-competency-updater Flink jobs in knowledge-platform-jobs.
 
 | Service | Responsibility |
 |---|---|
@@ -308,8 +310,66 @@ Documented example (search): `/apis/proxies/v8/composite/v5/search` → Kong `co
 | `knowledge-platform-jobs` (Flink) | Publish, search-indexer, karma points persist, user-competency-updater, certificate jobs |
 | assessment-service ◌, certificate/registry ◌ | Assessments, certificates |
 
-### 4.3 Core Helm charts present in `sunbird-devops` (deployment units)
-`adminutils, analytics, apimanager, assessment, cert, certregistry, content, dhiti, dial, discussionsmw, enc, groups, knowledgemw, learner, lms, ml-*, nodebb, notification, orchestrator, player, report, search, taxonomy, telemetry, userorg`, plus `logging`, `monitoring`, `istio-system`, `sunbird-RC`.
+### 4.3 Helm charts in `sunbird-devops` (deployment units)
+
+Sunbird-ED core and shared charts under `sunbird-devops/kubernetes/helm_charts/core/` (identical chart set in `new-devops/sunbird-devops`). Derived from each chart's `values.j2` / `Chart.yaml`: image = default `repository` value (overridable per env), port = `network.port` (Service) → `targetport` (container). iGOT `cb-*` services and portals are deployed from the sibling `helm_charts/igot-deploy/` folder (~90 charts, not listed here).
+
+| Chart | What it deploys (image) | Source / upstream component | Port |
+|---|---|---|---|
+| `adminutils` | `adminutil` | Sunbird adminutil (API key / token utility) | 4000 |
+| `analytics` | `sunbird-analytics-service` | Sunbird analytics service | 9000 |
+| `apimanager` | `kong` | Kong API gateway | 8000 |
+| `apimanagerecho` | `echo-server` | echo backend for Kong checks | 9595 |
+| `assessment` | `assessment-service` | Knowlg / inQuiry assessment-service | 9003 → 9000 |
+| `cert` | `cert_service` | Lern cert-service | 9011 → 9000 |
+| `certregistry` | `cert_registry_service` | Lern cert-registry | 9000 |
+| `content` | `content-service` | Knowlg knowledge-platform | 9000 |
+| `dhiti` | `dhiti-service` | Sunbird ML (Manage Learn) dashboards | 4700 |
+| `dial` | `sunbird-dial-service` | Knowlg DIAL service | 9001 → 9000 |
+| `discussionsmw` | `discussion-middleware` | Sunbird discussions middleware (over NodeBB) | 3002 |
+| `enc` | `enc_service` | Sunbird encryption service | 9010 → 8013 |
+| `fusionauth` | `fusionauth/fusionauth-app` | FusionAuth (third-party) | 9011 |
+| `gotenberg` | `gotenberg` | Gotenberg document-to-PDF (third-party) | 3000 |
+| `gql` | `graphql-engine` | not stated ◌ | 8080 |
+| `groups` | `groups_service` | Lern groups-service | 9000 |
+| `hawkeyesuperset` | `hawkeye` | not stated ◌ (Superset-style reporting UI; calls report/analytics services) | 8088 |
+| `inbound` | `uci-inbound` | Sunbird UCI | 8085 |
+| `knowledgemw` | `knowledge-mw-service` | Knowlg middleware (Node) | 5000 |
+| `learner` | `learner_service` | Lern sunbird-lms-service | 9000 |
+| `lms` | `lms_service` | Lern sunbird-course-service | 9000 |
+| `ml-core-service` | `ml-core-service` | Sunbird ML (Manage Learn) | 3000 |
+| `ml-projects-service` | `ml-projects-service` | Sunbird ML (Manage Learn) | 3000 |
+| `ml-reports-service` | `ml-reports-service` | Sunbird ML (Manage Learn) | 3000 |
+| `ml-survey-service` | `ml-survey-service` | Sunbird ML (Manage Learn) | 3000 |
+| `nginx-private-ingress` | `proxy` | Sunbird Nginx proxy (internal) | not stated ◌ |
+| `nginx-public-ingress` | `proxy` (DaemonSet) | Sunbird Nginx proxy (public edge) | 80, 443 |
+| `nodebb` | `nodebb` | NodeBB forum | 4567 |
+| `notification` | `notification_service` | Lern notification-service | 9012 → 9000 |
+| `odk` | `odk` | Sunbird UCI (ODK forms) | 8080 |
+| `orchestrator` | `uci-orchestrator` | Sunbird UCI | 8686 |
+| `outbound` | `uci-outbound` | Sunbird UCI | 9090 |
+| `player` | `player` | Sunbird portal / player | 3000 |
+| `print` | `print-service` | Sunbird print-service | 5000 |
+| `reloader` | `stakater/reloader` | Stakater Reloader (restarts pods on ConfigMap/Secret change) | — |
+| `report` | `report-service` | Sunbird report-service | 3030 |
+| `search` | `search-service` | Knowlg knowledge-platform | 9004 → 9000 |
+| `taxonomy` | `taxonomy-service` | Knowlg knowledge-platform | 9006 → 9000 |
+| `telemetry` | `telemetry-service` | Sunbird telemetry-service | 9001 |
+| `telemetry-dp-logstash` | `telemetry_logstash` | Logstash for telemetry | 5044 |
+| `transformer` | `uci-transformer` | Sunbird UCI | 9091 |
+| `uci` | `uci_api` | Sunbird UCI API | 9999 |
+| `userorg` | `user_org_service` | Lern userorg-service | 9008 → 9000 |
+
+**Platform infrastructure** (other folders under `sunbird-devops/kubernetes/helm_charts/`):
+
+| Folder | Charts | Purpose |
+|---|---|---|
+| `logging` | `elasticsearch`, `elasticsearch-curator`, `filebeat`, `fluent-bit`, `fluentd-elasticsearch`, `kibana`, `oauth2-proxy` | Log shipping, storage and Kibana UI (behind oauth2-proxy) |
+| `monitoring` | `prometheus-operator`, `alertrules`, `dashboards`, `additional-scrape-configs`, `blackbox-exporter`, `cassandra-jmx-exporter`, `elasticsearch-exporter`, `kafka-exporter`, `kafka-lag-exporter`, `kafka-topic-exporter`, `prometheus-redis-exporter`, `statsd-exporter`, `uptime-kuma`, others | Prometheus/Grafana stack, exporters, alerts, uptime |
+| `istio-system` | `istio`, `istio-init` | Service mesh |
+| `sunbird-RC` | `registry` (`sunbird-rc-core`, 8081), `certificatesign` (`sunbird-rc-certificate-signer`, 8079), `certificateapi` (`sunbird-rc-certificate-api`, 8078) | Sunbird RC registry and certificate signing/rendering |
+| `common_charts` | `oauth2-proxy` | Shared auth proxy chart |
+| `cattle-system`, `rancher`, `networkconfig`, `kube-system` | — | Cluster management / network config (not detailed ◌) |
 
 ## 5. Data architecture
 
@@ -325,6 +385,8 @@ Key tables/indices named by the docs:
 | GCS/Blob | uploads, CSV result files, org-QR logos, catalog Excel |
 
 ## 6. Event / messaging architecture
+
+**Scope.** This section shows the Kafka topics and consumers named in the feature docs: content publish/index, graph events, karma points, workflow, competency, org hierarchy and notifications. It does not cover the full topic catalogue, the telemetry pipeline, or partitions/retention. Read the diagram as: boxes = producers/consumers, arrow labels = topic names, cylinders = stores. Topic prefixes (`{env}.`, `dev.`, `*.`) are environment-specific. Topics provisioned by Ansible (LMS and ML subset only) are in `sunbird-devops/ansible/roles/setup-kafka/defaults/main.yml`; iGOT service topics are set in each chart's env file under `kubernetes/helm_charts/igot-deploy/*/files/`.
 
 ```mermaid
 flowchart LR

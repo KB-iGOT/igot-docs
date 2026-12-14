@@ -485,6 +485,38 @@
         }
       },
       {
+        "key": "cqf",
+        "label": "Quality Framework (CQF)",
+        "source": {
+          "type": "markdown",
+          "path": "learning-hub/course/cqf.md"
+        }
+      },
+      {
+        "key": "aigen",
+        "label": "AI Course Generation",
+        "source": {
+          "type": "markdown",
+          "path": "learning-hub/course/ai-generation.md"
+        }
+      },
+      {
+        "key": "video",
+        "label": "Interactive Video",
+        "source": {
+          "type": "markdown",
+          "path": "learning-hub/course/interactive-video.md"
+        }
+      },
+      {
+        "key": "architecture",
+        "label": "Architecture",
+        "source": {
+          "type": "markdown",
+          "path": "learning-hub/course/architecture.md"
+        }
+      },
+      {
         "key": "srs",
         "label": "SRS",
         "source": {

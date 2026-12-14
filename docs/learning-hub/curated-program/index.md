@@ -184,17 +184,7 @@ flowchart TD
 
 **Note: Content Publisher is authorized to publish Moderated Courses and Moderated Programs. Public Curated Programs must be published by the SPV Publisher (Page 35062022, §3).*
 
-## 9. Feature Evolution Across Releases
-
-| Release / Phase | Jira Issues | Earlier Baseline | Change Introduced | Business & Technical Impact | Evidence |
-|---|---|---|---|---|---|
-| **Pre-Release (Jan–Sep 2023)** | [KBE-174: Ability to create a curated program and add live courses](https://karmayogibharat.atlassian.net/browse/KBE-174) (Review), [KBE-150: Should be able to review and publish the curated programs and display for the karmayogi learners to consume](https://karmayogibharat.atlassian.net/browse/KBE-150) (Review), [KBE-148: Should be able to view and consume the curated programs](https://karmayogibharat.atlassian.net/browse/KBE-148) (Review), [KBE-149: Should be able to view certificate on completion of the curated program](https://karmayogibharat.atlassian.net/browse/KBE-149) (To Do) | Individual courses only; no concept of bundled curricula. | Initial implementation of "Open Program" (later renamed Curated Program). Basic course bundling and certificate issuing. | Transition from OpenForge tracker (AID 94322) to Jira. Established program hierarchy and TOC player view. | [KBE-174: Ability to create a curated program and add live courses](https://karmayogibharat.atlassian.net/browse/KBE-174) (Review), [KBE-365: Changing all the setting from open program to curated program for Creation and publishing the curated progam](https://karmayogibharat.atlassian.net/browse/KBE-365) (Done) |
-| **Q2 / Sprint 8 (Nov 2023)** | [KB-452: Q2 \| CBP Publishing \| Course vs Program publishing flow for SPV](https://karmayogibharat.atlassian.net/browse/KB-452) (KB Approved), [KB-453: Q2 \| CBP Publishing \| CQS and Self Curation should be removed for content creator, content reviewer and publisher for invite only and curated program](https://karmayogibharat.atlassian.net/browse/KB-453) (Prod Deployed), [KB-454: Q2 \| CBP Publishing \| Update the subheading to suitable wording for curated program](https://karmayogibharat.atlassian.net/browse/KB-454) (Prod Deployed), [KB-457: Q2 \| CBP Editing \| Program Editing](https://karmayogibharat.atlassian.net/browse/KB-457) (KB Approved), [KB-466: Q2 \| CBP Publishing \| Editing a live program In-Progress](https://karmayogibharat.atlassian.net/browse/KB-466) | Programs required full CQS checks and profanity scans; live programs allowed editing course composition. | 1. Removed CQS and Self-Curation tabs for Curated Programs. 2. Immutability enforced: courses cannot be added/deleted in live programs. 3. Updated UI guidance copy. 4. Recall-to-draft gating implemented. | Prevented broken learner progress when course lists changed. Eliminated redundant reviewer approvals for pre-verified courses. | [KB-452: Q2 \| CBP Publishing \| Course vs Program publishing flow for SPV](https://karmayogibharat.atlassian.net/browse/KB-452) (KB Approved), [KB-457: Q2 \| CBP Editing \| Program Editing](https://karmayogibharat.atlassian.net/browse/KB-457) (KB Approved), Page 21266503 |
-| **Q3 (Jan–Mar 2024)** | [KB-1945: Q3 \| Content Portal Redesign \| Create program](https://karmayogibharat.atlassian.net/browse/KB-1945) (Prod Deployed), [KB-1946: Q3 \| Content Portal Redesign \| Batch management for program](https://karmayogibharat.atlassian.net/browse/KB-1946) (Prod Deployed) | Program creation had rigid visibility; batch management was restricted. | 1. Content Portal Redesign. 2. 4-way access taxonomy (Curated, Moderated, Invite-Only, Blended). 3. Automated batch creation for Curated Programs. 4. Bulk learner CSV upload for Invite-Only. | Redesigned authoring UI, multi-ministry intersection rules for moderated programs, and automated open batching. | [KB-1945: Q3 \| Content Portal Redesign \| Create program](https://karmayogibharat.atlassian.net/browse/KB-1945) (Prod Deployed), [KB-1946: Q3 \| Content Portal Redesign \| Batch management for program](https://karmayogibharat.atlassian.net/browse/KB-1946) (Prod Deployed), Page 35062022 |
-| **Q4 (Apr–Jul 2024)** | [KB-3756: Q4 \| Karma Programs](https://karmayogibharat.atlassian.net/browse/KB-3756) (Prod Deployed), [KB-3759: Q4 l Karma Programs l Portal \| Access Karma Programs \| Product UI UX](https://karmayogibharat.atlassian.net/browse/KB-3759) (Done) | Curated programs only discoverable via general search or Learn Hub catalog. | Introduction of "Karma Programs" thematic strip on learner homepage. Program tagging by creators and SPV admins. | High-visibility discovery strip; dynamic hiding if no programs are tagged or if learner lacks MDO eligibility. | [KB-3756: Q4 \| Karma Programs](https://karmayogibharat.atlassian.net/browse/KB-3756) (Prod Deployed) |
-| **Q8 / Sprint 25–27 (Mar–Jul 2025)** | [KB-8065: Q8 \| L2 Assessments/CAP \| Creation of L2 Assessments/CAP](https://karmayogibharat.atlassian.net/browse/KB-8065) (KB Approved), [KB-8066: Q8 \| L2 Assessments/CAP \| Learner consumption](https://karmayogibharat.atlassian.net/browse/KB-8066) (KB Approved), [KB-8841: Q8 \| Learning Path \| Curated Program \| Add Final Assessment](https://karmayogibharat.atlassian.net/browse/KB-8841) (Prod Deployed), [KB-8842: Q8 \| Learning Path \| Curated Program \| Add Final Assessment Locking](https://karmayogibharat.atlassian.net/browse/KB-8842) (Prod Deployed) | Curated programs were strictly course aggregates without program-level assessments. | 1. Integrated Final Assessment (L2) into Curated Programs. 2. Final Assessment Locking mechanism. 3. Standalone `cb-ext-assessment-service` microservice deployed. 4. CAP scheduling. | Realized DoPT mandate for holistic competency verification; locked capstones prevent cheating or skipping core courses. | [KB-8065: Q8 \| L2 Assessments/C AP \| Creation of L2 Assessments/CAP](https://karmayogibharat.atlassian.net/browse/KB-8065) (KB Approved), [KB-8842: Q8 \| Learning Path \| Curated Program \| Add Final Assessment Locking](https://karmayogibharat.atlassian.net/browse/KB-8842) (Prod Deployed), Page 373915757 |
-
-## 10. Functional Capabilities by Lifecycle Stage
+## 9. Functional Capabilities by Lifecycle Stage
 
 ```mermaid
 flowchart LR
@@ -203,9 +193,9 @@ flowchart LR
     S5 --> S6["6. EVALUATE<br/>Gated L2 Assessment"] --> S7["7. CERTIFY<br/>Dual Mints Course/Prog"] --> S8["8. REPORT<br/>Analytics & Pipelines"]
 ```
 
-## 11. Program Creation and Configuration
+## 10. Program Creation and Configuration
 
-### 11.1 Entry Point and Initial Form
+### 10.1 Entry Point and Initial Form
 
 The Content Creator accesses the Content Portal at `cbp.igotkarmayogi.gov.in`, navigates to **My Content**, and selects **Create New** -> **Program** ([KB-1945: Q3 | Content Portal Redesign | Create program](https://karmayogibharat.atlassian.net/browse/KB-1945) (Prod Deployed), Page 35062022).<br>The initialization modal requires:
 
@@ -218,7 +208,7 @@ The Content Creator accesses the Content Portal at `cbp.igotkarmayogi.gov.in`, n
   - *Custom users*: Tags as Invite-Only Program.
   - *Blended program*: Checkbox enabling offline modules, classroom templates, and attendance workflows.
 
-### 11.2 State Persistence and Entity Identifiers
+### 10.2 State Persistence and Entity Identifiers
 
 Submitting the form executes a synchronous POST to `/action/content/v3/create`. The backend content repository persists the draft entity with:
 
@@ -227,9 +217,9 @@ Submitting the form executes a synchronous POST to `/action/content/v3/create`. 
 - `primaryCategory = "Curated Program"`
 - Unique identifier: `do_PID...` (Sunbird hierarchy identifier).
 
-## 12. Content Curation and Association
+## 11. Content Curation and Association
 
-### 12.1 Course Discovery and Eligibility Verification
+### 11.1 Course Discovery and Eligibility Verification
 
 `[Confirmed by Documentation & Implementation]`<br>When the creator advances to the **Content** tab:
 
@@ -241,7 +231,7 @@ Submitting the form executes a synchronous POST to `/action/content/v3/create`. 
 3. **Reference by Identity**: Courses are associated by reference (`do_CID...`). The underlying course assets, videos, and quizzes are not duplicated; they remain linked to the canonical course identifier.
 4. **Sequencing**: Creators can reorder child courses within the curriculum using drag-and-drop or position indices to define the recommended pedagogical order.
 
-### 12.2 Program Settings & Competency Tagging
+### 11.2 Program Settings & Competency Tagging
 
 Creators configure essential metadata under **Program Settings**:
 
@@ -249,15 +239,15 @@ Creators configure essential metadata under **Program Settings**:
 - **Description & Learning Objectives**: Curricular summary.
 - **Competency Tagging**: Tagged against verified competencies from the FRAC (Framework for Roles, Activities, and Competencies) dictionary, selecting competency type, theme, and sub-theme (Page 35062022, §5.10).
 
-## 13. Validation, Review, and Publication
+## 12. Validation, Review, and Publication
 
-### 13.1 Streamlined Governance: Bypass of CQS and Self-Curation
+### 12.1 Streamlined Governance: Bypass of CQS and Self-Curation
 
 `[Confirmed by KB-452 & KB-453]`<br>For standard course authoring, creators must complete a 7-section Content Quality Score (CQS) assessment (requiring score overall and across all sections) and run automated PDF profanity scans (Self Curation).
 
 - **Curated Program Rule**: Because every associated course is already live and verified, **CQS and Self-Curation tabs are completely removed** from the Curated Program authoring, review, and publishing screens. Reviewers and publishers are strictly prevented from re-evaluating individual courses.
 
-### 13.2 Reviewer Workflow and Rejection Loops
+### 12.2 Reviewer Workflow and Rejection Loops
 
 1. Creator clicks **Send for Review** -> state transitions to `Under Review`.
 2. Content Reviewer opens **For Review** tab, previews the program structure, and chooses:
@@ -266,7 +256,7 @@ Creators configure essential metadata under **Program Settings**:
 
 3. **Recall Mechanism**: Prior to publishing, creators can invoke **Recall content to draft** from either `Under Review` or `Under Publish` tabs (Page 21266503, Page 35062022 §5.2.1.8).
 
-### 13.3 SPV Publishing & Automated Batch Creation
+### 12.3 SPV Publishing & Automated Batch Creation
 
 `[Confirmed by KB-1946 & Page 35062022 §5.4]`
 
@@ -275,9 +265,9 @@ Creators configure essential metadata under **Program Settings**:
 - **Automated Batching**: Unlike blended or invite-only programs where batches require manual coordination, the platform backend **automatically generates an open, self-paced batch** for Curated Programs upon successful publishing.
 - The program status transitions to `Live` and is indexed in Elasticsearch for platform discovery.
 
-## 14. Discovery, Access, and Enrolment
+## 13. Discovery, Access, and Enrolment
 
-### 14.1 Discovery Channels
+### 13.1 Discovery Channels
 
 Learners discover live Curated Programs via:
 
@@ -286,7 +276,7 @@ Learners discover live Curated Programs via:
 3. **Karma Programs Strip** ([KB-3756: Q4 | Karma Programs](https://karmayogibharat.atlassian.net/browse/KB-3756) (Prod Deployed)): A curated strip on the learner homepage. If an SPV administrator tags a curated program to a Karma Program category, it appears prominently on the homepage.
 4. **Scheduled Assessments Section** ([KB-8066: Q8 | L2 Assessments/CAP | Learner consumption](https://karmayogibharat.atlassian.net/browse/KB-8066) (KB Approved)): When designated as a Comprehensive Assessment Program (CAP), the program card displays duration timelines directly on the homepage.
 
-### 14.2 Enrolment Mechanics
+### 13.2 Enrolment Mechanics
 
 `[Confirmed by Implementation & KB-1946]`
 
@@ -294,9 +284,9 @@ Learners discover live Curated Programs via:
 - When a learner clicks **Enrol**, the platform invokes the enrollment service (`/action/course/v1/enrol`).
 - The system checks whether the user already has active enrolments in any of the constituent child courses. If present, existing progress is immediately linked to the program enrollment.
 
-## 15. Learning and Content Consumption
+## 14. Learning and Content Consumption
 
-### 15.1 Table of Contents (TOC) and Course Launch
+### 14.1 Table of Contents (TOC) and Course Launch
 
 Upon enrolment, the learner lands on the Program TOC page:
 
@@ -304,7 +294,7 @@ Upon enrolment, the learner lands on the Program TOC page:
 - Lists constituent courses with individual status badges (`Not Started`, `In Progress`, `Completed`).
 - Clicking **Start** or **Resume** deep-links the learner into the target course player.
 
-### 15.2 Bi-Directional Progress Synchronization
+### 14.2 Bi-Directional Progress Synchronization
 
 `[Confirmed by Confluence Doc 21266503 & Defect KB-9650]`<br>Progress tracking is unified across the ecosystem:
 
@@ -312,14 +302,14 @@ Upon enrolment, the learner lands on the Program TOC page:
 2. If a learner consumes *Course B* from within the Curated Program, progress events persist to the learner's universal course progress store (`user_content_consumption`).
 3. Telemetry events (`INTERACT`, `END`) emitted by the player update course progress in Cassandra. When returning to the Program TOC page, the overall program percentage recalculates.
 
-## 16. Assessment Integration (L2 & Final Assessment Locking)
+## 15. Assessment Integration (L2 & Final Assessment Locking)
 
-### 16.1 L1 vs. L2 Assessment Architecture
+### 15.1 L1 vs. L2 Assessment Architecture
 
 - **Level 1 (L1) Assessment**: Resides inside individual courses. Evaluates course-level learning objectives.
 - **Level 2 (L2) Assessment** ([KB-8065: Q8 | L2 Assessments/CAP | Creation of L2 Assessments/CAP](https://karmayogibharat.atlassian.net/browse/KB-8065) (KB Approved)): Resides at the root level of the Curated Program. Evaluates cumulative curricular competency across all constituent courses.
 
-### 16.2 Technical Design of Final Assessment Locking
+### 15.2 Technical Design of Final Assessment Locking
 
 `[Confirmed by Karthikeyan Rajendran's Technical Blueprint in KB-8842 & KB-9043]`<br>To prevent learners from attempting the final assessment before consuming all coursework, the platform implements **Content Gating**:
 
@@ -340,23 +330,23 @@ flowchart TD
 2. **Legacy cb-ext Guard**: Existing read endpoints in legacy `cb-ext` reject any QuestionSet tagged as `Final Program Assessment`, returning `HTTP 400 Bad Request` ("Trying to read invalid assessment type. Higher version API must be used").
 3. **cb-ext-assessment-service Enforcement**: The read API is implemented as a secure `POST` request requiring the program identifier. It inspects child course completion states in `sunbird.user_enrolment`. If even one course is incomplete (`status < 2`), access is blocked.
 
-## 17. Progress Tracking and Completion
+## 16. Progress Tracking and Completion
 
-### 17.1 Program Completion Formula
+### 16.1 Program Completion Formula
 
 `[Confirmed by KB-8842, KB-9639, KB-9742]`<br>A Curated Program reaches **Completed** state (`status = 2`) if and only if:
 
 1. **All Constituent Courses** have achieved `status = 2` (100% consumption of mandatory assets and passing L1 course assessments).
 2. **Final Assessment (L2)** (if configured) has achieved a passing score () and emitted a successful completion event.
 
-### 17.2 Dual Certification Pipeline
+### 16.2 Dual Certification Pipeline
 
 - **Course Certificate**: Automatically issued by Sunbird Certificate Generator upon completion of each individual course.
 - **Program Certificate**: Issued once the overarching Curated Program meets the completion formula. The certificate is rendered dynamically with the program title, issuer logo, and completion timestamp, and made available in the **About** tab and learner profile.
 
-## 18. Reporting, Analytics, and Downstream Consumption
+## 17. Reporting, Analytics, and Downstream Consumption
 
-### 18.1 Reporting Architecture
+### 17.1 Reporting Architecture
 
 `[Confirmed by KBE-151 & Doc 21266503]`
 
@@ -368,9 +358,9 @@ flowchart TD
   - Content Creators & Coordinators: Track enrolment counts, drop-off rates, and completion percentages.
   - MDO Leaders & SPV Admins: Track departmental compliance, competency acquisition, and certification tallies.
 
-## 19. Program Maintenance and Lifecycle Termination
+## 18. Program Maintenance and Lifecycle Termination
 
-### 19.1 Immutability of Program Composition
+### 18.1 Immutability of Program Composition
 
 `[Confirmed by KB-457 & KB-466]`<br>To prevent data corruption, historical progress invalidation, and broken certification states for enrolled learners:
 
@@ -379,7 +369,7 @@ flowchart TD
 - **Course Modifications**: If a constituent course needs updating, the original course author updates the course independently. The Curated Program reflects the updated course version automatically.
 - **Curricular Overhaul**: If the set of courses in a program must change, the creator must retire/archive the existing program and publish a completely new program.
 
-## 20. End-to-End Input-Processing-Output Analysis
+## 19. End-to-End Input-Processing-Output Analysis
 
 | Stage | Input Data | Source / Actor | Processing Component | API / Event Trigger | Persisted Entity & Store | Output / Response | Next Consumer | Failure Handling |
 |---|---|---|---|---|---|---|---|---|
@@ -398,7 +388,7 @@ flowchart TD
 
 *Disclosed Rendering Note*: In accordance with prompt instructions, the system architectures and sequences are modeled as clean, validated Mermaid diagrams. Automated rasterized image generation tools (PNG/SVG) are not directly accessible in this execution environment; rendering remains outstanding.
 
-### 21. Diagram A — Business Context Diagram
+### 20. Diagram A — Business Context Diagram
 
 ```mermaid
 flowchart TB
@@ -441,7 +431,7 @@ flowchart TB
     DataWH --> DoPT
 ```
 
-### 22. Diagram B — Logical Component Architecture Diagram
+### 21. Diagram B — Logical Component Architecture Diagram
 
 ```mermaid
 flowchart TD
@@ -491,7 +481,7 @@ flowchart TD
     Spark --> Postgres
 ```
 
-### 23. Diagram C — Creation and Publishing Sequence Diagram
+### 22. Diagram C — Creation and Publishing Sequence Diagram
 
 ```mermaid
 sequenceDiagram
@@ -532,7 +522,7 @@ sequenceDiagram
     PS-->>CBP: 200 OK (Program is Live)
 ```
 
-### 24. Diagram D — Discovery and Consumption Sequence Diagram
+### 23. Diagram D — Discovery and Consumption Sequence Diagram
 
 ```mermaid
 sequenceDiagram
@@ -565,7 +555,7 @@ sequenceDiagram
     Kong-->>LP: All prerequisites satisfied
 ```
 
-### 25. Diagram E — Assessment Integration (L2 Locking) Diagram
+### 24. Diagram E — Assessment Integration (L2 Locking) Diagram
 
 ```mermaid
 sequenceDiagram
@@ -598,7 +588,7 @@ sequenceDiagram
     end
 ```
 
-### 26. Diagram F — Data and Event Flow Diagram
+### 25. Diagram F — Data and Event Flow Diagram
 
 ```mermaid
 flowchart LR
@@ -645,7 +635,7 @@ flowchart LR
     SparkJob --> DW
 ```
 
-### 27. Diagram G — Complete Lifecycle State Diagram
+### 26. Diagram G — Complete Lifecycle State Diagram
 
 ```mermaid
 stateDiagram-v2
@@ -674,7 +664,7 @@ stateDiagram-v2
     Completed --> [*] : Dual Certificates Issued (Course + Program)
 ```
 
-## 28. API Inventory and Interaction Summary
+## 27. API Inventory and Interaction Summary
 
 | API Identifier | HTTP Method | Endpoint | Source Component | Receiving Service | Auth / Permissions | Request Payload Highlights | Response Structure | Data Store Changes | Evidence Reference |
 |---|---|---|---|---|---|---|---|---|---|
@@ -687,7 +677,7 @@ stateDiagram-v2
 | **Submit L2 Attempt** | `POST` | `/v7/assessment/submit` | Learner Player | cb-ext-assessment-service | Authenticated User Session | `programId`, `assessmentId`, `answers: [...]`, `timeSpent` | `{"result": {"score": 85, "pass": true}}` | Updates `assessment_attempts`; marks program `status = 2` | [KB-8842: Q8 \| Learning Path \| Curated Program \| Add Final Assessment Locking](https://karmayogibharat.atlassian.net/browse/KB-8842) (Prod Deployed), [KB-9248: BE \| Enhance Assessment V7 READ API - to return error for content locking](https://karmayogibharat.atlassian.net/browse/KB-9248) (Done) |
 | **Bulk User Enrol** | `POST` | `/action/program/v1/batch/user/enrol` | Content Portal | Batch Admin Service | Bearer Token (`Program Coordinator`) | `programId`, `batchId`, `userIds: ["usr1", "usr2"]` | `{"result": {"successCount": 2, "errorCount": 0}}` | Bulk inserts rows into `sunbird.user_enrolment` | [KB-2396: DEV \| BE \| Create new endpoint to enrol multiple user for given program and batch](https://karmayogibharat.atlassian.net/browse/KB-2396) (Done), [KB-1946: Q3 \| Content Portal Redesign \| Batch management for program](https://karmayogibharat.atlassian.net/browse/KB-1946) (Prod Deployed) |
 
-## 29. Conceptual Data Model and Entity Relationships
+## 28. Conceptual Data Model and Entity Relationships
 
 ```mermaid
 flowchart TD
@@ -712,7 +702,7 @@ flowchart TD
   - `user_content_consumption`: Tracks granular resource progress.
   - `assessment_aggregates`: Stores L1 and L2 scores, attempt counts, and pass/fail indicators.
 
-## 30. Requirement-to-Implementation Traceability
+## 29. Requirement-to-Implementation Traceability
 
 | Requirement Statement | Business Driver / Source | Architectural Implementation | Implementation Status | Evidence / Validation |
 |---|---|---|---|---|
@@ -726,35 +716,35 @@ flowchart TD
 | **Karma Programs Homepage Strip** | Streamline discovery for prioritized topics ([KB-3756: Q4 \| Karma Programs](https://karmayogibharat.atlassian.net/browse/KB-3756) (Prod Deployed)) | Dynamic UI strip driven by SPV administrative tagging via API handbook. | **Implemented** | [KB-3756: Q4 \| Karma Programs](https://karmayogibharat.atlassian.net/browse/KB-3756) (Prod Deployed), [KB-3759: Q4 l Karma Programs l Portal \| Access Karma Programs \| Product UI UX](https://karmayogibharat.atlassian.net/browse/KB-3759) (Done) |
 | **Bi-Directional Progress Sync** | Seamless recognition across standalone & program contexts | Universal user consumption tracking in Cassandra; Flink streaming summarizer. | **Implemented** | Page 21266503, defect [KB-9650: Regression : The progress of the course content is not reflecting immediately in TOC page content tab when comes back from the player page. It reflects only after page reload.](https://karmayogibharat.atlassian.net/browse/KB-9650) (Done) |
 
-## 31. Failure Scenarios and Exception Handling
+## 30. Failure Scenarios and Exception Handling
 
-### 31.1 Gated Assessment Bypass Attempt
+### 30.1 Gated Assessment Bypass Attempt
 
 - **Trigger**: Learner directly invokes `/v7/assessment/read` via automated script or modified client state without completing constituent courses.
 - **Handled Behavior**: `cb-ext-assessment-service` intercepts the request, evaluates `contextLockingType`, queries child course enrollment records in Cassandra, detects incomplete courses (`status < 2`), and returns `HTTP 400 Bad Request` with message: *"User must complete all the children courses before starting on the Final Assessment."* ([KB-8842: Q8 | Learning Path | Curated Program | Add Final Assessment Locking](https://karmayogibharat.atlassian.net/browse/KB-8842) (Prod Deployed)).
 - **Resolution of Defect KB-9600**: In early lower-environment testing, UI-only locking permitted direct API consumption; verified server-side enforcement was deployed in Sprint 25.
 
-### 31.2 Unpublished / Inaccessible Course Association
+### 30.2 Unpublished / Inaccessible Course Association
 
 - **Trigger**: Content Creator attempts to associate a course that is in Draft or Under Review.
 - **Handled Behavior**: The Content Search API specifically restricts search filters to `status: "Live"` and `primaryCategory: "Course"`. Draft courses are unsearchable and cannot be linked.
 
-### 31.3 Live Program Edit Inconsistency
+### 30.3 Live Program Edit Inconsistency
 
 - **Trigger**: Content Creator attempts to remove a poorly performing course from an active Curated Program.
 - **Handled Behavior**: The UI strips deletion and addition icons from the content table. If an illegal PATCH request is sent directly to the hierarchy endpoint for a live program, the backend rejects the transaction, enforcing the immutability policy established in [KB-457: Q2 | CBP Editing | Program Editing](https://karmayogibharat.atlassian.net/browse/KB-457) (KB Approved) and [KB-466: Q2 | CBP Publishing | Editing a live program In-Progress](https://karmayogibharat.atlassian.net/browse/KB-466).
 
-### 31.4 Progress Reflection Lag on Program TOC
+### 30.4 Progress Reflection Lag on Program TOC
 
 - **Trigger**: Learner completes the last resource in Course 2 and immediately clicks back to the Program TOC.
 - **Identified Defect & Fix**: Tracked under regression [KB-9650: Regression : The progress of the course content is not reflecting immediately in TOC page content tab when comes back from the player page. It reflects only after page reload.](https://karmayogibharat.atlassian.net/browse/KB-9650) (Done), where the TOC page cached prior progress until hard refresh. Fixed by triggering an automated client-side invalidation and re-fetching the hierarchy enrollment payload upon returning from the player page.
 
-### 31.5 Program Certificate Generation Timeout
+### 30.5 Program Certificate Generation Timeout
 
 - **Trigger**: High concurrency spikes on certificate generation worker causing timeouts.
 - **Identified Defect & Fix**: Tracked under [KB-9742: UAT issue : Certificate is not getting generated in TOC page about tab once Curated program is consumed](https://karmayogibharat.atlassian.net/browse/KB-9742) (Done) and [KB-9809: Certificate is not getting generated in TOC page about tab once Curated program is consumed by some users in both QA and UAT environment](https://karmayogibharat.atlassian.net/browse/KB-9809) (Fixed). Resolved by adding an asynchronous retry topic in Kafka and ensuring idempotent certificate generation jobs in the `sunbird-rc` microservice.
 
-## 32. Security, Access Control, and Auditability
+## 31. Security, Access Control, and Auditability
 
 1. **Authentication**: All API requests pass through the Kong API Gateway, validating OAuth2 / Keycloak JWT tokens.
 2. **Role Enforcement**:
@@ -765,7 +755,7 @@ flowchart TD
 3. **Data Protection**: Learner assessment responses and individual score breakdowns are protected. Assessment evaluation logic runs isolated in `cb-ext-assessment-service`.
 4. **Audit Trail**: Every state transition (`Draft` -> `Under Review` -> `Under Publish` -> `Live`) is stamped with the acting `userId`, timestamp, and review remarks, stored immutably in Cassandra audit log tables.
 
-## 33. Dependencies and Integration Points
+## 32. Dependencies and Integration Points
 
 - **FRAC Dictionary Service**: Validates competency taxonomy (Competency, Theme, Sub-theme) during program configuration.
 - **Content Service & Neo4j**: Manages graph relationships, parent-child hierarchies, and composite content definitions.
@@ -775,8 +765,25 @@ flowchart TD
 - **Apache Kafka & Flink**: Ingests player telemetry, tracks consumption milestones, and aggregates analytics.
 - **PostgreSQL Warehouse**: Provides reporting datasets for administrative and DoPT oversight.
 
-## 34. Known Limitations and Technical Debt
+## 33. Known Limitations and Technical Debt
 
 1. **Course Modification Immutability**: While immutability protects enrolled learner integrity, creators cannot replace an obsolete course with an updated version inside an existing program. A full re-authoring of a new program entity is necessary ([KB-457: Q2 | CBP Editing | Program Editing](https://karmayogibharat.atlassian.net/browse/KB-457) (KB Approved)).
 2. **Assessment Gating Granularity**: Assessment locking currently operates on an "All or Nothing" basis (`Course Assessment Only` — requiring 100% completion of all courses). It does not support partial branch gating (e.g., unlocking assessment after completing 3 out of 5 elective courses).
 3. **Draft Course Copy Wishlist**: Creators cannot clone or branch existing course leaf nodes directly from a program; the copy feature remains a separate wishlist item ([KB-273: CBP Editing and Retiring | No Course editing, Copy feature to refresh course and retiring timer.](https://karmayogibharat.atlassian.net/browse/KB-273) (Added to Initiative), mentioned in KB-457 comments).
+
+## Release history
+
+<details>
+<summary>Quarter-by-quarter evolution of this feature (for reference; Q-numbers are Karmayogi Bharat delivery quarters)</summary>
+
+### Feature Evolution Across Releases
+
+| Release / Phase | Jira Issues | Earlier Baseline | Change Introduced | Business & Technical Impact | Evidence |
+|---|---|---|---|---|---|
+| **Pre-Release (Jan–Sep 2023)** | [KBE-174: Ability to create a curated program and add live courses](https://karmayogibharat.atlassian.net/browse/KBE-174) (Review), [KBE-150: Should be able to review and publish the curated programs and display for the karmayogi learners to consume](https://karmayogibharat.atlassian.net/browse/KBE-150) (Review), [KBE-148: Should be able to view and consume the curated programs](https://karmayogibharat.atlassian.net/browse/KBE-148) (Review), [KBE-149: Should be able to view certificate on completion of the curated program](https://karmayogibharat.atlassian.net/browse/KBE-149) (To Do) | Individual courses only; no concept of bundled curricula. | Initial implementation of "Open Program" (later renamed Curated Program). Basic course bundling and certificate issuing. | Transition from OpenForge tracker (AID 94322) to Jira. Established program hierarchy and TOC player view. | [KBE-174: Ability to create a curated program and add live courses](https://karmayogibharat.atlassian.net/browse/KBE-174) (Review), [KBE-365: Changing all the setting from open program to curated program for Creation and publishing the curated progam](https://karmayogibharat.atlassian.net/browse/KBE-365) (Done) |
+| **Q2 / Sprint 8 (Nov 2023)** | [KB-452: Q2 \| CBP Publishing \| Course vs Program publishing flow for SPV](https://karmayogibharat.atlassian.net/browse/KB-452) (KB Approved), [KB-453: Q2 \| CBP Publishing \| CQS and Self Curation should be removed for content creator, content reviewer and publisher for invite only and curated program](https://karmayogibharat.atlassian.net/browse/KB-453) (Prod Deployed), [KB-454: Q2 \| CBP Publishing \| Update the subheading to suitable wording for curated program](https://karmayogibharat.atlassian.net/browse/KB-454) (Prod Deployed), [KB-457: Q2 \| CBP Editing \| Program Editing](https://karmayogibharat.atlassian.net/browse/KB-457) (KB Approved), [KB-466: Q2 \| CBP Publishing \| Editing a live program In-Progress](https://karmayogibharat.atlassian.net/browse/KB-466) | Programs required full CQS checks and profanity scans; live programs allowed editing course composition. | 1. Removed CQS and Self-Curation tabs for Curated Programs. 2. Immutability enforced: courses cannot be added/deleted in live programs. 3. Updated UI guidance copy. 4. Recall-to-draft gating implemented. | Prevented broken learner progress when course lists changed. Eliminated redundant reviewer approvals for pre-verified courses. | [KB-452: Q2 \| CBP Publishing \| Course vs Program publishing flow for SPV](https://karmayogibharat.atlassian.net/browse/KB-452) (KB Approved), [KB-457: Q2 \| CBP Editing \| Program Editing](https://karmayogibharat.atlassian.net/browse/KB-457) (KB Approved), Page 21266503 |
+| **Q3 (Jan–Mar 2024)** | [KB-1945: Q3 \| Content Portal Redesign \| Create program](https://karmayogibharat.atlassian.net/browse/KB-1945) (Prod Deployed), [KB-1946: Q3 \| Content Portal Redesign \| Batch management for program](https://karmayogibharat.atlassian.net/browse/KB-1946) (Prod Deployed) | Program creation had rigid visibility; batch management was restricted. | 1. Content Portal Redesign. 2. 4-way access taxonomy (Curated, Moderated, Invite-Only, Blended). 3. Automated batch creation for Curated Programs. 4. Bulk learner CSV upload for Invite-Only. | Redesigned authoring UI, multi-ministry intersection rules for moderated programs, and automated open batching. | [KB-1945: Q3 \| Content Portal Redesign \| Create program](https://karmayogibharat.atlassian.net/browse/KB-1945) (Prod Deployed), [KB-1946: Q3 \| Content Portal Redesign \| Batch management for program](https://karmayogibharat.atlassian.net/browse/KB-1946) (Prod Deployed), Page 35062022 |
+| **Q4 (Apr–Jul 2024)** | [KB-3756: Q4 \| Karma Programs](https://karmayogibharat.atlassian.net/browse/KB-3756) (Prod Deployed), [KB-3759: Q4 l Karma Programs l Portal \| Access Karma Programs \| Product UI UX](https://karmayogibharat.atlassian.net/browse/KB-3759) (Done) | Curated programs only discoverable via general search or Learn Hub catalog. | Introduction of "Karma Programs" thematic strip on learner homepage. Program tagging by creators and SPV admins. | High-visibility discovery strip; dynamic hiding if no programs are tagged or if learner lacks MDO eligibility. | [KB-3756: Q4 \| Karma Programs](https://karmayogibharat.atlassian.net/browse/KB-3756) (Prod Deployed) |
+| **Q8 / Sprint 25–27 (Mar–Jul 2025)** | [KB-8065: Q8 \| L2 Assessments/CAP \| Creation of L2 Assessments/CAP](https://karmayogibharat.atlassian.net/browse/KB-8065) (KB Approved), [KB-8066: Q8 \| L2 Assessments/CAP \| Learner consumption](https://karmayogibharat.atlassian.net/browse/KB-8066) (KB Approved), [KB-8841: Q8 \| Learning Path \| Curated Program \| Add Final Assessment](https://karmayogibharat.atlassian.net/browse/KB-8841) (Prod Deployed), [KB-8842: Q8 \| Learning Path \| Curated Program \| Add Final Assessment Locking](https://karmayogibharat.atlassian.net/browse/KB-8842) (Prod Deployed) | Curated programs were strictly course aggregates without program-level assessments. | 1. Integrated Final Assessment (L2) into Curated Programs. 2. Final Assessment Locking mechanism. 3. Standalone `cb-ext-assessment-service` microservice deployed. 4. CAP scheduling. | Realized DoPT mandate for holistic competency verification; locked capstones prevent cheating or skipping core courses. | [KB-8065: Q8 \| L2 Assessments/C AP \| Creation of L2 Assessments/CAP](https://karmayogibharat.atlassian.net/browse/KB-8065) (KB Approved), [KB-8842: Q8 \| Learning Path \| Curated Program \| Add Final Assessment Locking](https://karmayogibharat.atlassian.net/browse/KB-8842) (Prod Deployed), Page 373915757 |
+
+</details>

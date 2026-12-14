@@ -1,4 +1,4 @@
-import { Navigate, useParams } from 'react-router-dom';
+import { Link, Navigate, useParams } from 'react-router-dom';
 import { Breadcrumbs, type Crumb } from '../components/ui/Breadcrumbs';
 import { HubCards } from '../components/catalog/HubCards';
 import { EntryList } from '../components/catalog/EntryList';
@@ -7,7 +7,7 @@ import styles from './HubListPage.module.css';
 
 const INTRO: Record<string, string> = {
   learning: 'Features for learning content: courses, programs, assessments and pathways.',
-  features: 'Platform-wide features with user guides, APIs, diagrams and operational details.',
+  features: 'Platform-wide features with user guides, APIs, diagrams and operational details. Learning features (courses, programs such as Blended Program, assessments, Multilingual) are under Learning Hub.',
   registration: 'How users and organisations get onto the platform.',
   course: 'Courses: creation and management, languages, moderation and invite-only access.',
   programs: 'Programs that bundle courses: blended, invite-only, moderated and curated.',
@@ -45,6 +45,7 @@ export function HubListPage() {
       <Breadcrumbs items={crumbsFor(hub.id, hub.name)} />
       <h1 className={styles.h1}>{hub.name}</h1>
       <p className={styles.lead}>{INTRO[hub.id] ?? ''} <span className={styles.count}>{entries.length} {entries.length === 1 ? 'entry' : 'entries'}</span></p>
+      {hub.id === 'features' && <p className={styles.lead}><Link to="/features">Looking for a specific feature? See all features A–Z, across every hub →</Link></p>}
       <EntryList entries={entries} />
     </div>
   );

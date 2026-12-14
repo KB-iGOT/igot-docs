@@ -8,6 +8,7 @@ import { PlatformOverviewPage } from './pages/PlatformOverviewPage';
 import { EtlAnalyticsPage } from './pages/EtlAnalyticsPage';
 import { DocPage } from './pages/DocPage';
 import { ApiDocsPage } from './pages/ApiDocsPage';
+import { AllFeaturesPage } from './pages/AllFeaturesPage';
 import { docPages } from './lib/docPages';
 
 /* Hash routing: the build is static files (GitHub Pages / any web server) with no server-side rewrites. */
@@ -22,6 +23,7 @@ const router = createHashRouter([
       ...docPages.map((d) => ({ path: d.route, element: <DocPage title={d.title} path={d.path} parents={d.parents} /> })),
       { path: 'hubs', element: <HubListPage /> },
       { path: 'hubs/:hubId', element: <HubListPage /> },
+      { path: 'features', element: <AllFeaturesPage /> },
       { path: 'features/:featureId', element: <FeaturePage /> },
       { path: 'features/:featureId/:tabKey', element: <FeaturePage /> },
       { path: '*', element: <NotFoundPage /> },

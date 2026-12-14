@@ -196,3 +196,11 @@
 .mdwrap .diagram { margin: 0 0 18px; border: 1px solid #00000014; border-radius: 12px; overflow: auto; background: #F8FAFC; }
 .mdwrap .diagram svg { display: block; min-width: 900px; width: 100%; height: auto; }
 @media (max-width: 760px) { .doc-page-crumbs { padding: 16px 16px 0; } }
+
+/* the section or glossary row a search result opened */
+.mdwrap .search-hit { background: #FFF4CC; transition: background .6s ease; scroll-margin-top: calc(var(--header-h, 64px) + 16px); }
+.mdwrap h2, .mdwrap h3, .mdwrap h4, .mdwrap tr { scroll-margin-top: calc(var(--header-h, 64px) + 16px); }
+/* collapsed blocks in the docs (Release history) */
+.mdwrap details { border: 1px solid var(--border); border-radius: 10px; padding: 10px 14px; margin: 12px 0; background: var(--surface-muted); }
+.mdwrap details > summary { cursor: pointer; font-weight: 700; color: var(--navy); }
+.mdwrap details[open] > summary { margin-bottom: 8px; }

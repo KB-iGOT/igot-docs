@@ -429,33 +429,7 @@ flowchart TD
     CA -->|"Learners complete curriculum#59; closed batches reach endDate#59; certs delivered"| EX["EXPIRED (CLOSED BATCH)<br/>No further enrollments or consumption permitted for that closed cohort"]
 ```
 
-## 19. Quarter-Wise Feature Evolution (Q2–Q14)
-
-```mermaid
----
-title: FEATURE EVOLUTION TIMELINE (Q2 - Q14)
----
-flowchart LR
-    Q2["Q2: Foundations<br/>[KB-452]<br/>Course vs.<br/>Program Flow"] --> Q3["Q3: Core Redesign<br/>[KB-1936]<br/>MP Access Model<br/>Open/Close Batch"]
-    Q3 --> Q4["Q4: Karma Programs<br/>[KB-3756]<br/>Discovery Strips<br/>Web/Mobile View"]
-    Q4 --> Q67["Q6-Q7: Search & UX<br/>[KB-7067/7869]<br/>Faceted Filters<br/>Coordinator UX"]
-    Q67 --> Q8["Q8: Access Control<br/>[KB-8819/9333]<br/>Org Access Gating<br/>App Filter Suite"]
-    Q8 --> Q11["Q11-Q14: Maturation<br/>[KB-13016/17]<br/>Governance,<br/>Peer Validation"]
-```
-
-### Quarter-by-Quarter Evolution Details
-
-| Quarter | Epic / User Story | Functional Focus & Changes Introduced | Architectural & Operational Impact |
-|---|---|---|---|
-| **Q2** | [**KB-452**](https://karmayogibharat.atlassian.net/browse/KB-452) | Established baseline distinction between single Course and parent Program publishing flows for SPV. | Separated content schemas in Neo4j Knowledge Graph. |
-| **Q3** | [**KB-1936**](https://karmayogibharat.atlassian.net/browse/KB-1936) • [KB-1945](https://karmayogibharat.atlassian.net/browse/KB-1945) • [KB-1946](https://karmayogibharat.atlassian.net/browse/KB-1946) • [KB-1950](https://karmayogibharat.atlassian.net/browse/KB-1950) | **Architectural Introduction of Moderated Program:** • Unified 3-card creation modal (Course, Program, Assessment). • `MDO Specific` access configuration tagging content as Moderated Program. • Introduction of the Verified Karmayogi toggle. • Defined intersection rules for bundling moderated courses. • Program Coordinator Batch Management supporting Open vs. Close batches. | Established MDO tenancy checks in LMS Course Service and batch state machines. |
-| **Q4** | [**KB-3756**](https://karmayogibharat.atlassian.net/browse/KB-3756) • [KB-4493](https://karmayogibharat.atlassian.net/browse/KB-4493) • [KB-4288](https://karmayogibharat.atlassian.net/browse/KB-4288) | **Karma Programs Integration:** • Surfaced Moderated Programs on learner homepage strips. • Resolved edge cases regarding multi-MDO tagging. | Integrated Playlist APIs and homepage dynamic banner feeds. |
-| **Q6** | [**KB-7067**](https://karmayogibharat.atlassian.net/browse/KB-7067) | Improved navigation and user experience for Program Coordinators managing multiple program batches. | Streamlined CBP batch management grid and search performance. |
-| **Q7** | [**KB-7869**](https://karmayogibharat.atlassian.net/browse/KB-7869) – [**KB-7872**](https://karmayogibharat.atlassian.net/browse/KB-7872) | Deployed NLP-based search and multi-faceted filtering on Web and Mobile, allowing users to filter by Program Type. | Upgraded Elasticsearch queries to index access paths and program taxonomies. |
-| **Q8** | [**KB-8819**](https://karmayogibharat.atlassian.net/browse/KB-8819) • [KB-9603](https://karmayogibharat.atlassian.net/browse/KB-9603) • [KB-9333](https://karmayogibharat.atlassian.net/browse/KB-9333) • [KB-9337](https://karmayogibharat.atlassian.net/browse/KB-9337) | **Standardized Access Control & Catalog Filters:** • Formalized user-group based access control architecture. • Implemented native catalog filter checkboxes for "Moderated Program" across Web and Mobile. | Hardened access-control evaluation in gateway microservices. |
-| **Q11–Q14** | [**KB-13016**](https://karmayogibharat.atlassian.net/browse/KB-13016) • [**KB-13017**](https://karmayogibharat.atlassian.net/browse/KB-13017) | Platform maturation, peer validation survey integration, and multi-tenant reporting optimizations. | Telemetry pipeline optimizations and Cassandra report indexing. |
-
-## 20. Business Rules and Validations
+## 19. Business Rules and Validations
 
 **BUSINESS RULES & CONSTRAINTS MATRIX**
 
@@ -472,7 +446,7 @@ flowchart LR
 | BR-MP-09 | Single Enrollment | A user cannot hold simultaneous active enrollments in multiple batches of the same program. |
 | BR-MP-10 | Completion Rollup | Program completes (status = 2) only when 100% of all bundled child courses reach completion status = 2. |
 
-## 21. System Architecture and Component Interactions
+## 20. System Architecture and Component Interactions
 
 ```mermaid
 ---
@@ -506,7 +480,7 @@ flowchart TD
     S3 --> D3
 ```
 
-## 22. Data Model and Entity Relationships
+## 21. Data Model and Entity Relationships
 
 ```mermaid
 ---
@@ -535,7 +509,7 @@ flowchart TD
   - Primary Key: `(userid, courseid, batchid)`.
   - Columns: `status` (`1`=In-Progress, `2`=Completed), `active` (`true`), `progress`, `certificates`.
 
-## 23. API and Integration Dependencies
+## 22. API and Integration Dependencies
 
 | Method | Endpoint | Producer Service | Purpose | Security & Authorization |
 |---|---|---|---|---|
@@ -547,7 +521,7 @@ flowchart TD
 | `POST` | `/course/v1/content/state/update` | `sunbird-course-service` | Emits progress telemetry for child course units. | Enrolled Learner session. |
 | `POST` | `/api/content/v1/search` | `search-service` | Queries Elasticsearch applying MDO-restricted filters. | Gateway-injected `rootOrgId`. |
 
-## 24. Error Handling and Exception Scenarios
+## 23. Error Handling and Exception Scenarios
 
 **EXCEPTION SCENARIO RECOVERY MATRIX**
 
@@ -560,7 +534,7 @@ flowchart TD
 | Ineligible learner hits TOC direct URL | HTTP 403 Forbidden Intercepted by Angular | Route guard redirects to /app/home with access denied. |
 | Learner attempts late closed batch enrollment | HTTP 400 Bad Request (ERR_ENROLMENT_CLOSED) | Banner: "Enrollment window closed on [date]." |
 
-## 25. Requirement-to-Implementation Mapping
+## 24. Requirement-to-Implementation Mapping
 
 | Requirement Identifier | Source Document | Jira Story | Implemented Architecture / Service | Verification Status |
 |---|---|---|---|---|
@@ -571,7 +545,7 @@ flowchart TD
 | **Catalog Faceted Filters** | `KB_FRS_CP Redesign` | [KB-9333](https://karmayogibharat.atlassian.net/browse/KB-9333) | Elasticsearch query transformers on Learner Web/App | **Fully Implemented** |
 | **Karma Programs Strip** | `SRS - Karma Programs` | [KB-4493](https://karmayogibharat.atlassian.net/browse/KB-4493) | Angular Homepage carousel & Playlist Read Service | **Fully Implemented** |
 
-## 26. Functional Coverage Matrix
+## 25. Functional Coverage Matrix
 
 | Functional Area | Epic Coverage | Story Coverage | PRD/BRD Coverage | FRS Coverage | SRS Coverage | Implementation Status |
 |---|---|---|---|---|---|---|
@@ -582,7 +556,7 @@ flowchart TD
 | **Homepage Discovery Strips** | [KB-3756](https://karmayogibharat.atlassian.net/browse/KB-3756) | [KB-4493](https://karmayogibharat.atlassian.net/browse/KB-4493) | Complete | Complete | `SRS - Karma Programs` | **Fully Implemented** |
 | **Catalog & Mobile Filters** | [KB-8819](https://karmayogibharat.atlassian.net/browse/KB-8819) | [KB-9337](https://karmayogibharat.atlassian.net/browse/KB-9337) | Complete | Complete | Complete | **Fully Implemented** |
 
-## 27. Gap Analysis and Current-State Assessment
+## 26. Gap Analysis and Current-State Assessment
 
 | Gap ID | Functional Domain | Documented Expectation | Observed Implementation Evidence | Impact & Risk | Recommended Remediation |
 |---|---|---|---|---|---|
@@ -590,19 +564,52 @@ flowchart TD
 | **GAP-02** | **Dynamic MDO Expansion** | FRS dictates MDOs can only be reduced in Program Settings, not added. | Program update API accepts modified `accessPaths` array without strict delta checks. | Content creators might accidentally expose live programs to new MDOs. | Implement strict backend payload diff validation rejecting additions post-publishing. |
 | **GAP-03** | **Unbatched TOC UX** | Eligible learners can inspect TOC when unbatched, but enrollment button state varies. | Mobile app occasionally renders disabled spinner rather than explicit message. | Minor learner confusion regarding program availability. | Standardize mobile banner component to state: "Batch scheduling in progress." |
 
-## 28. Business Value and Platform Impact
+## 27. Business Value and Platform Impact
 
 - **Institutional Autonomy:** Ministries can author and run exclusive capacity-building curricula tailored to departmental directives without public visibility.
 - **Cadre Compliance:** Guarantees that sensitive training (e.g., defense, finance, audit protocols) is consumed exclusively by verified officers.
 - **Pedagogical Integrity:** Intersection logic prevents broken learning journeys, ensuring learners always have valid entitlements to every bundled course.
 - **Catalog Cleanliness:** Suppresses hundreds of department-specific programs from general platform search, significantly improving discovery for nationwide open courses.
 
-## 29. Recommendations and Future Enhancements
+## 28. Recommendations and Future Enhancements
 
 1. **Dynamic MDO Cohort Expansion:** Allow publishers to append new target MDOs to a published Moderated Program via a governed re-approval workflow without forcing program replication.
 2. **Automated Notification Triggers:** Dispatch automated alerts to civil servants when their MDO is added to a newly published Moderated Program.
 3. **Automated Batch Rollover:** Provide Program Coordinators with automated batch cloning tools to roll over expiring Closed Batches into subsequent quarters.
 
-## 30. Conclusion
+## 29. Conclusion
 
 The **Moderated Program** represents a core evolutionary milestone in the iGOT Karmayogi digital architecture. By synthesizing institutional access gating, mathematical course intersection rules, and flexible batch management, the platform bridges open civil service learning with rigorous departmental governance. The feature stands fully deployed across production web and mobile environments, supporting nationwide institutional training programs.
+
+## Release history
+
+<details>
+<summary>Quarter-by-quarter evolution of this feature (for reference; Q-numbers are Karmayogi Bharat delivery quarters)</summary>
+
+### Quarter-Wise Feature Evolution (Q2–Q14)
+
+```mermaid
+---
+title: FEATURE EVOLUTION TIMELINE (Q2 - Q14)
+---
+flowchart LR
+    Q2["Q2: Foundations<br/>[KB-452]<br/>Course vs.<br/>Program Flow"] --> Q3["Q3: Core Redesign<br/>[KB-1936]<br/>MP Access Model<br/>Open/Close Batch"]
+    Q3 --> Q4["Q4: Karma Programs<br/>[KB-3756]<br/>Discovery Strips<br/>Web/Mobile View"]
+    Q4 --> Q67["Q6-Q7: Search & UX<br/>[KB-7067/7869]<br/>Faceted Filters<br/>Coordinator UX"]
+    Q67 --> Q8["Q8: Access Control<br/>[KB-8819/9333]<br/>Org Access Gating<br/>App Filter Suite"]
+    Q8 --> Q11["Q11-Q14: Maturation<br/>[KB-13016/17]<br/>Governance,<br/>Peer Validation"]
+```
+
+#### Quarter-by-Quarter Evolution Details
+
+| Quarter | Epic / User Story | Functional Focus & Changes Introduced | Architectural & Operational Impact |
+|---|---|---|---|
+| **Q2** | [**KB-452**](https://karmayogibharat.atlassian.net/browse/KB-452) | Established baseline distinction between single Course and parent Program publishing flows for SPV. | Separated content schemas in Neo4j Knowledge Graph. |
+| **Q3** | [**KB-1936**](https://karmayogibharat.atlassian.net/browse/KB-1936) • [KB-1945](https://karmayogibharat.atlassian.net/browse/KB-1945) • [KB-1946](https://karmayogibharat.atlassian.net/browse/KB-1946) • [KB-1950](https://karmayogibharat.atlassian.net/browse/KB-1950) | **Architectural Introduction of Moderated Program:** • Unified 3-card creation modal (Course, Program, Assessment). • `MDO Specific` access configuration tagging content as Moderated Program. • Introduction of the Verified Karmayogi toggle. • Defined intersection rules for bundling moderated courses. • Program Coordinator Batch Management supporting Open vs. Close batches. | Established MDO tenancy checks in LMS Course Service and batch state machines. |
+| **Q4** | [**KB-3756**](https://karmayogibharat.atlassian.net/browse/KB-3756) • [KB-4493](https://karmayogibharat.atlassian.net/browse/KB-4493) • [KB-4288](https://karmayogibharat.atlassian.net/browse/KB-4288) | **Karma Programs Integration:** • Surfaced Moderated Programs on learner homepage strips. • Resolved edge cases regarding multi-MDO tagging. | Integrated Playlist APIs and homepage dynamic banner feeds. |
+| **Q6** | [**KB-7067**](https://karmayogibharat.atlassian.net/browse/KB-7067) | Improved navigation and user experience for Program Coordinators managing multiple program batches. | Streamlined CBP batch management grid and search performance. |
+| **Q7** | [**KB-7869**](https://karmayogibharat.atlassian.net/browse/KB-7869) – [**KB-7872**](https://karmayogibharat.atlassian.net/browse/KB-7872) | Deployed NLP-based search and multi-faceted filtering on Web and Mobile, allowing users to filter by Program Type. | Upgraded Elasticsearch queries to index access paths and program taxonomies. |
+| **Q8** | [**KB-8819**](https://karmayogibharat.atlassian.net/browse/KB-8819) • [KB-9603](https://karmayogibharat.atlassian.net/browse/KB-9603) • [KB-9333](https://karmayogibharat.atlassian.net/browse/KB-9333) • [KB-9337](https://karmayogibharat.atlassian.net/browse/KB-9337) | **Standardized Access Control & Catalog Filters:** • Formalized user-group based access control architecture. • Implemented native catalog filter checkboxes for "Moderated Program" across Web and Mobile. | Hardened access-control evaluation in gateway microservices. |
+| **Q11–Q14** | [**KB-13016**](https://karmayogibharat.atlassian.net/browse/KB-13016) • [**KB-13017**](https://karmayogibharat.atlassian.net/browse/KB-13017) | Platform maturation, peer validation survey integration, and multi-tenant reporting optimizations. | Telemetry pipeline optimizations and Cassandra report indexing. |
+
+</details>

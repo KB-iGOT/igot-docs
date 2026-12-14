@@ -122,3 +122,29 @@ export const stats = {
 const tabByMdPath = new Map<string, { featureId: string; tab: FeatureTab }>();
 for (const f of features) for (const t of f.tabs) if (t.source.type === 'markdown') tabByMdPath.set(t.source.path, { featureId: f.id, tab: t });
 export const tabForDoc = (path: string) => tabByMdPath.get(path) ?? null;
+
+export interface FeatureListing {
+  id: string;
+  title: string;
+  to: string;
+  description: string;
+  /** where the feature sits in the navigation, e.g. "Learning Hub › Programs" */
+  where: string;
+  /** top-level group, for the filter chips */
+  group: string;
+  documents: number;
+}
+
+const PLATFORM_HUB_NAMES: Record<string, string> = { discussionhub: 'Discussion Hub', eventshub: 'Event Hub' };
+
+/** every documented feature, whichever hub lists it, sorted A–Z: the "All features" page */
+export const allFeatureListings: FeatureListing[] = features
+  .map((f) => {
+    const parent = parentHubOf(f.id);
+    const trail = parent ? hubTrail(parent).map((h) => h.name) : ['Platform Hubs', PLATFORM_HUB_NAMES[f.id] ?? f.title];
+    return {
+      id: f.id, title: f.title, to: `/features/${f.id}`, description: firstSentence(f.summary),
+      where: trail.join(' › '), group: trail[0], documents: docTabs(f).length,
+    };
+  })
+  .sort((a, b) => a.title.localeCompare(b.title));

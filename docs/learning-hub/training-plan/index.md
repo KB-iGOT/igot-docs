@@ -104,64 +104,7 @@ Under Mission Karmayogi, capacity building is grounded in the **National Program
 - Zero reported incidents of progress data loss during active plan course updates or cadre reassignments.
 - Sub-minute processing time for bulk MDO plan runtime re-evaluation jobs.
 
-## 3. Feature Evolution and Timeline
-
-```mermaid
-%%{init: {"timeline": {"disableMulticolor": true}}}%%
-timeline
-    Q2 (Nov 2023) : CBP Creation & Dictionary : KB-752
-    Q3 (Feb 2024) : CBP Search & Accessibility : KB-2479
-    Q4 (May 2024) : Learner Strip & Overdue Logic : KB-3837
-    Q5 (Jul 2024) : MDO Channels & CBP PDF Strip : KB-5811
-    Q8 (Jan 2025) : L2 Assessment & Locking Logic : KB-8064
-    Q9/Q10 (Jul 2025) : Access Settings & SPARROW BRD/FRS : KB-10685
-    Q11 (Jan 2026) : Edit Content & Persistence : KB-12756
-    Q13/Q14 (May–Oct 2026) : APAR/CA Revamp & Reusable Groups : KB-13866
-```
-
-### Chronological Milestones
-
-#### 1. Q2 Baseline — Digitization of Capacity Building Plan (Nov 2023)
-
-- **Sources:** `KB-752`, `BRD_Capacity_building_plan` (Page 6750611), `FRS_Capacity_building_plan_creation` (Page 16679094).
-- **Delivered:** Creation of basic CBP line items in MDO Portal (All Users, By Designation, Custom Users); introduction of backend Competency Dictionary (Functional, Behavioral, Domain); basic Learner Homepage CBP display; handling of internal transfers, inter-organization transfers, and retired course de-linking.
-
-#### 2. Q3 Enhancements — Usability & Enablement (Feb 2024)
-
-- **Sources:** `KB-796`, `KB-2479`.
-- **Delivered:** Enhanced search and selection UX for content and assignees using pill-based multi-selection with tooltips; bulk enablement workflows.
-
-#### 3. Q4 Refinements — Learner Progress & Overdue Logic (Apr–May 2024)
-
-- **Sources:** `KB-3837`, `KB-4908`.
-- **Delivered:** Refactored Learner Homepage strip to prevent completed courses from displaying an "Overdue" status; introduced explicit "All", "Upcoming", and "Overdue" status bucketing.
-
-#### 4. Q5 Broadcast Integration — MDO Channels (Jul 2024)
-
-- **Sources:** `KB-5794`, `KB-5811`, `BRD MDO Channels` (Page 77955254), `FRS MDO Channels` (Page 85197083).
-- **Delivered:** Introduction of dedicated MDO Channel pages with custom banners, text announcements, curated course playlists, nightly aggregate telemetry, and downloadable CBP PDF manifests.
-
-#### 5. Q8 Evolution — Program-Level L2 Assessments (Jan–Apr 2025)
-
-- **Sources:** `KB-8064`, `KB-8065`, `KB-8065 | Q8 | BRD | L2 Assessments` (Page 373850243).
-- **Delivered:** Conception of Level-2 (L2) Comprehensive Assessments at the curated program level; conditional assessment locking (unlocking only upon 100% course completion); anti-skipping playback constraints.
-
-#### 6. Q9–Q10 Integration — Formal APAR & SPARROW Framework (Jul–Oct 2025)
-
-- **Sources:** `KB-10518`, `KB-10685`, `KB-10686 | BRD` (Page 430964819), `KB-10686 | FRS` (Page 432963599).
-- **Delivered:** Formal specification of APAR Mandatory Courses and Comprehensive Assessment; mandatory profile attributes (eHRMS ID, Parichay ID, Service, Cadre, Batch, Deputation); SPARROW Tables 11A/12A and 11B/12B specification; Reporting API integration (`is_apar`, `competency_type`, `comprehensive_level_assessment_status`).
-
-#### 7. Q11 Resilience — Training Plan Content Modification (Jan 2026)
-
-- **Sources:** `KB-12756`, `BRD_TrainingPlanEnhancements_v1.0_r2025_Q4` (Page 693698562).
-- **Delivered:** Administrative "Edit Content" action on active Training Plans; mandatory guidance warning modal; automated learner persistence ensuring removed courses with initiated progress remain in the learner's "My Learning" tab.
-
-#### 8. Q13–Q14 Revamp — Reusable User Groups, State Cadres & Diagnostic Telemetry (May–Oct 2026)
-
-- **Sources:** `KB-13866`, `KB-15846`, `Q13 | APAR and CA 2026-27 | BRD/PRD` (Page 1031307285).
-- **Current Delivery:** Reusable user groups with Boolean evaluation (`AND` of criteria, `OR` across groups); dynamic runtime profile matching; expansion to State Civil Services (e.g., Bihar BAS, BSS); AI-assisted CA question generation; v2 bulk snapshot APIs; deterministic diagnostic status codes (`OK`, `NO_APAR_PLAN`, `PROFILE_INCOMPLETE`, `CA_WINDOW_CLOSED`, `IDENTIFIER_MISMATCH`).
-
-## 5. End-to-End Business Workflow
+## 3. End-to-End Business Workflow
 
 ### Actors
 
@@ -193,7 +136,7 @@ timeline
 - **In-Flight Course Deletion:** If an admin removes a course from an active plan, learners who already started it retain the course in "My Learning," preventing data loss.
 - **Identifier Mismatch on Appraisal Sync:** If SPARROW requests an unmapped eHRMS ID, iGOT returns HTTP 404 with diagnostic code `IDENTIFIER_MISMATCH`, allowing the appraisal workflow to proceed with a fallback notice.
 
-## 6. Functional Scope
+## 4. Functional Scope
 
 ### Confirmed In-Scope Capabilities
 
@@ -225,7 +168,7 @@ timeline
 2. **Custom Field Hierarchy Enforcement:** Mechanism to prevent child organizations from viewing or polluting custom profile attributes declared by top-level Ministry L0 or State L0 entities.
 3. **Assessment Retake Policy in Late APAR Submissions:** Policy rules governing whether officers can exhaust remaining CA attempts after statutory APAR filing deadlines have elapsed.
 
-## 8. Existing and Target Architecture Overview
+## 5. Existing and Target Architecture Overview
 
 ### Current Architecture (Documented Baseline)
 
@@ -244,7 +187,7 @@ timeline
 - **Low-Latency APAR API Gateway:** High-performance, read-only endpoint decoupling external appraisal queries from platform transaction traffic.
 - **Telemetry & Diagnostic Subsystem:** Embeds diagnostic evaluation directly into status records, enabling immediate error classification.
 
-## 9. Integrations and Dependencies
+## 6. Integrations and Dependencies
 
 | Integration / Dependency | Purpose | Source & Destination | Interaction Mechanism | Documented Dependency Owner | Failure Impact | Unresolved Questions |
 |---|---|---|---|---|---|---|
@@ -255,7 +198,7 @@ timeline
 | **Assessment Engine** | Deliver Level-2 Comprehensive Assessments and compute pass/fail scores. | iGOT Assessment Service Core | Internal gRPC / Kafka Event Topics | iGOT Assessment Team | High: Assessments fail to record completion timestamps for APAR. | Automated recovery from disconnections during exam submission. |
 | **Looker / Reporting Pipeline** | Provide departmental administrators with real-time compliance reporting. | Flink / ClickHouse Looker | Analytical Read Replicas, JDBC queries | iGOT Data Engineering Team | Medium: Administrative monitoring lag; does not block appraisal sync. | Refresh latency during peak concurrent query loads. |
 
-## 10. Evaluation Summary
+## 7. Evaluation Summary
 
 ### Rating Criteria Definition
 
@@ -292,3 +235,67 @@ The score is computed as a weighted average across four core technical domains:
 2. **Architecture & Integration Design (30% weight):** Score = 7.5 (Well-defined v2 API specifications, but runtime matching and analytical streaming pipelines are undergoing active deployment).
 3. **Operational Robustness & Reliability (20% weight):** Score = 7.2 (Strong diagnostic error framework, but peak-load scalability and retry mechanisms require empirical validation).
 4. **Testing & Deployment Maturity (20% weight):** Score = 6.8 (Documented test scenarios present, but comprehensive automated cross-agency integration tests remain pending).
+
+## Release history
+
+<details>
+<summary>Quarter-by-quarter evolution of this feature (for reference; Q-numbers are Karmayogi Bharat delivery quarters)</summary>
+
+### Feature Evolution and Timeline
+
+```mermaid
+%%{init: {"timeline": {"disableMulticolor": true}}}%%
+timeline
+    Q2 (Nov 2023) : CBP Creation & Dictionary : KB-752
+    Q3 (Feb 2024) : CBP Search & Accessibility : KB-2479
+    Q4 (May 2024) : Learner Strip & Overdue Logic : KB-3837
+    Q5 (Jul 2024) : MDO Channels & CBP PDF Strip : KB-5811
+    Q8 (Jan 2025) : L2 Assessment & Locking Logic : KB-8064
+    Q9/Q10 (Jul 2025) : Access Settings & SPARROW BRD/FRS : KB-10685
+    Q11 (Jan 2026) : Edit Content & Persistence : KB-12756
+    Q13/Q14 (May–Oct 2026) : APAR/CA Revamp & Reusable Groups : KB-13866
+```
+
+#### Chronological Milestones
+
+##### 1. Q2 Baseline — Digitization of Capacity Building Plan (Nov 2023)
+
+- **Sources:** `KB-752`, `BRD_Capacity_building_plan` (Page 6750611), `FRS_Capacity_building_plan_creation` (Page 16679094).
+- **Delivered:** Creation of basic CBP line items in MDO Portal (All Users, By Designation, Custom Users); introduction of backend Competency Dictionary (Functional, Behavioral, Domain); basic Learner Homepage CBP display; handling of internal transfers, inter-organization transfers, and retired course de-linking.
+
+##### 2. Q3 Enhancements — Usability & Enablement (Feb 2024)
+
+- **Sources:** `KB-796`, `KB-2479`.
+- **Delivered:** Enhanced search and selection UX for content and assignees using pill-based multi-selection with tooltips; bulk enablement workflows.
+
+##### 3. Q4 Refinements — Learner Progress & Overdue Logic (Apr–May 2024)
+
+- **Sources:** `KB-3837`, `KB-4908`.
+- **Delivered:** Refactored Learner Homepage strip to prevent completed courses from displaying an "Overdue" status; introduced explicit "All", "Upcoming", and "Overdue" status bucketing.
+
+##### 4. Q5 Broadcast Integration — MDO Channels (Jul 2024)
+
+- **Sources:** `KB-5794`, `KB-5811`, `BRD MDO Channels` (Page 77955254), `FRS MDO Channels` (Page 85197083).
+- **Delivered:** Introduction of dedicated MDO Channel pages with custom banners, text announcements, curated course playlists, nightly aggregate telemetry, and downloadable CBP PDF manifests.
+
+##### 5. Q8 Evolution — Program-Level L2 Assessments (Jan–Apr 2025)
+
+- **Sources:** `KB-8064`, `KB-8065`, `KB-8065 | Q8 | BRD | L2 Assessments` (Page 373850243).
+- **Delivered:** Conception of Level-2 (L2) Comprehensive Assessments at the curated program level; conditional assessment locking (unlocking only upon 100% course completion); anti-skipping playback constraints.
+
+##### 6. Q9–Q10 Integration — Formal APAR & SPARROW Framework (Jul–Oct 2025)
+
+- **Sources:** `KB-10518`, `KB-10685`, `KB-10686 | BRD` (Page 430964819), `KB-10686 | FRS` (Page 432963599).
+- **Delivered:** Formal specification of APAR Mandatory Courses and Comprehensive Assessment; mandatory profile attributes (eHRMS ID, Parichay ID, Service, Cadre, Batch, Deputation); SPARROW Tables 11A/12A and 11B/12B specification; Reporting API integration (`is_apar`, `competency_type`, `comprehensive_level_assessment_status`).
+
+##### 7. Q11 Resilience — Training Plan Content Modification (Jan 2026)
+
+- **Sources:** `KB-12756`, `BRD_TrainingPlanEnhancements_v1.0_r2025_Q4` (Page 693698562).
+- **Delivered:** Administrative "Edit Content" action on active Training Plans; mandatory guidance warning modal; automated learner persistence ensuring removed courses with initiated progress remain in the learner's "My Learning" tab.
+
+##### 8. Q13–Q14 Revamp — Reusable User Groups, State Cadres & Diagnostic Telemetry (May–Oct 2026)
+
+- **Sources:** `KB-13866`, `KB-15846`, `Q13 | APAR and CA 2026-27 | BRD/PRD` (Page 1031307285).
+- **Current Delivery:** Reusable user groups with Boolean evaluation (`AND` of criteria, `OR` across groups); dynamic runtime profile matching; expansion to State Civil Services (e.g., Bihar BAS, BSS); AI-assisted CA question generation; v2 bulk snapshot APIs; deterministic diagnostic status codes (`OK`, `NO_APAR_PLAN`, `PROFILE_INCOMPLETE`, `CA_WINDOW_CLOSED`, `IDENTIFIER_MISMATCH`).
+
+</details>

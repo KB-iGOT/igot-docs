@@ -129,52 +129,9 @@ graph TD
 | **KB-13016** | Story | MDO Peer Validation Survey Listing | Q11 | Peer Validation Specification | Prod Deployed |
 | **KB-13017** | Story | SPV Peer Validation Survey Listing | Q11 | Peer Validation Specification | Prod Deployed |
 
-## 6. Feature Evolution – Q2 to Q14
+## 6. Previous vs. Redesigned Architecture
 
-The Invite Only capability evolved through five architectural eras:
-
-```mermaid
-timeline
-    title Invite Only Program Architectural Evolution
-    section Q2 Baseline
-        KB-453 : CQS Bypassed
-        KB-1072 : Competency Mapping
-    section Q3 CP Redesign
-        KB-1936 : Core Redesign Epic
-        KB-1945 : Custom Users Access Setting
-        KB-1946 : Closed Batch & Bulk CSV
-        KB-1582 /
-        KB-1587 : TOC Architecture
-    section Q4 Karma Strips
-        KB-3756 /
-        KB-4493 : Dedicated Program Strips
-        KB-4282 : Mobile Flutter Parity
-        KB-2960 /
-        KB-2968 : Single Invite Button
-    section Q7 Discovery Redesign
-        KB-7869 /
-        KB-7870 : NLP & ElasticSearch
-        KB-7871 /
-        KB-7872 : Faceted Catalog Filters
-    section Q8-Q14 Enterprise Scaling
-        KB-9603 : User Group RBAC
-        KB-13016 : Peer Validation Surveys
-        KB-15282 : Progress API Caching
-```
-
-### 6.1 Chronological Evolution Analysis
-
-| Release / Quarter | Jira References | Architectural & Technical Scope | UX / Learner Impact | Status |
-|---|---|---|---|---|
-| **Q2 (Foundation)** | `KB-453`, `KB-1072` | **Publishing Pipeline De-coupling:** Removed strict CQS scoring checks and curation gates (`KB-453`) so internal departmental cohorts could be published rapidly without general public curation. | Administrative friction reduced; programs published in draft/live cycles without automated CQS blockers. | Prod Deployed |
-| **Q3 (CP Redesign)** | `KB-1936`, `KB-1945`, `KB-1946`, `KB-1950`, `KB-1574`, `KB-1575`, `KB-1582`, `KB-1587` | **Taxonomy & Batch Architecture Overhaul:** Introduced explicit "Custom users" selection which stamps `primaryCategory: "Invite Only Program"`. Implemented closed-batch models, user lookup APIs, and UTF-8 bulk CSV ingestion. Established standard TOC layouts on Desktop/Mobile. | Learners gain unified TOC with live progress indicators. Non-invited learners completely blocked from batch join. | Prod Deployed |
-| **Q4 (Home Strips & UI Polish)** | `KB-2960`, `KB-2968`, `KB-3756`, `KB-4282`, `KB-4493` | **Unified Invite UX & Homepage Channels:** Replaced split "Add Learner" and "Remove Learner" UI with unified "Manage Invites" modal (`KB-2960`). Added `mdoChannelsBookmarkId` channel strip to surface invite-only programs on homepages. | Coordinators manage invites from a single interface. Learners discover invited programs in a dedicated home strip. | Prod Deployed / In-Progress (`KB-2968`) |
-| **Q7 (NLP & ElasticSearch)** | `KB-7869`, `KB-7870`, `KB-7871`, `KB-7872` | **Search Query Masking & Faceting:** Real-time ElasticSearch ingestion with strict access filter queries. Implemented faceted metadata filters (`Content-Type: Invite only Program`, duration, ratings). | Non-invited learners searching keywords cannot view or inspect invite-only cards. Sub-2s query latency. | Prod Deployed |
-| **Q8–Q14 (Enterprise Governance)** | `KB-9603`, `KB-13016`, `KB-13017`, `KB-15282` | **User Groups & Scaled Progress Sync:** Integrated cohort assignment with central user groups (`KB-9603`). Bound peer validation surveys (`KB-13016`). Optimized Batch Progress API caching (`KB-15282`) for high-concurrency players. | Seamless consumption of large multi-track programs with automated peer review triggers. | Prod Deployed |
-
-## 7. Previous vs. Redesigned Architecture
-
-### 7.1 Previous Architecture Limitations
+### 6.1 Previous Architecture Limitations
 
 Prior to the Content Portal Redesign (`KB-1936`), restricted access was handled through ad-hoc course tagging and manual batch enrollments without strict structural segregation:
 
@@ -183,7 +140,7 @@ Prior to the Content Portal Redesign (`KB-1936`), restricted access was handled 
 - **Dual-Action UI Overhead:** Managing participants required toggling between an "Add Learner" view and a separate "Remove Learner" list, leading to synchronization errors and accidental de-enrollments.
 - **Search Leakage:** Programs were indexed into search clusters without evaluating user-level batch rosters, exposing metadata and syllabus details to unauthorized users.
 
-### 7.2 Redesigned Architecture Highlights
+### 6.2 Redesigned Architecture Highlights
 
 The redesigned architecture establishes an end-to-end access gate:
 
@@ -191,7 +148,7 @@ The redesigned architecture establishes an end-to-end access gate:
 - **Batch-Restricted Access Validation:** Sunbird RC / Cassandra database models link learner UUIDs directly to `batchId`. The Course Service blocks content access unless a matching record exists.
 - **ElasticSearch Access Token Filtering:** The search service evaluates the incoming JWT token, cross-referencing user batch memberships so restricted programs only appear for provisioned users.
 
-### 7.3 Previous vs. Redesigned Architecture Comparison
+### 6.3 Previous vs. Redesigned Architecture Comparison
 
 ```mermaid
 graph TD
@@ -214,7 +171,7 @@ graph TD
     end
 ```
 
-### 7.4 Architectural Component Comparison
+### 6.4 Architectural Component Comparison
 
 | Component | Previous Architecture | Redesigned Architecture (Current) | Improvement / Evidence Reference |
 |---|---|---|---|
@@ -225,7 +182,7 @@ graph TD
 | **Catalog Search** | Unfiltered metadata exposure in general search | **NLP & ElasticSearch Faceted Search** with security masks | `Q7 FRS Search Listing`, `KB-7869` |
 | **Consumption Validation** | Client-side route checks | **Server-side JWT Batch Membership Interceptor** | `KB-1950`, `SRS - Karma Programs` §8.2 |
 
-## 8. Program Creation Workflow
+## 7. Program Creation Workflow
 
 Program creation is executed within the Content Portal by an authenticated user with the Content Creator (`content-creator`) role.
 
@@ -259,13 +216,13 @@ sequenceDiagram
     CS-->>CP: Success (Under Review)
 ```
 
-### 8.1 Administrative Rules and Form Validations
+### 7.1 Administrative Rules and Form Validations
 
 1. **Access Setting Mutability:** Once an author selects "Custom users" and saves the initial draft, the program cannot be switched to "All users" or "MDO specific" in subsequent setting tabs. The access model is locked to preserve relational integrity with downstream closed batches (`KB_FRS_CP Redesign` §CP_RD_BR1_FR2).
 2. **Sub-Course Eligibility:** Only **Live (Published)** courses can be added into the program container. Draft, expired, or retired courses are rejected by the association validator.
 3. **CQS Exemption:** In accordance with `KB-453`, Invite-Only and Curated programs bypass the standard Content Quality Score (CQS) and self-curation evaluation rules required for open public courses.
 
-## 9. Batch Management Workflow
+## 8. Batch Management Workflow
 
 Once an Invite Only Program is reviewed and published (transitioning to `Live`), responsibility shifts to the Program Coordinator (`program-coordinator`).
 
@@ -304,7 +261,7 @@ sequenceDiagram
     Notif-->>Coord: Batch Created Successfully
 ```
 
-### 9.1 Batch vs. Program Responsibility Matrix
+### 8.1 Batch vs. Program Responsibility Matrix
 
 | Attribute / Responsibility | Managed at Program Level | Managed at Batch Level | Authority / Mechanism |
 |---|---|---|---|
@@ -317,9 +274,9 @@ sequenceDiagram
 | **Progress Tracking** | Aggregated across batches | **Yes** (Cohort-level) | Batch Coordinator Dashboard |
 | **Post-Consumption De-enrolment** | N/A | **Strictly Prohibited** | Locked once progress > 0% (`KB-1946`) |
 
-## 10. Learner Invitation and Access Management
+## 9. Learner Invitation and Access Management
 
-### 10.1 Bulk CSV Format & Validation Specifications
+### 9.1 Bulk CSV Format & Validation Specifications
 
 Under `KB-1946` and `KB_FRS_CP Redesign` §CP_RD_BR2_FR1, bulk learner ingestion requires strict adherence to format validation:
 
@@ -328,7 +285,7 @@ Under `KB-1946` and `KB_FRS_CP Redesign` §CP_RD_BR2_FR1, bulk learner ingestion
 - **Auto-Population:** On upload, the backend resolves the records against the Keycloak / User Profile datastore, auto-populating `User Name` and `Ministry Name` in the staging preview.
 - **Error Reporting:** Rows failing regex or lacking registered platform profiles generate an downloadable CSV Error Report indicating exact failure reasons.
 
-### 10.2 Access Decision Matrix
+### 9.2 Access Decision Matrix
 
 The platform enforces access decisions at the API Gateway and service layer:
 
@@ -354,9 +311,9 @@ flowchart TD
 | **Unauthenticated User (Public)** | **Hidden** | None | **Redirect to Login** | Redirected to OAuth2 login; post-login evaluates batch roster |
 | **Learner with In-Progress Work** | Visible | Active | **Full Access** | Cannot be removed or uninvited by coordinator (`KB-1946`) |
 
-## 11. Complete Learner Journey – Desktop and Mobile
+## 10. Complete Learner Journey – Desktop and Mobile
 
-### 11.1 End-to-End Lifecycle Sequence
+### 10.1 End-to-End Lifecycle Sequence
 
 ```mermaid
 sequenceDiagram
@@ -387,19 +344,19 @@ sequenceDiagram
     CS-->>Client: Emit Progress Event (Update TOC checkmark)
 ```
 
-### 11.2 Desktop Experience (`KB-1582`, `KB-4493`)
+### 10.2 Desktop Experience (`KB-1582`, `KB-4493`)
 
 - **Discovery Strip:** Surfaced under the dedicated "Karma Programs" home strip (driven by `mdoChannelsBookmarkId`) or the "My Learning" dashboard under "Assigned Programs".
 - **Table of Contents (TOC) Layout:** Two-column desktop view. Left pane: Program metadata, issuing organization, duration, competency tags, overall progress bar. Right pane: Accordion list of mandatory sub-courses, their component resources, status tags (`Completed`, `In Progress`, `Not Started`), and direct launch triggers.
 - **Direct Navigation:** Clicking any sub-course item opens the integrated content player directly with sticky sidebar navigation.
 
-### 11.3 Mobile Experience (`KB-1587`, `KB-4282`, `KB-7870`, `KB-7872`)
+### 10.3 Mobile Experience (`KB-1587`, `KB-4282`, `KB-7870`, `KB-7872`)
 
 - **Responsive / Flutter Architecture:** Implemented in Dart/Flutter with native layout optimizations for Android (v5 to v13) and iOS (v12+).
 - **Single-Column Responsive TOC:** Program banner collapse on scroll. Sub-courses rendered as scrollable vertical cards with modular bottom-sheet modals for resource breakdowns.
 - **Offline Progress Sync:** Offline completion state is locally queued and securely flushed to `/api/course/v1/content/state/update` via background synchronization workers upon network recovery.
 
-### 11.4 Desktop vs. Mobile Parity Matrix
+### 10.4 Desktop vs. Mobile Parity Matrix
 
 | Feature | Desktop Web (`KB-1582`) | Mobile App (`KB-1587`, `KB-4282`) | Parity Notes |
 |---|---|---|---|
@@ -408,9 +365,9 @@ sequenceDiagram
 | **Bulk Invite** **Management** | Full desktop data table with CSV preview | View-only coordinator roster; creation on Web | Intentional operational split |
 | **Progress Rollup** | Instant WebSocket/REST polling update | Local SQLite state + asynchronous background flush | Functional equivalence |
 
-## 12. Table of Contents (TOC) and Consumption Experience
+## 11. Table of Contents (TOC) and Consumption Experience
 
-### 12.1 TOC Hierarchy and Sub-Course Structure
+### 11.1 TOC Hierarchy and Sub-Course Structure
 
 An Invite Only Program acts as a parent aggregation container (`Course` / `Program` content type) housing multiple linked child courses:
 
@@ -431,7 +388,7 @@ graph TD
     C3 --> R31[Final Assessment - Standalone Quiz]:::res
 ```
 
-### 12.2 TOC Dynamic State Matrix
+### 11.2 TOC Dynamic State Matrix
 
 | Learner State | TOC Button Display | Progress Indicator | Action Triggered |
 |---|---|---|---|
@@ -440,9 +397,9 @@ graph TD
 | **All Courses Completed (100%)** | `Download Certificate` | `100% Completed` (Green badge) | Triggers RC Certificate service PDF generation |
 | **Locked / Sequential Module** | `Locked` (Padlock icon) | N/A | Inactive until prior prerequisite courses are completed |
 
-## 13. Search, Catalog Filtering and Access Control
+## 12. Search, Catalog Filtering and Access Control
 
-### 13.1 ElasticSearch Indexing & NLP Search Pipeline (`Q7 FRS Search Listing`)
+### 12.1 ElasticSearch Indexing & NLP Search Pipeline (`Q7 FRS Search Listing`)
 
 Invite Only Programs require specialized filtering to balance discoverability for invitees while preventing unauthorized exposure:
 
@@ -463,14 +420,14 @@ sequenceDiagram
     SearchAPI-->>Web: Render Result Cards (Invite-only card shown ONLY if user in batch)
 ```
 
-### 13.2 Faceted Catalog Filters (`KB-7871`, `KB-7872`)
+### 12.2 Faceted Catalog Filters (`KB-7871`, `KB-7872`)
 
 Under `REQ-4.1` of `Q7 FRS Search Listing`, the catalog exposes structured facets:
 
 - **Content-Type Filter:** Supports `Course`, `Curated Program`, `Blended Program`, `Invite only Program`, `Standalone Assessment`, and `Moderated Program`.
 - **Dynamic Content Count:** Facet counts dynamically reflect only the items the requesting user is legally permitted to see. An uninvited learner will see `Invite only Program (0)` even if several live invite-only programs exist on the platform.
 
-## 14. Complete System Interaction and Component Architecture
+## 13. Complete System Interaction and Component Architecture
 
 The end-to-end ecosystem integrates six core service layers:
 
@@ -523,7 +480,7 @@ graph TB
     KAFKA --> CERT
 ```
 
-## 15. API and Service Integration Specifications
+## 14. API and Service Integration Specifications
 
 ```mermaid
 sequenceDiagram
@@ -547,7 +504,7 @@ sequenceDiagram
     GW-->>Admin: Invites Dispatched
 ```
 
-### 15.1 Core API Specifications
+### 14.1 Core API Specifications
 
 | Endpoint | Method | Source Service | Request Payload Highlights | Response | Purpose |
 |---|---|---|---|---|---|
@@ -558,7 +515,7 @@ sequenceDiagram
 | `/api/course/v1/hierarchy/{id}` | `GET` | Course Service | Headers: `x-authenticated-user-token`, Query: `batchId` | Full JSON hierarchy + completion rollup | Retrieves authorized TOC structure |
 | `/api/course/v1/content/state/update` | `PATCH` | Progress Service | `{"request": {"contents": [{"contentId": "...", "status": 2}]}}` | `{"response": "SUCCESS"}` | Telemetry flush logging asset completion |
 
-## 16. Data Model and Entity Relationships
+## 15. Data Model and Entity Relationships
 
 ```mermaid
 erDiagram
@@ -605,7 +562,7 @@ erDiagram
     }
 ```
 
-## 17. Feature Dependency and Integration Mapping
+## 16. Feature Dependency and Integration Mapping
 
 ```mermaid
 graph LR
@@ -627,7 +584,7 @@ graph LR
     end
 ```
 
-### 17.1 Dependency Matrix
+### 16.1 Dependency Matrix
 
 | Dependency Component | Functional Purpose | Integration Type | Criticality | Fallback Behavior if Unavailable |
 |---|---|---|---|---|
@@ -637,22 +594,22 @@ graph LR
 | **Kafka Pipeline** | Async telemetry stream for completion & certs | Asynchronous (Producer) | **Medium** | Event queued locally; delayed certificate dispatch |
 | **Notification Engine** | Sends email & SMS alerts upon invitation | Asynchronous (Consumer) | **Low** | Silent enrollment; learner discovers via Home strip |
 
-## 18. Operational Enhancements and Additional Stories
+## 17. Operational Enhancements and Additional Stories
 
-### 18.1 Single Button for Managing User Invites (`KB-2960`, `KB-2968`)
+### 17.1 Single Button for Managing User Invites (`KB-2960`, `KB-2968`)
 
 - **Operational Problem:** Coordinators previously had to manage user additions and deletions across two separate screens, leading to UI clutter, accidental removals, and confusion over final batch rosters.
 - **Delivered Solution:** Consolidated into a single unified **"Manage Invites"** modal on the Batch Details view (`KB-2968`). The interface integrates search, multi-filter selection, bulk CSV upload, and current roster management with active status badges.
 - **Safety Lock Mechanism:** Implemented backend validation blocking the removal of any learner whose `consumptionStarted` flag is `true` or whose progress is greater than zero (`KB-1946`).
 
-### 18.2 Progress API Caching Optimization (`KB-15282`)
+### 17.2 Progress API Caching Optimization (`KB-15282`)
 
 - **Operational Problem:** High-concurrency launches of multi-course invite-only cohorts produced read-heavy spikes on Cassandra during TOC loading and progress rollups.
 - **Delivered Solution:** Introduced multi-tier Redis caching with invalidation triggers bound to Kafka telemetry progress events, reducing TOC fetch latency from >3.5s to <800ms.
 
-## 19. Business Rules and Exception Scenarios
+## 18. Business Rules and Exception Scenarios
 
-### 19.1 Exception Handling Matrix
+### 18.1 Exception Handling Matrix
 
 | Scenario | Trigger / Cause | System Validation | Expected System Behavior | End-User Message |
 |---|---|---|---|---|
@@ -662,21 +619,21 @@ graph LR
 | **Attempt to Remove Active Learner** | Admin attempts to uninvite learner who has consumed content | Backend evaluates `user_courses.status > 0` | Deletion rejected; UI displays disabled trash icon | *"Learners who have commenced consumption cannot be removed from the batch."* |
 | **Sub-Course Unavailability** | A linked child course is retired after program publication | TOC loader checks status of child identifiers | Displays module with inactive state; alerts coordinator | *"This module is currently undergoing administrative maintenance."* |
 
-## 20. Security, Performance and Non-Functional Requirements
+## 19. Security, Performance and Non-Functional Requirements
 
-### 20.1 Security Architecture
+### 19.1 Security Architecture
 
 - **Strict Role-Based Access Control (RBAC):** Content creation requires `CONTENT_CREATOR`; batch provisioning requires `PROGRAM_COORDINATOR` or `SPV_ADMIN`.
 - **Zero Trust Direct Link Protection:** Bypassing the UI catalog by acquiring a direct URL (`/app/toc/do_...`) is ineffective. The Course Service validates batch membership before returning course hierarchy or content streaming URLs.
 - **Data Privacy:** Bulk CSV ingestion processes and stores PII (Email, Mobile) in encrypted transit (TLS 1.3) and validates compliance with OWASP Top 10 standards.
 
-### 20.2 Performance Benchmarks
+### 19.2 Performance Benchmarks
 
 - **Search Response Time:** Sub-2 seconds query response for 95% of queries under peak loads (`Q7 FRS Search Listing`).
 - **Concurrent Capacity:** Architected to support **25,000 concurrent learners** across Web and Mobile during national mission drives without progress degradation (`SRS - Karma Programs` §9.2).
 - **Bulk Ingestion Throughput:** Asynchronous ingestion of up to 5,000 participants per CSV batch with validation completed in under 30 seconds.
 
-## 21. Requirements vs. Implementation Gap Analysis
+## 20. Requirements vs. Implementation Gap Analysis
 
 | Capability / Requirement | Baseline Source | Expected Behavior | Actual Implemented State | Gap Analysis / Findings | Implementation Status |
 |---|---|---|---|---|---|
@@ -688,7 +645,7 @@ graph LR
 | **Competency** **Mapping** | `KB-1072` | Automated competency framework extraction | Operational data scripts utilized; automated UI pending | Manual ad-hoc ETL scripts required for extraction | **Partially** **Implemented** |
 | **Progress API Caching** | `KB-15282` | Distributed caching for TOC and player state | Redis-backed caching deployed for TOC read flows | High write contention on multi-course completion bursts | **Fully Implemented** |
 
-## 22. Feature Maturity and Evolution Scorecard
+## 21. Feature Maturity and Evolution Scorecard
 
 ```mermaid
 ---
@@ -717,7 +674,7 @@ radar-beta
 - **Search & Catalog Masking (8/10):** Fast sub-2s query evaluation; dependent on real-time ElasticSearch indexing synchronization.
 - **Desktop & Mobile Consumption (8.5/10):** Unified TOC responsive layouts; reliable offline-to-online progress synchronization.
 
-## 23. Consolidated End-to-End Workflow
+## 22. Consolidated End-to-End Workflow
 
 ```mermaid
     sequenceDiagram
@@ -759,18 +716,68 @@ radar-beta
     Note over Learner,DB: Upon 100% completion across all child courses, certificate is issued.
 ```
 
-## 24. Key Findings, Architectural Risks, and Recommendations
+## 23. Key Findings, Architectural Risks, and Recommendations
 
-### 24.1 Key Findings
+### 23.1 Key Findings
 
 1. **Architectural Cohesion:** The Content Portal Redesign (`KB-1936`) established a clean architectural separation between open public learning and restricted administrative programs by anchoring the classification to form access settings.
 2. **Data Integrity Guardrails:** Restricting user removal once consumption has begun (`KB-1946`) successfully safeguards government training compliance audits and prevents accidental record deletions.
 3. **Multi-Platform Parity:** Core TOC and consumption parity between Angular Web (`KB-1582`) and Flutter Mobile (`KB-1587`, `KB-4282`) ensures uniform access for field officers.
 
-### 24.2 Architectural Risks & Mitigations
+### 23.2 Architectural Risks & Mitigations
 
 - **Risk 1: Bulk CSV Identity Mismatch:** If an official registers with an alternate personal email not captured in government records, bulk CSV lookup fails.
   - *Mitigation:* Enhance ingestion logic to support Aadhaar-linked Karmayogi ID or Government Employee Code (GEC) as alternate unique primary keys.
 
 - **Risk 2: Heavy TOC Progress Aggregation Spikes:** Concurrently opening 20-course programs during large batch launches places heavy strain on Cassandra row reads.
   - *Mitigation:* Ensure Redis cache warm-up occurs asynchronously when batch invitation notifications are dispatched.
+
+## Release history
+
+<details>
+<summary>Quarter-by-quarter evolution of this feature (for reference; Q-numbers are Karmayogi Bharat delivery quarters)</summary>
+
+### Feature Evolution – Q2 to Q14
+
+The Invite Only capability evolved through five architectural eras:
+
+```mermaid
+timeline
+    title Invite Only Program Architectural Evolution
+    section Q2 Baseline
+        KB-453 : CQS Bypassed
+        KB-1072 : Competency Mapping
+    section Q3 CP Redesign
+        KB-1936 : Core Redesign Epic
+        KB-1945 : Custom Users Access Setting
+        KB-1946 : Closed Batch & Bulk CSV
+        KB-1582 /
+        KB-1587 : TOC Architecture
+    section Q4 Karma Strips
+        KB-3756 /
+        KB-4493 : Dedicated Program Strips
+        KB-4282 : Mobile Flutter Parity
+        KB-2960 /
+        KB-2968 : Single Invite Button
+    section Q7 Discovery Redesign
+        KB-7869 /
+        KB-7870 : NLP & ElasticSearch
+        KB-7871 /
+        KB-7872 : Faceted Catalog Filters
+    section Q8-Q14 Enterprise Scaling
+        KB-9603 : User Group RBAC
+        KB-13016 : Peer Validation Surveys
+        KB-15282 : Progress API Caching
+```
+
+#### Chronological Evolution Analysis
+
+| Release / Quarter | Jira References | Architectural & Technical Scope | UX / Learner Impact | Status |
+|---|---|---|---|---|
+| **Q2 (Foundation)** | `KB-453`, `KB-1072` | **Publishing Pipeline De-coupling:** Removed strict CQS scoring checks and curation gates (`KB-453`) so internal departmental cohorts could be published rapidly without general public curation. | Administrative friction reduced; programs published in draft/live cycles without automated CQS blockers. | Prod Deployed |
+| **Q3 (CP Redesign)** | `KB-1936`, `KB-1945`, `KB-1946`, `KB-1950`, `KB-1574`, `KB-1575`, `KB-1582`, `KB-1587` | **Taxonomy & Batch Architecture Overhaul:** Introduced explicit "Custom users" selection which stamps `primaryCategory: "Invite Only Program"`. Implemented closed-batch models, user lookup APIs, and UTF-8 bulk CSV ingestion. Established standard TOC layouts on Desktop/Mobile. | Learners gain unified TOC with live progress indicators. Non-invited learners completely blocked from batch join. | Prod Deployed |
+| **Q4 (Home Strips & UI Polish)** | `KB-2960`, `KB-2968`, `KB-3756`, `KB-4282`, `KB-4493` | **Unified Invite UX & Homepage Channels:** Replaced split "Add Learner" and "Remove Learner" UI with unified "Manage Invites" modal (`KB-2960`). Added `mdoChannelsBookmarkId` channel strip to surface invite-only programs on homepages. | Coordinators manage invites from a single interface. Learners discover invited programs in a dedicated home strip. | Prod Deployed / In-Progress (`KB-2968`) |
+| **Q7 (NLP & ElasticSearch)** | `KB-7869`, `KB-7870`, `KB-7871`, `KB-7872` | **Search Query Masking & Faceting:** Real-time ElasticSearch ingestion with strict access filter queries. Implemented faceted metadata filters (`Content-Type: Invite only Program`, duration, ratings). | Non-invited learners searching keywords cannot view or inspect invite-only cards. Sub-2s query latency. | Prod Deployed |
+| **Q8–Q14 (Enterprise Governance)** | `KB-9603`, `KB-13016`, `KB-13017`, `KB-15282` | **User Groups & Scaled Progress Sync:** Integrated cohort assignment with central user groups (`KB-9603`). Bound peer validation surveys (`KB-13016`). Optimized Batch Progress API caching (`KB-15282`) for high-concurrency players. | Seamless consumption of large multi-track programs with automated peer review triggers. | Prod Deployed |
+
+</details>
